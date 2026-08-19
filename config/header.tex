@@ -1,16 +1,22 @@
-% Beamer configuration
+% CSED101 Beamer configuration
 
-\usetheme{default}
+\usetheme{LightConsole}
+\usecolortheme{LightConsole}
 
-% Remove navigation symbols
+% No navigation icons
 \setbeamertemplate{navigation symbols}{}
 
 % Slide numbers
 \setbeamertemplate{footline}[frame number]
 
-% Slightly larger margins
-\setbeamersize{text margin left=1cm,text margin right=1cm}
+% Slightly wider text area
+\setbeamersize{
+  text margin left=0.8cm,
+  text margin right=0.8cm
+}
 
-% Do not show section navigation
-\setbeamertemplate{headline}{}
-
+% Frame titles
+\setbeamerfont{frametitle}{
+  size=\Large,
+  series=\bfseries
+}
