@@ -12,6 +12,7 @@ PDF_FILES := $(patsubst $(LECTURE_DIR)/%.md,$(SLIDES_DIR)/%.pdf,$(MD_FILES))
 PANDOC_FLAGS := \
 	-t beamer \
 	-V aspectratio=169 \
+	--metadata-file=$(CONFIG_DIR)/metadata.yaml \
 	--include-in-header=$(HEADER)
 
 .PHONY: all clean
