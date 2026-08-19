@@ -3,6 +3,42 @@
 \usetheme{LightConsole}
 \usecolortheme{LightConsole}
 
+% Look and Feel
+
+%% override denim color with POSTECH red
+\definecolor{denim}{RGB}{166, 25, 85}
+
+\setbeamercolor*{itemize item}{fg=denim}
+\setbeamercolor*{itemize subitem}{fg=denim}
+\setbeamercolor*{itemize subsubitem}{fg=denim}
+
+\setbeamercolor*{enumerate item}{fg=denim}
+\setbeamercolor*{enumerate subitem}{fg=denim}
+\setbeamercolor*{enumerate subsubitem}{fg=denim}
+
+\setbeamercolor*{block title}{fg=denim}
+\setbeamercolor*{block title alerted}{fg=denim}
+\setbeamercolor*{block title example}{fg=denim}
+
+\addtobeamertemplate{frametitle}{\vspace*{5mm}}{}
+
+\setbeamerfont{title}{
+  size=\Large,
+  series=\bfseries
+}
+
+% Slide title (#)
+\setbeamerfont{frametitle}{
+  size=\Large,
+  series=\bfseries
+}
+
+% Subheadings (##)
+\setbeamerfont{block title}{
+  size=\Large,
+  series=\bfseries
+}
+
 % No navigation icons
 \setbeamertemplate{navigation symbols}{}
 
@@ -15,8 +51,3 @@
   text margin right=0.8cm
 }
 
-% Frame titles
-\setbeamerfont{frametitle}{
-  size=\Large,
-  series=\bfseries
-}
