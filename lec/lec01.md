@@ -256,6 +256,40 @@ Programming turns a computer into a tool for solving **your** problems.
 
 ---
 
+# Why Learn Programming in the AI Era?
+
+AI can already generate code...
+
+So why learn programming?
+
+* AI can write code, but **you must know what to ask for**
+* You must be able to **read and understand** what it generates
+* You must determine whether the code is **correct**
+* You must **debug** it when it fails
+* You must connect pieces of code into a **complete solution**
+
+**AI changes how we program—not the need to understand programming.**
+
+---
+
+# Programming Is More Than Writing Code
+
+The hard part is often not typing the code.
+
+It is:
+
+1. Understanding the problem
+2. Breaking it into smaller problems
+3. Designing a solution
+4. Expressing the solution precisely
+5. Testing whether it actually works
+
+AI can help with Step 4.
+
+**This course is about all five.
+
+---
+
 # What Is Computer Science?
 
 Computer science is not simply:
