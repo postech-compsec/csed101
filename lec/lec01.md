@@ -60,17 +60,17 @@ We will learn how to:
   * Concepts
   * Examples
   * Live coding
-  * “Code It Yourself” activities
+  * "Code It Yourself" activities
 * Programming assignments
 * Hands-on lab sessions
 
-**Bring a laptop and be ready to write code.**
+**Be ready to write code with the computers in front of you!**
 
 ---
 
 # Textbook
 
-**Python Programming: An Introduction to Computer Science**  
+**Python Programming: An Introduction to Computer Science**
 John Zelle, 4th Edition
 
 * Lectures generally follow the textbook
@@ -83,9 +83,9 @@ John Zelle, 4th Edition
 
 | Component | Weight |
 |---|---:|
-| Midterm Exam | 25% |
-| Final Exam | 25% |
-| Assignments | 30% |
+| Midterm Exam | 30% |
+| Final Exam | 30% |
+| Assignments | 20% |
 | Lab | 15% |
 | Attendance | 5% |
 
@@ -97,13 +97,13 @@ John Zelle, 4th Edition
 
 * Attend lectures and stay engaged
 * Review the slides before and after class
-* Participate in “Code It Yourself” activities
+* Participate in "Code It Yourself" activities
 * Practice hands-on
   * Programming is a skill; you cannot learn it passively
 * Get help early
   * Attend TA office hours and ask questions before you fall behind
-* Do not cheat
-  * Avoid creating technical debt in your learning
+* DO NOT CHEAT
+  * Cheating eventually hurts you
 
 ---
 
@@ -286,7 +286,7 @@ It is:
 
 AI can help with Step 4.
 
-**This course is about all five.
+**This course is about all five.**
 
 ---
 
@@ -294,7 +294,7 @@ AI can help with Step 4.
 
 Computer science is not simply:
 
-> “the study of computers”
+> "the study of computers"
 
 Computers are the tools.
 
@@ -332,31 +332,6 @@ A modern computer contains several major components:
   * Keyboard, mouse, sensors, ...
 * **Output devices**
   * Display, speakers, actuators, ...
-
----
-
-# Inside a Computer
-
-Conceptually:
-
-```text
-              +----------------+
-              |      CPU       |
-              +-------+--------+
-                      |
-              +-------+--------+
-              |  Main Memory   |
-              +-------+--------+
-                      |
-       +--------------+--------------+
-       |                             |
-+------+-------+              +------+-------+
-|    Input     |              |    Output    |
-+--------------+              +--------------+
-
-             Secondary
-              Storage
-```
 
 Programs and data move between these components as the computer operates.
 
