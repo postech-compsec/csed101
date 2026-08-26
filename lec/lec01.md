@@ -6,32 +6,32 @@ subtitle: "- Lec 01: Computational Thinking and Python"
 
 ## Seulbae Kim
 
-* Assistant Professor of Computer Science and Engineering
-* **Research:** Computer and Software Security
-  * Finding bugs and vulnerabilities in real-world software
-  * Fuzzing and program analysis
-  * Security of robots and autonomous systems
-* Contacts:
-  * **Email:** seulbae@postech.ac.kr
-  * **Office:** PIAI #434
-  * **Web:** https://compsec.postech.ac.kr/
+- Assistant Professor of Computer Science and Engineering
+- **Research:** Computer and Software Security
+  - Finding bugs and vulnerabilities in real-world software
+  - Fuzzing and program analysis
+  - Security of robots and autonomous systems
+- Contacts:
+  - **Email:** seulbae@postech.ac.kr
+  - **Office:** PIAI #434
+  - **Web:** https://compsec.postech.ac.kr/
 
 **Come talk to me if you have questions about the course, programming, or
 CS in general!**
 
-------------------------------------------------------------------------
+---
 
 # Course Goals
 
 By the end of this course, you will be able to:
 
--   Translate a problem into a computational solution
--   Write clear and correct Python programs
--   Break complex problems into manageable pieces
--   Test and debug your programs systematically
--   Become an independent programmer!
+- Translate a problem into a computational solution
+- Write clear and correct Python programs
+- Break complex problems into manageable pieces
+- Test and debug your programs systematically
+- Become an independent programmer!
 
-------------------------------------------------------------------------
+---
 
 # What This Course Is About
 
@@ -39,60 +39,62 @@ This course is not just about learning Python.
 
 We will learn how to:
 
--   Think computationally about problems
--   Design solutions step by step
--   Express those solutions as programs
--   Test whether our solutions actually work
--   Improve our solutions when they do not
+- Think computationally about problems
+- Design solutions step by step
+- Express those solutions as programs
+- Test whether our solutions actually work
+- Improve our solutions when they do not
 
 **Python is our tool for learning how to program.**
 
-------------------------------------------------------------------------
+---
 
-# Topics
+# Topics {.shrink}
 
--   **First half**
-    -   Computers, programs, and Python
-    -   Variables, expressions, and input/output
-    -   Numbers and computation
-    -   Functions and abstraction
-    -   Decision structures
-    -   Loops
-    -   Strings
--   **Second half**
-    -   Lists and collections
-    -   Files and persistent data
-    -   Program design and testing
-    -   Classes and objects
-    -   Algorithms and problem solving
-    -   Recursion
-    -   Vibe coding with AI
+- **First half**
+  - [W01] Computers, programs, and Python
+  - [W02] Variables and types
+  - [W03] Input and output
+  - [W04] Functions and Modules
+  - [W05] Operators and expressions
+  - [W06] Control statements
+  - [W07] Data structure
+  - [W08] Midterm Exam
+- **Second half**
+  - [W09] File I/O
+  - [W10] Object-oriented programming (1)
+  - [W11] Object-oriented programming (2)
+  - [W12] Sort and search
+  - [W13] Recursion
+  - [W14] GUI programming
+  - [W15] Numpy and Pandas
+  - [W16] Final Exam
 
-------------------------------------------------------------------------
+---
 
 # Course Logistics
 
--   Two 75-minute lectures per week that combine:
-    -   Concepts
-    -   Examples
-    -   Live coding
--   Four Programming assignments
--   Weekly hands-on lab sessions
+- Two 75-minute lectures per week that combine:
+  - Concepts
+  - Examples
+  - Live coding
+- Four Programming assignments
+- Weekly hands-on lab sessions
 
 <!-- **Be ready to write code with the computers in front of you!** -->
 
-------------------------------------------------------------------------
+---
 
 # Textbook
 
 **Python Programming: An Introduction to Computer Science**\
 John Zelle, 4th Edition
 
--   Lectures generally follow the textbook
--   Slides are not a substitute for programming
--   Reading before and after class is strongly recommended
+- Lectures generally follow the textbook
+- Slides are not a substitute for programming
+- Reading before and after class is strongly recommended
 
-------------------------------------------------------------------------
+---
 
 # Grading
 
@@ -106,22 +108,22 @@ John Zelle, 4th Edition
 
 **Total: 100%**
 
-------------------------------------------------------------------------
+---
 
 # Ways to Succeed in this Course
 
--   Attend lectures and stay engaged
--   Review the slides before and after class
--   Practice hands-on
-    -   Programming is a skill; you cannot learn it passively
--   Get help early
-    -   Attend TA office hours and ask questions before you fall behind
--   DO NOT CHEAT
-    -   Cheating eventually hurts you
+- Attend lectures and stay engaged
+- Review the slides before and after class
+- Practice hands-on
+  - Programming is a skill; you cannot learn it passively
+- Get help early
+  - Attend TA office hours and ask questions before you fall behind
+- DO NOT CHEAT
+  - Cheating eventually hurts you
 
-------------------------------------------------------------------------
+---
 
-# Programming Is a Cumulative Skill
+# Programming Is a Cumulative Skill {.shrink}
 
 Programming concepts build on one another.
 
@@ -143,22 +145,22 @@ If you skip the fundamentals, later topics become much harder.
 
 **Do not accumulate technical debt in your learning.**
 
-------------------------------------------------------------------------
+---
 
 # Academic Integrity
 
 Programming is learned by **writing programs yourself**.
 
--   Discussing concepts is encouraged
--   Asking for help is encouraged
--   Copying solutions is not
--   Submitting code you do not understand defeats the purpose
+- Discussing concepts is encouraged
+- Asking for help is encouraged
+- Copying solutions is not
+- Submitting code you do not understand defeats the purpose
 
 The goal is not just to get the correct output.
 
 **The goal is to learn how to produce it yourself.**
 
-------------------------------------------------------------------------
+---
 
 # Why Learn Programming in the AI Era?
 
@@ -166,15 +168,15 @@ AI can already generate code.
 
 So why learn programming?
 
--   You must know **what to ask for**
--   You must be able to **read and understand** generated code
--   You must determine whether the code is **correct**
--   You must **debug** it when it fails
--   You must connect pieces of code into a **complete solution**
+- You must know **what to ask for**
+- You must be able to **read and understand** generated code
+- You must determine whether the code is **correct**
+- You must **debug** it when it fails
+- You must connect pieces of code into a **complete solution**
 
 **AI changes how we program---not the need to understand programming.**
 
-------------------------------------------------------------------------
+---
 
 # Programming Is More Than Writing Code
 
@@ -192,13 +194,13 @@ AI can help with Step 4.
 
 **This course is about all five.**
 
-------------------------------------------------------------------------
+---
 
 # Enough Administration.
 
 ## Let's start with computational thinking.
 
-------------------------------------------------------------------------
+---
 
 # Computational Thinking
 
@@ -207,27 +209,27 @@ problems so that a computer can help us perform the work efficiently.
 
 Three central ideas:
 
--   **Abstraction**
-    -   Simplify a complex problem and focus on its essential properties
--   **Algorithm**
-    -   Define a clear and concrete procedure for solving the problem
--   **Automation**
-    -   Make the solution reproducible by having a computer carry it out
+- **Abstraction**
+  - Simplify a complex problem and focus on its essential properties
+- **Algorithm**
+  - Define a clear and concrete procedure for solving the problem
+- **Automation**
+  - Make the solution reproducible by having a computer carry it out
 
-------------------------------------------------------------------------
+---
 
-# Computational Thinking: From Problem to Computation
+# Computational Thinking: From Problem to Computation {.shrink}
 
 Some problems take far too long to solve manually.
 
 Computational thinking asks us to:
 
 1.  **Redefine the problem** in a form a computer can handle
-    -   Abstraction and modeling
+    - Abstraction and modeling
 2.  **Specify a method** for solving it
-    -   Algorithm
+    - Algorithm
 3.  **Make the method repeatable**
-    -   Automation
+    - Automation
 
 ``` text
 Real-world problem
@@ -241,29 +243,25 @@ Automation
 Computational solution
 ```
 
-------------------------------------------------------------------------
+---
 
-# Example: Representing Information
+# Example: From Problem to Computation
 
-Computers ultimately represent information as numbers.
+**Problem:** Who has the highest score among these students?
 
-**ASCII** is one early standard for representing characters numerically.
+``` text
+Alice: 82   Bob: 91   Carol: 76   Dave: 91
+```
 
-![An example of digital information and an ASCII reference
-table](fig/lec01_digital_information.png){width="42%"} ![ASCII
-table](fig/lec01_ascii_table.png){width="36%"}
+- **Abstraction / Modeling**
+  - Represent each student's score as a number
+- **Algorithm**
+  - Keep track of the largest score seen so far
+  - Compare it against each new score in turn
+- **Automation**
+  - Let the computer repeat this comparison for any list of scores
 
-------------------------------------------------------------------------
-
-# Programming Languages and Operating Systems
-
-Programming languages and operating systems have evolved together with
-computing platforms.
-
-![Programming-language and operating-system timeline from the original
-lecture](fig/lec01_pl_os_timeline.png){width="90%"}
-
-------------------------------------------------------------------------
+---
 
 # A Simple Problem
 
@@ -276,9 +274,9 @@ The task is simple:
 But we can express the solution using many different programming
 languages.
 
-------------------------------------------------------------------------
+---
 
-# One Problem, Different Languages
+# One Problem, Different Languages (1)
 
 ### C
 
@@ -302,9 +300,9 @@ int main() {
 }
 ```
 
-------------------------------------------------------------------------
+---
 
-# One Problem, Different Languages
+# One Problem, Different Languages (2)
 
 ### Python
 
@@ -316,90 +314,45 @@ The problem is the same.
 
 The **language changes how we express the solution**.
 
-------------------------------------------------------------------------
-
-# Educational Programming Languages
-
-Not every programming language is designed for the same purpose.
-
-**Scratch** is a visual programming language developed for learning
-programming.
-
-![Scratch programming environment](fig/lec01_scratch.png){width="72%"}
-
-------------------------------------------------------------------------
-
-# Educational Programming Languages
-
-**Entry** is another block-based programming environment designed for
-software education.
-
-![Entry programming environment](fig/lec01_entry.png){width="45%"} ![Entry
-block example](fig/lec01_entry_blocks.png){width="38%"}
-
-------------------------------------------------------------------------
-
-# Programming Languages
-
-Different languages make different design trade-offs.
-
-  ------------------------------------------------------------------------
-  Language                            First appeared Some key
-                                                     characteristics
-  --------------------- ---------------------------- ---------------------
-  C                                             1972 Procedural, low-level
-                                                     memory access, high
-                                                     performance
-
-  C++                                           1983 Multi-paradigm,
-                                                     object-oriented, high
-                                                     performance
-
-  Python                                        1991 Interpreted, dynamic
-                                                     typing, concise
-                                                     syntax, automatic
-                                                     memory management
-  ------------------------------------------------------------------------
-
-There is no single "best" language for every problem.
-
-------------------------------------------------------------------------
+---
 
 # Where Are Different Languages Used?
 
--   **C**
-    -   Operating systems
-    -   Embedded systems
-    -   Low-level and performance-critical software
--   **C++**
-    -   Games and graphics
-    -   Systems and high-performance applications
-    -   Embedded systems
--   **Python**
-    -   Automation and scripting
-    -   Data analysis and AI
-    -   Web and application development
+- **C**
+  - Operating systems
+  - Embedded systems
+  - Low-level and performance-critical software
+- **C++**
+  - Games and graphics
+  - Systems and high-performance applications
+  - Embedded systems
+- **Python**
+  - Automation and scripting
+  - Data analysis and AI
+  - Web and application development
 
-------------------------------------------------------------------------
+There is no single "best" language for every problem.
+
+---
 
 # Why Python?
 
 Python provides several properties that make it useful for both learning
 and practical development:
 
--   **Dynamic typing**
--   **Object-oriented programming**
--   **Large library ecosystem**
--   **Readable and concise syntax**
--   **Cross-platform support**
--   **Extensibility**
+- **Dynamic typing**
+- **Object-oriented programming**
+- **Large library ecosystem**
+- **Readable and concise syntax**
+- **Cross-platform support**
+- **Extensibility**
 
 For this course, the most important advantage is simple:
 
 **Python lets us focus on problem solving without too much syntactic
 overhead.**
 
-------------------------------------------------------------------------
+---
 
 # A General Program Structure
 
@@ -425,9 +378,9 @@ Grade report
 
 The **algorithm** defines what happens during processing.
 
-------------------------------------------------------------------------
+---
 
-# Example: Input → Processing → Output
+# Example: Input -> Processing -> Output {.shrink}
 
 Suppose our input contains scores:
 
@@ -454,7 +407,7 @@ Our program can:
 0050 70 C
 ```
 
-------------------------------------------------------------------------
+---
 
 # Modularizing a Program
 
@@ -470,12 +423,12 @@ As problems become larger, we divide them into smaller units.
 
 A **module** is a program unit that:
 
--   Handles a specific part of the larger problem
--   Can be understood and developed more independently
+- Handles a specific part of the larger problem
+- Can be understood and developed more independently
 
 **Decomposition is a fundamental problem-solving technique.**
 
-------------------------------------------------------------------------
+---
 
 # Functions as Modules
 
@@ -501,7 +454,7 @@ int add(int x, int y) {
 
 The program begins execution from `main()`.
 
-------------------------------------------------------------------------
+---
 
 # Python Supports Multiple Programming Styles
 
@@ -509,15 +462,15 @@ Python is a **multi-paradigm** language.
 
 We can organize Python programs using several styles:
 
--   Procedural programming
--   Object-oriented programming
--   Functional programming
+- Procedural programming
+- Object-oriented programming
+- Functional programming
 
 You do **not** need to understand all of them today.
 
 This is a preview of what Python programs can look like.
 
-------------------------------------------------------------------------
+---
 
 # Procedural Programming
 
@@ -534,7 +487,7 @@ print(result)
 
 We will learn functions in detail later.
 
-------------------------------------------------------------------------
+---
 
 # Object-Oriented Programming
 
@@ -553,7 +506,7 @@ A class acts as a template for creating objects.
 
 We will return to classes in the second half of the course.
 
-------------------------------------------------------------------------
+---
 
 # Functional Programming
 
@@ -569,15 +522,15 @@ print(add(30, 50))
 For now, just recognize that Python supports more than one way to
 organize programs.
 
-------------------------------------------------------------------------
+---
 
 # How a Python Program Runs
 
 A Python file may contain:
 
--   Function definitions
--   Class definitions
--   Other executable statements
+- Function definitions
+- Class definitions
+- Other executable statements
 
 Example:
 
@@ -597,7 +550,7 @@ print(total)
 
 Python executes top-level statements in order.
 
-------------------------------------------------------------------------
+---
 
 # Python Execution Environment
 
@@ -605,14 +558,14 @@ A Python installation normally provides an **interpreter**.
 
 IDLE provides two useful modes:
 
--   **Python Shell**
-    -   Good for short, interactive experiments
--   **Code editor**
-    -   Better for longer programs saved as files
+- **Python Shell**
+  - Good for short, interactive experiments
+- **Code editor**
+  - Better for longer programs saved as files
 
 We will use both interactive experimentation and program files.
 
-------------------------------------------------------------------------
+---
 
 # Python.org
 
@@ -621,7 +574,7 @@ Python can be downloaded from the official Python distribution.
 ![Python download page shown in the original
 lecture](fig/lec01_python_download.png){width="80%"}
 
-------------------------------------------------------------------------
+---
 
 # Python Development Environments
 
@@ -629,31 +582,31 @@ There are many ways to write Python.
 
 Examples include:
 
--   IDLE
--   Visual Studio Code
--   Jupyter Notebook
--   PyCharm
--   Other text editors and IDEs
+- IDLE
+- Visual Studio Code
+- Jupyter Notebook
+- PyCharm
+- Other text editors and IDEs
 
 The environment is a tool.
 
 **The Python language is what we are learning.**
 
-------------------------------------------------------------------------
+---
 
 # Examples of Python Environments
 
 ![Python IDLE](fig/lec01_idle.png){width="45%"} ![Visual Studio
 Code](fig/lec01_vscode.png){width="38%"}
 
-------------------------------------------------------------------------
+---
 
 # More Python Environments
 
 ![Jupyter Notebook](fig/lec01_jupyter.png){width="45%"}
 ![PyCharm](fig/lec01_pycharm.png){width="42%"}
 
-------------------------------------------------------------------------
+---
 
 # Live Coding: Your First Python Session
 
@@ -673,7 +626,7 @@ Hello, World!
 
 Try changing the text and the expression.
 
-------------------------------------------------------------------------
+---
 
 # Code It Yourself
 
@@ -697,21 +650,21 @@ Before running each expression, **predict the result**.
 
 Then run them and compare your predictions.
 
-------------------------------------------------------------------------
+---
 
 # Today
 
 We covered:
 
--   Computational thinking
-    -   Abstraction
-    -   Algorithms
-    -   Automation
--   Programming languages
--   Why we use Python
--   Input → processing → output
--   Modular program structure
--   Several styles of Python programming
--   Python execution environments
+- Computational thinking
+  - Abstraction
+  - Algorithms
+  - Automation
+- Programming languages
+- Why we use Python
+- Input → processing → output
+- Modular program structure
+- Several styles of Python programming
+- Python execution environments
 
 Next: **a rapid tour of Python basics**
