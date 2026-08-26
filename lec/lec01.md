@@ -89,8 +89,7 @@ John Zelle, 4th Edition
   Assignments         20%
   Lab                 15%
   Attendance           5%
-
-**Total: 100%**
+  **Total**              **100%**
 
 ---
 
