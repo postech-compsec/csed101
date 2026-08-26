@@ -23,27 +23,13 @@ CS in general!**
 
 # Course Goals
 
-By the end of this course, you will be able to:
-
-- Translate a problem into a computational solution
-- Write clear and correct Python programs
-- Break complex problems into manageable pieces
-- Test and debug your programs systematically
-- Become an independent programmer!
-
----
-
-# What This Course Is About
-
-This course is not just about learning Python.
-
-We will learn how to:
+This course is not just about learning Python. By the end of this
+course, you will be able to:
 
 - Think computationally about problems
-- Design solutions step by step
-- Express those solutions as programs
-- Test whether our solutions actually work
-- Improve our solutions when they do not
+- Design solutions step by step and express them as programs
+- Test and debug your programs systematically
+- Become an independent programmer!
 
 **Python is our tool for learning how to program.**
 
@@ -81,8 +67,6 @@ We will learn how to:
 - Four Programming assignments
 - Weekly hands-on lab sessions
 
-<!-- **Be ready to write code with the computers in front of you!** -->
-
 ---
 
 # Textbook
@@ -116,32 +100,13 @@ John Zelle, 4th Edition
 - Review the slides before and after class
 - Practice hands-on
   - Programming is a skill; you cannot learn it passively
+- Master each topic before moving on
+  - Concepts build on one another; skipping fundamentals makes later
+    topics much harder
 - Get help early
   - Attend TA office hours and ask questions before you fall behind
 - DO NOT CHEAT
   - Cheating eventually hurts you
-
----
-
-# Programming Is a Cumulative Skill {.shrink}
-
-Programming concepts build on one another.
-
-``` text
-variables
-    ↓
-conditions
-    ↓
-loops
-    ↓
-functions
-    ↓
-data structures
-    ↓
-larger programs
-```
-
-If you skip the fundamentals, later topics become much harder.
 
 **Do not accumulate technical debt in your learning.**
 
@@ -164,35 +129,20 @@ The goal is not just to get the correct output.
 
 # Why Learn Programming in the AI Era?
 
-AI can already generate code.
+AI can already generate code. So why learn programming?
 
-So why learn programming?
-
-- You must know **what to ask for**
-- You must be able to **read and understand** generated code
-- You must determine whether the code is **correct**
-- You must **debug** it when it fails
-- You must connect pieces of code into a **complete solution**
-
-**AI changes how we program---not the need to understand programming.**
-
----
-
-# Programming Is More Than Writing Code
-
-The hard part is often not typing the code.
-
-It is:
+Programming is more than writing code --- it is:
 
 1.  Understanding the problem
 2.  Breaking it into smaller problems
 3.  Designing a solution
-4.  Expressing the solution precisely
+4.  Expressing the solution precisely --- **AI can help here**
 5.  Testing whether it actually works
 
-AI can help with Step 4.
+You still need to know what to ask for, judge whether the result is
+correct, and debug it when it fails.
 
-**This course is about all five.**
+**This course is about all five steps.**
 
 ---
 
@@ -380,7 +330,7 @@ The **algorithm** defines what happens during processing.
 
 ---
 
-# Example: Input -> Processing -> Output {.shrink}
+# Example: Input → Processing → Output {.shrink}
 
 Suppose our input contains scores:
 
@@ -466,35 +416,23 @@ We can organize Python programs using several styles:
 - Object-oriented programming
 - Functional programming
 
-You do **not** need to understand all of them today.
-
-This is a preview of what Python programs can look like.
+You do **not** need to understand all of them today --- this is just a
+preview of what Python programs can look like.
 
 ---
 
-# Procedural Programming
-
-Procedural programming organizes a solution as a sequence of operations,
-often divided into functions.
+# One Language, Several Styles {.shrink}
 
 ``` python
+# Procedural: a sequence of operations, often divided into functions
 def add(x, y):
     return x + y
 
-result = add(10, 20)
-print(result)
+print(add(10, 20))
 ```
 
-We will learn functions in detail later.
-
----
-
-# Object-Oriented Programming
-
-Object-oriented programming groups related **data** and **behavior**
-into objects.
-
 ``` python
+# Object-oriented: group related data and behavior into objects
 class Car:
     speed = 0
 
@@ -502,53 +440,14 @@ class Car:
         self.speed += value
 ```
 
-A class acts as a template for creating objects.
-
-We will return to classes in the second half of the course.
-
----
-
-# Functional Programming
-
-Python also supports functional programming techniques.
-
-For example, a small anonymous function can be written with `lambda`:
-
 ``` python
+# Functional: small anonymous functions
 add = lambda x, y: x + y
 print(add(30, 50))
 ```
 
-For now, just recognize that Python supports more than one way to
-organize programs.
-
----
-
-# How a Python Program Runs
-
-A Python file may contain:
-
-- Function definitions
-- Class definitions
-- Other executable statements
-
-Example:
-
-``` python
-def add(num1, num2):
-    return num1 + num2
-
-class Car:
-    speed = 0
-
-    def upspeed(self, value):
-        self.speed += value
-
-total = add(100, 200)
-print(total)
-```
-
-Python executes top-level statements in order.
+Python executes top-level statements in order; we will return to
+functions and classes later in the course.
 
 ---
 
@@ -567,22 +466,13 @@ We will use both interactive experimentation and program files.
 
 ---
 
-# Python.org
-
-Python can be downloaded from the official Python distribution.
-
-![Python download page shown in the original
-lecture](fig/lec01_python_download.png){width="80%"}
-
----
-
 # Python Development Environments
 
-There are many ways to write Python.
+Python can be downloaded from the official distribution at
+**python.org**, which also includes **IDLE**.
 
-Examples include:
+Other ways to write Python include:
 
-- IDLE
 - Visual Studio Code
 - Jupyter Notebook
 - PyCharm
