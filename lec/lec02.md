@@ -8,21 +8,21 @@ Today is a **guided tour** of Python.
 
 We will preview:
 
--   Hello, World!
--   Variables and types
--   Lists
--   Operators
--   Strings
--   Conditions
--   Loops
--   Functions
--   Classes and objects
+- Hello, World!
+- Variables and types
+- Lists
+- Operators
+- Strings
+- Conditions
+- Loops
+- Functions
+- Classes and objects
 
 Do not worry about memorizing everything today.
 
 **We will revisit these concepts carefully throughout the semester.**
 
-------------------------------------------------------------------------
+---
 
 # Hello, World!
 
@@ -36,7 +36,7 @@ print("Hello Python!")
 
 `print()` displays a value on the screen.
 
-------------------------------------------------------------------------
+---
 
 # Indentation Matters
 
@@ -53,7 +53,7 @@ if x == 1:
 Unlike languages such as C or C++, Python does not use `{ ... }` for
 blocks.
 
-------------------------------------------------------------------------
+---
 
 # Live Coding: Hello, World!
 
@@ -72,7 +72,7 @@ Then:
 4.  Intentionally introduce a typo
 5.  Read the error and fix it
 
-------------------------------------------------------------------------
+---
 
 # Variables and Types: Numbers
 
@@ -80,10 +80,10 @@ Python supports several numeric types.
 
 Two important ones are:
 
--   **Integer (`int`)**
-    -   `10`, `-3`, `42`
--   **Floating-point (`float`)**
-    -   `7.0`, `3.14`, `-0.5`
+- **Integer (`int`)**
+  - `10`, `-3`, `42`
+- **Floating-point (`float`)**
+  - `7.0`, `3.14`, `-0.5`
 
 ``` python
 myint = 10
@@ -93,7 +93,7 @@ print(myint)
 print(myfloat)
 ```
 
-------------------------------------------------------------------------
+---
 
 # Converting Numeric Types
 
@@ -109,7 +109,7 @@ print(myint)         # 7
 
 We will study numbers and numeric computation in detail later.
 
-------------------------------------------------------------------------
+---
 
 # Variables and Types: Strings
 
@@ -128,7 +128,7 @@ message = "Don't worry about apostrophes"
 print(message)
 ```
 
-------------------------------------------------------------------------
+---
 
 # Combining Values
 
@@ -154,15 +154,15 @@ print(helloworld)
 
 The meaning of an operator can depend on the type of its operands.
 
-------------------------------------------------------------------------
+---
 
 # Code It Yourself: Variables
 
 Write a program that stores:
 
--   Your name
--   Your age
--   Your favorite number
+- Your name
+- Your age
+- Your favorite number
 
 Then print them.
 
@@ -174,7 +174,7 @@ favorite number + age
 
 What type does each variable have?
 
-------------------------------------------------------------------------
+---
 
 # Lists
 
@@ -194,7 +194,7 @@ print(mylist[2])
 
 Python list indices start at **0**.
 
-------------------------------------------------------------------------
+---
 
 # Lists Can Hold Different Types
 
@@ -207,7 +207,7 @@ print(mylist[1])
 
 A Python list can contain values of different types.
 
-------------------------------------------------------------------------
+---
 
 # Iterating Over a List
 
@@ -224,9 +224,9 @@ You do not need to understand `for` completely yet.
 
 We will study loops later.
 
-------------------------------------------------------------------------
+---
 
-# List Practice
+# Code It Yourself: Lists
 
 ``` python
 numbers = []
@@ -249,7 +249,7 @@ print(second_name)
 
 What will each `print()` display?
 
-------------------------------------------------------------------------
+---
 
 # Basic Arithmetic Operators
 
@@ -261,42 +261,14 @@ print(number)
 
 remainder = 11 % 3
 print(remainder)
-```
 
-`%` computes the **remainder**.
-
-------------------------------------------------------------------------
-
-# Exponentiation
-
-Python uses `**` for exponentiation.
-
-``` python
 squared = 7 ** 2
-cubed = 2 ** 3
-
-print(squared)   # 49
-print(cubed)     # 8
+print(squared)    # 49
 ```
 
-------------------------------------------------------------------------
+`%` computes the **remainder**; `**` is **exponentiation**.
 
-# Operators with Strings
-
-`+` can concatenate strings:
-
-``` python
-helloworld = "hello" + " " + "world"
-print(helloworld)
-```
-
-Result:
-
-``` text
-hello world
-```
-
-------------------------------------------------------------------------
+---
 
 # Operators with Lists
 
@@ -312,25 +284,28 @@ print(all_numbers)
 
 Again, the same operator can behave differently for different types.
 
-------------------------------------------------------------------------
+---
 
-# Basic String Operations
+# String Methods {.shrink}
 
 ``` python
 astring = "Hello world!"
 
-print(len(astring))
-print(astring.index("w"))
-print(astring.count("l"))
+print(len(astring))              # 12
+print(astring.index("w"))        # 6
+print(astring.count("l"))        # 3
+print(astring.upper())
+print(astring.lower())
+print(astring.startswith("Hello"))  # True
 ```
 
-Useful operations include:
+- `len()` --- number of characters
+- `.index()` --- position of a substring
+- `.count()` --- number of occurrences
 
--   `len()` --- number of characters
--   `.index()` --- position of a substring
--   `.count()` --- number of occurrences
+Strings provide many more built-in operations.
 
-------------------------------------------------------------------------
+---
 
 # String Slicing
 
@@ -350,23 +325,7 @@ General form:
 [start : stop : step]
 ```
 
-------------------------------------------------------------------------
-
-# More String Operations
-
-``` python
-astring = "Hello world!"
-
-print(astring.upper())
-print(astring.lower())
-
-print(astring.startswith("Hello"))
-print(astring.endswith("Python"))
-```
-
-Strings provide many built-in operations.
-
-------------------------------------------------------------------------
+---
 
 # Splitting a String
 
@@ -385,7 +344,7 @@ Hello world!
 ['Hello', 'world!']
 ```
 
-------------------------------------------------------------------------
+---
 
 # Conditions
 
@@ -401,11 +360,11 @@ print(x < 3)   # True
 
 These Boolean values allow programs to make decisions.
 
-------------------------------------------------------------------------
+---
 
 # Boolean Operators
 
-Conditions can be combined using `and` and `or`.
+Conditions can be combined using `and`, `or`, and `not`.
 
 ``` python
 name = "John"
@@ -416,9 +375,11 @@ if name == "John" and age == 23:
 
 if name == "John" or name == "Rick":
     print("Your name is either John or Rick.")
+
+print(not False)  # True
 ```
 
-------------------------------------------------------------------------
+---
 
 # The `in` Operator
 
@@ -433,7 +394,7 @@ if name in ["John", "Rick"]:
 
 This is especially useful with strings, lists, and other collections.
 
-------------------------------------------------------------------------
+---
 
 # `if` and `else`
 
@@ -448,7 +409,7 @@ else:
 
 Only one of these two branches executes.
 
-------------------------------------------------------------------------
+---
 
 # `==` vs. `is`
 
@@ -464,21 +425,10 @@ print(x is y)  # same object?
 
 For now:
 
--   `==` compares **values**
--   `is` compares **object identity**
+- `==` compares **values**
+- `is` compares **object identity**
 
-------------------------------------------------------------------------
-
-# The `not` Operator
-
-`not` reverses a Boolean value:
-
-``` python
-print(not False)             # True
-print((not False) == False)  # False
-```
-
-------------------------------------------------------------------------
+---
 
 # Code It Yourself: A Simple Decision
 
@@ -502,7 +452,7 @@ Try again
 
 Then test several different scores.
 
-------------------------------------------------------------------------
+---
 
 # The `for` Loop
 
@@ -517,7 +467,7 @@ for prime in primes:
 
 The indented statement executes once for each value.
 
-------------------------------------------------------------------------
+---
 
 # `range()`
 
@@ -537,7 +487,7 @@ for x in range(3, 8, 2):
     print(x)
 ```
 
-------------------------------------------------------------------------
+---
 
 # The `while` Loop
 
@@ -554,7 +504,7 @@ while count < 5:
 The program must eventually make the condition false---or the loop may
 never stop.
 
-------------------------------------------------------------------------
+---
 
 # `break` and `continue`
 
@@ -580,29 +530,7 @@ for x in range(10):
     print(x)
 ```
 
-------------------------------------------------------------------------
-
-# Loop `else`
-
-Python allows an `else` clause on loops.
-
-``` python
-count = 0
-
-while count < 5:
-    print(count)
-    count += 1
-else:
-    print("count value reached", count)
-```
-
-The `else` runs when the loop ends normally.
-
-If the loop exits through `break`, the `else` is skipped.
-
-This is a Python-specific feature that we will revisit later.
-
-------------------------------------------------------------------------
+---
 
 # Code It Yourself: Loop
 
@@ -617,7 +545,7 @@ Then run it.
 
 Modify the program so that it prints the squares from `1` through `10`.
 
-------------------------------------------------------------------------
+---
 
 # Functions
 
@@ -639,7 +567,7 @@ def greet(username, greeting):
 greet("John", "Have a great year!")
 ```
 
-------------------------------------------------------------------------
+---
 
 # Functions Can Return Values
 
@@ -653,11 +581,11 @@ print(x)
 
 Functions help us:
 
--   Decompose problems
--   Reuse code
--   Give meaningful names to operations
+- Decompose problems
+- Reuse code
+- Give meaningful names to operations
 
-------------------------------------------------------------------------
+---
 
 # Classes and Objects
 
@@ -678,7 +606,7 @@ myobjectx = MyClass()
 myobjecty = MyClass()
 ```
 
-------------------------------------------------------------------------
+---
 
 # Object Variables
 
@@ -697,7 +625,7 @@ print(myobjectx.variable)
 print(myobjecty.variable)
 ```
 
-------------------------------------------------------------------------
+---
 
 # Object Functions
 
@@ -714,33 +642,18 @@ myobjectx.function()
 
 Classes and objects will get an entire lecture later in the course.
 
-------------------------------------------------------------------------
+---
 
 # What Did We Just See?
 
-In one lecture, we previewed a large part of Python:
+In one lecture, we previewed a large part of Python.
 
-``` text
-values
-  ↓
-variables
-  ↓
-operators
-  ↓
-conditions
-  ↓
-loops
-  ↓
-functions
-  ↓
-classes and objects
-```
+You are **not expected to master all of this today** --- the rest of
+the course will unpack these ideas one by one.
 
-You are **not expected to master all of this today**.
+## Let's put a few of them together.
 
-The rest of the course will unpack these ideas one by one.
-
-------------------------------------------------------------------------
+---
 
 # Live Coding: Put the Pieces Together
 
@@ -759,12 +672,12 @@ print("Total:", total)
 
 Questions:
 
--   What values are stored in `numbers`?
--   What does `total` represent?
--   How many times does the loop run?
--   What is printed at the end?
+- What values are stored in `numbers`?
+- What does `total` represent?
+- How many times does the loop run?
+- What is printed at the end?
 
-------------------------------------------------------------------------
+---
 
 # Code It Yourself
 
@@ -785,37 +698,37 @@ Average: 25.0
 
 Try it before asking AI.
 
-------------------------------------------------------------------------
+---
 
 # Today
 
 We previewed:
 
--   Printing and indentation
--   Variables and basic types
--   Lists
--   Operators
--   String operations
--   Conditions
--   Loops
--   Functions
--   Classes and objects
+- Printing and indentation
+- Variables and basic types
+- Lists
+- Operators
+- String operations
+- Conditions
+- Loops
+- Functions
+- Classes and objects
 
 These concepts are the vocabulary of Python programming.
 
 **Next, we start learning them systematically.**
 
-------------------------------------------------------------------------
+---
 
 # References
 
-The original tutorial lecture points to:
+For further reading:
 
--   Python documentation
--   LearnPython.org
--   Python tutorial
--   DataCamp
--   WikiDocs
--   *Learning Python*
--   *Fluent Python*
--   *High Performance Python*
+- Python documentation
+- LearnPython.org
+- Python tutorial
+- DataCamp
+- WikiDocs
+- *Learning Python*
+- *Fluent Python*
+- *High Performance Python*
