@@ -1,357 +1,350 @@
 ---
-subtitle: "- Lec 03: Input and Output"
+subtitle: "- Lec 03: Variables and Types"
 ---
 
-# Console Input and Output
+# Variables and Types
 
-Today we'll cover:
+Today we take a closer look at something you already used in Lecture 02:
+**variables**.
 
-- Reading input with `input()`
-- Displaying output with `print()`
-- Formatting output
-- A first look at lists
+We will cover:
 
-**Don't worry about memorizing every detail today** --- we'll get
-plenty of practice.
+- What a variable actually is
+- Python's basic data types
+- Dynamic typing
+- Mutable vs. immutable objects
+- Shallow copy vs. deep copy
 
 ---
 
-# `input()` and `print()`
+# What Is a Variable?
+
+A **variable** is a name attached to a value stored in memory.
 
 ``` python
-name = input("What is your name? ")
-print("Nice to meet you, " + name + "!")
+x = 10
+```
+
+In Python, you do not declare a type before using a variable.
+
+- Assigning a value is enough to create the variable
+- The variable's type is decided by the value itself
+
+---
+
+# Naming Variables
+
+A variable name is an **identifier**.
+
+- Must start with a letter or underscore (`_`)
+- Can contain letters, digits, and underscores
+- Is case-sensitive (`score` and `Score` are different)
+- Cannot be a reserved word (like `if`, `for`, `class`)
+
+``` python
+score = 90
+student_name = "Alice"
+_temp = 0
+```
+
+---
+
+# Basic Data Types
+
+- **Integer (`int`)** --- whole numbers
+  - `10`, `-5`, `0`
+- **Floating-point (`float`)** --- numbers with a decimal point
+  - `3.14`, `-2.5`, `0.0`
+- **String (`str`)** --- a sequence of characters
+  - `"Hello"`, `'Python'`, `"123"`
+
+---
+
+# More Data Types: A Preview
+
+Python also has built-in types for storing **many values together**:
+
+- **List** --- `[1, 2, 3]`
+- **Tuple** --- like a list, but cannot be changed
+- **Dictionary** --- key-value pairs, `{"name": "John", "age": 25}`
+- **Set** --- a collection with no duplicate elements
+
+You do **not** need to master these yet --- we will cover them in
+detail in a later lecture.
+
+---
+
+# Variables in C
+
+C is **statically typed**: every variable must be declared with a
+type.
+
+``` c
+// C
+#include <stdio.h>
+
+int main(void) {
+    int a = 10, b = 20, sum = 0;
+    sum = a + b;
+    printf("%d + %d = %d\n", a, b, sum);
+    return 0;
+}
 ```
 
 ``` text
-What is your name? Alice
-Nice to meet you, Alice!
-```
-
----
-
-# `input()` Returns a String
-
-``` python
-x = input("Enter the first number: ")
-y = input("Enter the second number: ")
-total = x + y
-print("The total is", total)
-```
-
-``` text
-Enter the first number: 10
-Enter the second number: 20
-The total is 1020
-```
-
-`input()` always returns a **string** --- `+` concatenates the two
-strings instead of adding numbers.
-
----
-
-# Fixing It with `int()`
-
-``` python
-x = int(input("Enter the first number: "))
-y = int(input("Enter the second number: "))
-total = x + y
-print("The total is", total)
-```
-
-``` text
-Enter the first number: 10
-Enter the second number: 20
-The total is 30
-```
-
-Wrapping the input in `int()` converts the string to a number before
-adding.
-
----
-
-# Code It Yourself
-
-Write a program that:
-
-1.  Asks for the user's name and prints "Nice to meet you, `<name>`!"
-2.  Asks for the user's age and prints what their age will be in 10
-    years
-
----
-
-# Live Coding: A Simple Calculator {.shrink}
-
-``` python
-a = int(input("Enter the first number: "))
-b = int(input("Enter the second number: "))
-
-print(a, "+", b, "=", a + b)
-print(a, "-", b, "=", a - b)
-print(a, "*", b, "=", a * b)
-print(a, "/", b, "=", a / b)
-```
-
-``` text
-Enter the first number: 10
-Enter the second number: 20
 10 + 20 = 30
-10 - 20 = -10
-10 * 20 = 200
-10 / 20 = 0.5
-```
-
-`print()` accepts several values separated by commas, and joins them
-with spaces automatically.
-
----
-
-# Formatting Output with `%`
-
-``` python
-print("Hello!")             # Hello!
-print("%d" % 100)           # 100
-print("%d" % (100 + 100))   # 200
-```
-
-A `%` placeholder is replaced by the value that follows the string.
-
-- The number of `%` placeholders must match the number of values
-- `%d` displays an **integer** --- a float gets truncated:
-
-``` python
-print("%d / %d = %.1f" % (100, 200, 0.5))
-# 100 / 200 = 0.5
 ```
 
 ---
 
-# Format Specifiers
+# Variables in Python
 
-| Specifier | Example values | Meaning |
-|---|---|---|
-| `%d`, `%x`, `%o` | `10`, `100`, `1234` | integer (decimal, hex, octal) |
-| `%f` | `0.5`, `1.0`, `3.14` | float |
-| `%c` | `'a'`, `'z'` | a single character |
-| `%s` | `"hello"`, `"abcdefg"` | a string |
-
----
-
-# Code It Yourself: Format Widths {.shrink}
-
-Predict the output, then run this:
+Python is **dynamically typed**: no type declaration needed.
 
 ``` python
-print("%d" % 123)        # 123
-print("%5d" % 123)       #   123   (padded to 5 characters wide)
-print("%05d" % 123)      # 00123   (padded with zeros instead of spaces)
-
-print("%f" % 123.45)     # 123.450000
-print("%7.1f" % 123.45)  #   123.5 (7 characters wide, 1 decimal place)
-
-print("%s" % "Python")   # Python
-print("%10s" % "Python") #     Python (right-aligned in 10 characters)
-```
-
----
-
-# The `.format()` Method
-
-``` python
-print("%d %5d %05d" % (123, 123, 123))
-print("{0:d} {1:5d} {2:05d}".format(123, 123, 123))
-```
-
-Both lines print the same result --- `.format()` is an alternative to
-`%`.
-
-- `{0}`, `{1}`, `{2}` refer to the 0th, 1st, and 2nd argument to
-  `.format()`
-- Drop the leading `%` from each specifier: `%05d` becomes `05d`
-
-Modern Python code often uses **f-strings** instead (e.g.
-`f"{value:05d}"`); we'll use `%` and `.format()` for now since they
-appear in the textbook.
-
----
-
-# Escape Characters
-
-`print()` moves to a new line automatically after printing. A
-**backslash** inserts special characters inside a string:
-
-| Escape | Effect |
-|---|---|
-| `\n` | new line |
-| `\t` | tab |
-| `\\` | a literal backslash |
-| `\'` | a literal single quote |
-| `\"` | a literal double quote |
-
-``` python
-print("One line.\nAnother line.")
-print("Nested \"quotes\" like this.")
-```
-
-A **raw string** (`r"..."`) prints backslashes literally, without
-interpreting escapes.
-
----
-
-# What Is a List?
-
-A **list** stores multiple values under a single name.
-
-- Lists can hold many values, even of different types
-- Write a list as comma-separated values inside `[ ]`
-
-``` python
-listname = [value1, value2, value3]
-
-fruits = ["banana", "apple", "cherry"]
-scores = [70, 99, 25, 100]
-empty_list = []
-```
-
----
-
-# Accessing List Elements by Index
-
-An **index** marks each element's position, starting from **0**.
-
-``` python
-seasons = ['spring', 'summer', 'fall', 'winter']
-print(seasons[1])   # 'summer'
-```
-
-| Index | 0 | 1 | 2 | 3 |
-|---|---|---|---|---|
-| Value | `spring` | `summer` | `fall` | `winter` |
-
----
-
-# The `in` and `not in` Operators
-
-`in` checks whether a value is an element of a list; `not in` checks
-the opposite.
-
-``` python
-fruits = ['banana', 'apple', 'orange']
-
-print('apple' in fruits)    # True
-print('cherry' in fruits)   # False
-```
-
----
-
-# Iterating Over a List
-
-``` python
-scores = [32, 56, 64, 72, 12, 37, 98, 77, 59, 69]
-
-for score in scores:
-    print(score, end=' ')
+# Python
+a = 10
+b = 20
+sum = a + b
+print(a, "+", b, "=", sum)
 ```
 
 ``` text
-32 56 64 72 12 37 98 77 59 69
+10 + 20 = 30
 ```
 
----
-
-# Useful List Methods {.shrink}
-
-- `append(value)` --- add a value to the end
-- `pop()` --- remove and return the last value
-- `sort()` --- sort the list in place
-- `reverse()` --- reverse the order in place
-- `index(value)` --- find the position of a value
-- `insert(pos, value)` --- insert a value at a position
-- `remove(value)` --- remove the first matching value
-- `extend(other_list)` --- append another list's values (same as `+`)
-- `count(value)` --- count occurrences of a value
-- `del listname[pos]` --- delete the value at a position
-- `len(listname)` --- count of values in the list
+Same result, far less ceremony.
 
 ---
 
-# Example: Processing Grades
+# Dynamic Typing
 
-Read 5 grades from the user, then report:
-
-- the **average** grade
-- how many students scored **80 or higher**
-
-``` text
-Enter a grade: 89
-Enter a grade: 89
-Enter a grade: 90
-Enter a grade: 55
-Enter a grade: 77
-Average grade: 80.0
-Students at 80 or higher: 3
-```
-
----
-
-# Processing Grades: The Code {.shrink}
+A Python variable's type is decided **at runtime**, by whatever value
+is currently assigned to it.
 
 ``` python
-STUDENTS = 5
-scores = []
-total = 0
+a = 1
+print(type(a))          # <class 'int'>
 
-for i in range(STUDENTS):
-    value = int(input("Enter a grade: "))
-    scores.append(value)
-    total += value
+a = 1.5
+print(type(a))          # <class 'float'>
 
-average = total / len(scores)
-
-top_students = 0
-for score in scores:
-    if score >= 80:
-        top_students += 1
-
-print("Average grade:", average)
-print("Students at 80 or higher:", top_students)
+a = "hello world!"
+print(type(a))          # <class 'str'>
 ```
+
+The same name `a` can point to values of different types over time.
 
 ---
 
-# Example: Collecting Names
+# A Variable Is a Reference
 
-Keep asking for names until the user enters a blank line.
+A Python variable does not hold a value directly --- it **refers to**
+an object that holds the value.
 
 ``` text
-Enter a student's name: Alice
-Enter a student's name: Bob
-Enter a student's name: Carol
-Enter a student's name: Dave
-Enter a student's name:
-Students:
-Alice, Bob, Carol, Dave,
+a  →  1
+b  →  1
+
+c  →  2
+```
+
+Here, `a` and `b` refer to the same value; `c` refers to a different
+one.
+
+---
+
+# Reassigning a Variable
+
+A variable's type can change freely as it is reassigned.
+
+``` python
+>>> a = 10
+>>> type(a)
+<class 'int'>
+>>> a = 10.5
+>>> type(a)
+<class 'float'>
+```
+
+A variable can also store the value of another variable:
+
+``` python
+>>> width = 10
+>>> height = 20
+>>> area = width * height
+>>> print(area)
+200
 ```
 
 ---
 
-# Collecting Names: The Code
+# Strings and Floats
 
 ``` python
-names = []
-
-while True:
-    name = input("Enter a student's name: ")
-    if name == "":
-        break
-    names.append(name)
-
-print("Students:")
-for name in names:
-    print(name, end=", ")
+>>> greeting = "Hello, Python!"
+>>> print(greeting)
+Hello, Python!
+>>> pi = 3.141592
+>>> print(pi)
+3.141592
 ```
 
-A list can store strings just as easily as numbers.
+---
+
+# Code It Yourself: Swap Two Variables {.shrink}
+
+Write a program that swaps the values of `a` and `b`.
+
+**Predict the output first** --- does this program work?
+
+``` python
+a = 10   # (1)
+b = 20   # (2)
+a = b    # (3)
+b = a    # (4)
+```
+
+Then run it and check your prediction.
+
+---
+
+# Why the Naive Swap Fails
+
+``` python
+a = 10   # (1)
+b = 20   # (2)
+a = b    # (3)  a now refers to 20 -- the original 10 is lost
+b = a    # (4)  b is set to a's *current* value, 20
+```
+
+By line (4), `a` already lost its original value of `10`.
+
+Both `a` and `b` end up equal to `20`.
+
+---
+
+# Fixing the Swap
+
+**Solution 1: use a temporary variable**
+
+``` python
+a = 10
+b = 20
+print(a, b)   # 10 20
+
+temp = a
+a = b
+b = temp
+print(a, b)   # 20 10
+```
+
+---
+
+# Fixing the Swap: The Python Way
+
+**Solution 2: Python can swap in a single line**
+
+``` python
+>>> a = 10
+>>> b = 20
+>>> a, b = b, a
+>>> print(a, b)
+20 10
+```
+
+Python evaluates the right-hand side first, then assigns both names at
+once --- no temporary variable needed.
+
+---
+
+# Mutable vs. Immutable
+
+Every Python object is either **mutable** (can be changed after
+creation) or **immutable** (cannot).
+
+- **Immutable:** `int`, `float`, `bool`, `str`, `tuple`
+- **Mutable:** `list`, `dict`, `set`
+
+This distinction matters once two variables can refer to the *same*
+object.
+
+---
+
+# Immutable Objects
+
+Reassigning an immutable variable does not change the original value
+--- it points the name at a **new** object instead.
+
+``` python
+x = 5
+print(x)   # 5
+
+x = 10
+print(x)   # 10
+```
+
+``` text
+x  →  5     (before)
+x  →  10    (after --- a new object; the old 5 is simply unused now)
+```
+
+---
+
+# Mutable Objects
+
+A mutable object **can** be changed in place, without creating a new
+object.
+
+``` python
+my_list = [1, 2, 3]
+print(my_list)        # [1, 2, 3]
+
+my_list.append(4)
+print(my_list)        # [1, 2, 3, 4]
+
+my_list[0] = 0
+print(my_list)        # [0, 2, 3, 4]
+```
+
+---
+
+# Two Names, One Object
+
+If two variables refer to the **same** mutable object, a change made
+through either name is visible through both.
+
+``` python
+list1 = [1, 2, 3]
+list2 = list1          # list2 refers to the SAME list
+
+list2.append(4)
+print(list1)            # [1, 2, 3, 4]
+print(list2)            # [1, 2, 3, 4]
+```
+
+`list2 = list1` did **not** create a copy.
+
+---
+
+# Copying a Mutable Object
+
+To get an independent copy of a mutable object, use the **`copy`**
+module's `deepcopy()`.
+
+``` python
+import copy
+
+a = [1, 2, 3]
+b = copy.deepcopy(a)   # an independent copy
+
+a[0] = 4
+print(a)   # [4, 2, 3]
+print(b)   # [1, 2, 3]  -- unaffected
+```
+
+Compare this with plain assignment (`b = a`), which shares the same
+object instead of copying it.
 
 ---
 
@@ -359,10 +352,11 @@ A list can store strings just as easily as numbers.
 
 We covered:
 
-- Reading input with `input()`
-- Printing multiple values with `print()`
-- Formatting output with `%` and `.format()`
-- Escape characters
-- Storing and processing data with lists
+- Variables as named references to objects
+- Basic types: `int`, `float`, `str` (plus a preview of list, tuple,
+  dict, set)
+- Dynamic typing
+- Mutable vs. immutable objects
+- Copying mutable objects with `copy.deepcopy()`
 
-Next: **a closer look at variables and types**
+Next: **operators and expressions**.
