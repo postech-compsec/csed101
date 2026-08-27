@@ -50,14 +50,13 @@ if x == 1:
     print(x)
 ```
 
-Unlike languages such as C or C++, Python does not use `{ ... }` for
-blocks.
+Unlike languages such as C or C++, Python does not use `{` and `}` for blocks.
 
 ---
 
 # Live Coding: Hello, World!
 
-Create a new Python file:
+I will create a new Python file:
 
 ``` python
 print("Hello, World!")
@@ -126,6 +125,9 @@ print(mystring)
 
 message = "Don't worry about apostrophes"
 print(message)
+
+message = 'What if I do 'this'?'
+print(message)
 ```
 
 ---
@@ -138,7 +140,6 @@ Numbers can be added:
 one = 1
 two = 2
 three = one + two
-
 print(three)
 ```
 
@@ -147,18 +148,18 @@ Strings can also be combined:
 ``` python
 hello = "hello"
 world = "world"
-
 helloworld = hello + " " + world
 print(helloworld)
 ```
 
-The meaning of an operator can depend on the type of its operands.
+The meaning of an operator (e.g., `+`)
+can depend on the type of its operands (e.g., 1 or "hello").
 
 ---
 
-# Code It Yourself: Variables
+# Live Coding: Variables
 
-Write a program that stores:
+Let's write a program that stores:
 
 - Your name
 - Your age
@@ -172,7 +173,7 @@ Finally, calculate:
 favorite number + age
 ```
 
-What type does each variable have?
+Q) What type does each variable have?
 
 ---
 
@@ -226,7 +227,7 @@ We will study loops later.
 
 ---
 
-# Code It Yourself: Lists
+# Live Coding: Lists
 
 ``` python
 numbers = []
@@ -422,6 +423,7 @@ y = [1, 2, 3]
 print(x == y)  # same values?
 print(x is y)  # same object?
 ```
+Q) Guess the output?
 
 For now:
 
@@ -430,7 +432,7 @@ For now:
 
 ---
 
-# Code It Yourself: A Simple Decision
+# Live Coding: A Simple Decision
 
 Write a program:
 
@@ -532,9 +534,9 @@ for x in range(10):
 
 ---
 
-# Code It Yourself: Loop
+# Live Coding: Loop
 
-Predict the output first:
+Let's predict the output first:
 
 ``` python
 for i in range(1, 6):
@@ -646,7 +648,7 @@ Classes and objects will get an entire lecture later in the course.
 
 # What Did We Just See?
 
-In one lecture, we previewed a large part of Python.
+In today's lecture, we previewed a large part of Python.
 
 You are **not expected to master all of this today** --- the rest of
 the course will unpack these ideas one by one.
