@@ -1,5 +1,5 @@
 ---
-subtitle: "- Lec 03: Input and Output"
+subtitle: "- Lec 04: Input and Output"
 ---
 
 # Console Input and Output
@@ -45,7 +45,7 @@ Enter the second number: 20
 The total is 1020
 ```
 
-`input()` always returns a **string** --- `+` concatenates the two
+`input()` always returns a **string**, and `+` concatenates the two
 strings instead of adding numbers.
 
 ---
