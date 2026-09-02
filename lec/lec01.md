@@ -60,12 +60,12 @@ course, you will be able to:
 
 # Course Logistics
 
-- Two 75-minute lectures per week that combine:
+- [Mon/Wed] Two 75-minute lectures per week that combine:
   - Concepts
   - Examples
   - Live coding
+- [Fri] Weekly hands-on lab sessions
 - Four Programming assignments
-- Weekly hands-on lab sessions
 
 ---
 
@@ -84,12 +84,12 @@ John Zelle, 4th Edition
 
   Component        Weight
   -------------- --------
-  Midterm Exam        30%
-  Final Exam          30%
-  Assignments         20%
+  Midterm Exam        25%
+  Final Exam          25%
+  Assignments         30%
   Lab                 15%
   Attendance           5%
-  **Total**              **100%**
+  **Total**      **100%**
 
 ---
 
