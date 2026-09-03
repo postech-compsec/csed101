@@ -452,16 +452,25 @@ functions and classes later in the course.
 
 # Python Execution Environment
 
-A Python installation normally provides an **interpreter**.
+A Python installation normally provides an **interpreter** called IDLE
+(Integrated Development and Learning Environment).
 
-IDLE provides two useful modes:
+IDLE serves as a **Python Shell**,
+which you can use for short, interactive experiments:
 
-- **Python Shell**
-  - Good for short, interactive experiments
-- **Code editor**
-  - Better for longer programs saved as files
+```sh
+$ python3
+Python 3.9.6 (default, May 22 2026, 11:13:45)
+[Clang 21.0.0 (clang-2100.1.1.101)] on darwin
+Type "help", "copyright", "credits" or "license" for more information.
+>>> print("Hello world!")
+Hello world!
+>>> 1+2
+3
+```
 
-We will use both interactive experimentation and program files.
+For larger programs and projects,
+you can use Python Development Environments.
 
 ---
 
@@ -470,7 +479,7 @@ We will use both interactive experimentation and program files.
 Python can be downloaded from the official distribution at
 **python.org**, which also includes **IDLE**.
 
-Other ways to write Python include:
+Other ways to write Python code include:
 
 - Visual Studio Code
 - Jupyter Notebook
@@ -494,6 +503,8 @@ Code](fig/lec01_vscode.png){width="38%"}
 
 ![Jupyter Notebook](fig/lec01_jupyter.png){width="45%"}
 ![PyCharm](fig/lec01_pycharm.png){width="42%"}
+
+## This week's lab will cover the setup!
 
 ---
 
