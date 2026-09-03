@@ -2,9 +2,11 @@
 subtitle: "- Lec 02: A Tour of Python Basics"
 ---
 
-# Python: Learn the Basics
+# A Tour of Python Basics {.shrink}
 
-Today is a **guided tour** of Python.
+Today is a **guided tour** of the Python language.
+
+Our goal is to see the major building blocks of Python programs before studying each one in depth.
 
 We will preview:
 
@@ -18,9 +20,11 @@ We will preview:
 - Functions
 - Classes and objects
 
-Do not worry about memorizing everything today.
+Do not worry about memorizing the syntax today.
 
-**We will revisit these concepts carefully throughout the semester.**
+**Focus on recognizing the ideas and how they fit together.**
+
+We will revisit each concept carefully throughout the semester.
 
 ---
 
@@ -30,11 +34,11 @@ To print text:
 
 ``` python
 print("This line will be printed.")
-print("Hello World!")
+print("Hello, World!")
 print("Hello Python!")
 ```
 
-`print()` displays a value on the screen.
+`print()` displays values as program output.
 
 ---
 
@@ -50,7 +54,9 @@ if x == 1:
     print(x)
 ```
 
-Unlike languages such as C or C++, Python does not use `{` and `}` for blocks.
+The indentation is part of the program structure.
+Unlike languages such as C or C++,
+Python does not use `{` and `}` to delimit blocks.
 
 ---
 
@@ -152,8 +158,7 @@ helloworld = hello + " " + world
 print(helloworld)
 ```
 
-The meaning of an operator (e.g., `+`)
-can depend on the type of its operands (e.g., 1 or "hello").
+The meaning of an operator such as `+` depends on the **types of its operands**.
 
 ---
 
@@ -167,13 +172,9 @@ Let's write a program that stores:
 
 Then print them.
 
-Finally, calculate:
+Finally, calculate your **favorite number + age**.
 
-``` text
-favorite number + age
-```
-
-Q) What type does each variable have?
+Q) What type does each variable have? How can you check?
 
 ---
 
@@ -208,6 +209,8 @@ print(mylist[1])
 
 A Python list can contain values of different types.
 
+Later, we will also see that lists are **mutable**: their contents can change.
+
 ---
 
 # Iterating Over a List
@@ -227,7 +230,7 @@ We will study loops later.
 
 ---
 
-# Live Coding: Lists
+# Live Coding: Lists {.shrink}
 
 ``` python
 numbers = []
@@ -248,13 +251,13 @@ print(strings)
 print(second_name)
 ```
 
-What will each `print()` display?
+**Predict first:** What will each `print()` display?
 
 ---
 
 # Basic Arithmetic Operators
 
-Python supports familiar arithmetic operators:
+Python supports familiar arithmetic operators. Operator precedence works much like ordinary arithmetic:
 
 ``` python
 number = 1 + 2 * 3 / 4.0
@@ -305,6 +308,8 @@ print(astring.startswith("Hello"))  # True
 - `.count()` --- number of occurrences
 
 Strings provide many more built-in operations.
+Notice that `len()` is a function,
+while `.upper()` and `.count()` are **methods** called on a string object.
 
 ---
 
@@ -325,6 +330,8 @@ General form:
 ``` text
 [start : stop : step]
 ```
+
+The `stop` position is **not included**.
 
 ---
 
@@ -359,7 +366,7 @@ print(x == 3)  # False
 print(x < 3)   # True
 ```
 
-These Boolean values allow programs to make decisions.
+These Boolean values allow programs to choose what to do next.
 
 ---
 
@@ -423,7 +430,7 @@ y = [1, 2, 3]
 print(x == y)  # same values?
 print(x is y)  # same object?
 ```
-Q) Guess the output?
+**Predict first:** What will the two lines print?
 
 For now:
 
@@ -473,7 +480,7 @@ The indented statement executes once for each value.
 
 # `range()`
 
-`range()` generates a sequence of integers.
+`range()` represents a sequence of integers commonly used for counting in loops.
 
 ``` python
 for x in range(5):
@@ -503,8 +510,7 @@ while count < 5:
     count += 1
 ```
 
-The program must eventually make the condition false---or the loop may
-never stop.
+Something in the loop should eventually make the condition false---otherwise the loop may never stop.
 
 ---
 
@@ -551,7 +557,7 @@ Modify the program so that it prints the squares from `1` through `10`.
 
 # Functions
 
-A **function** packages a reusable operation.
+A **function** gives a name to a reusable piece of computation.
 
 ``` python
 def my_function():
@@ -591,7 +597,7 @@ Functions help us:
 
 # Classes and Objects
 
-A **class** is a template for creating objects.
+A **class** defines a new kind of object: the data it can hold and the operations it can perform.
 
 ``` python
 class MyClass:
@@ -612,7 +618,7 @@ myobjecty = MyClass()
 
 # Object Variables
 
-Objects created from the same class can hold different values.
+Different objects created from the same class can have different attribute values.
 
 ``` python
 class MyClass:
@@ -631,7 +637,7 @@ print(myobjecty.variable)
 
 # Object Functions
 
-Methods are functions associated with objects.
+A **method** is a function associated with an object.
 
 ``` python
 class MyClass:
@@ -648,10 +654,9 @@ Classes and objects will get an entire lecture later in the course.
 
 # What Did We Just See?
 
-In today's lecture, we previewed a large part of Python.
+In today's lecture, we previewed many of the building blocks of Python programs.
 
-You are **not expected to master all of this today** --- the rest of
-the course will unpack these ideas one by one.
+You are **not expected to master all of this today**---the rest of the course will unpack these ideas one by one.
 
 ## Let's put a few of them together.
 
@@ -698,7 +703,7 @@ Total: 100
 Average: 25.0
 ```
 
-Try it before asking AI.
+**Try it yourself first.** Use AI only after you have made an attempt and can explain what you tried.
 
 ---
 
@@ -716,9 +721,9 @@ We previewed:
 - Functions
 - Classes and objects
 
-These concepts are the vocabulary of Python programming.
+These concepts form much of the basic vocabulary of Python programming.
 
-**Next, we start learning them systematically.**
+**Next, we will start learning them systematically.**
 
 ---
 
@@ -726,11 +731,7 @@ These concepts are the vocabulary of Python programming.
 
 For further reading:
 
-- Python documentation
-- LearnPython.org
-- Python tutorial
-- DataCamp
-- WikiDocs
-- *Learning Python*
-- *Fluent Python*
-- *High Performance Python*
+- Python Tutorial --- official introduction to the language
+- Python Standard Library documentation --- reference for built-in functionality
+- Course textbook and lecture materials
+
