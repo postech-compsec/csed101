@@ -159,6 +159,8 @@ Programming is more than writing code --- it is:
 You still need to know what to ask for, judge whether the result is
 correct, and debug it when it fails.
 
+**AI changes how we program. It does not eliminate the need to understand programming.**
+
 **This course is about all five steps.**
 
 ---
@@ -214,19 +216,36 @@ Computational solution
 
 # Example: From Problem to Computation
 
-**Problem:** Who has the highest score among these students?
+**Problem:** Who is the top-performing student in the class?
 
 ``` text
 Alice: 82   Bob: 91   Carol: 76   Dave: 91
 ```
 
 - **Abstraction / Modeling**
-  - Represent each student's score as a number
+  - Represent each student's performance using a score
+  - Ignore information that is irrelevant to this problem
+  - Decide how to handle ties
 - **Algorithm**
   - Keep track of the largest score seen so far
   - Compare it against each new score in turn
 - **Automation**
   - Let the computer repeat this comparison for any list of scores
+
+---
+
+# Algorithm vs. Program
+
+- **Algorithm**
+  - A language-independent procedure for solving a problem
+- **Program**
+  - An algorithm expressed in a form a computer can execute
+- **Programming language**
+  - A notation for expressing programs
+
+``` text
+Problem → Algorithm → Programming Language → Program → Computer
+```
 
 ---
 
@@ -304,15 +323,19 @@ There is no single "best" language for every problem.
 
 # Why Python?
 
-Python provides several properties that make it useful for both learning
-and practical development:
+Python has several properties that make it useful for both learning and
+practical development:
 
-- **Dynamic typing**
-- **Object-oriented programming**
-- **Large library ecosystem**
-- **Readable and concise syntax**
-- **Cross-platform support**
-- **Extensibility**
+- **Readable syntax**
+  - Programs are relatively close to pseudocode
+- **Concise syntax**
+  - Less boilerplate for simple programs
+- **Interactive execution**
+  - Easy to experiment and get immediate feedback
+- **Large ecosystem**
+  - Widely used in AI, data science, automation, and many other areas
+- **General-purpose and cross-platform**
+  - Useful far beyond this course
 
 For this course, the most important advantage is simple:
 
@@ -376,19 +399,19 @@ Our program can:
 
 ---
 
-# Modularizing a Program
+# Decomposing a Program
 
 As problems become larger, we divide them into smaller units.
 
 ``` text
         Problem
            |
-    +------+------+ 
+    +------+------+
     |      |      |
   Input  Process Output
 ```
 
-A **module** is a program unit that:
+Each unit:
 
 - Handles a specific part of the larger problem
 - Can be understood and developed more independently
@@ -397,84 +420,34 @@ A **module** is a program unit that:
 
 ---
 
-# Functions as Modules
+# Functions as Building Blocks
 
-In C, a program is typically organized as a collection of functions.
-
-``` c
-#include <stdio.h>
-
-int add(int x, int y);
-
-int main(void) {
-    int a, b, sum;
-    scanf("%d %d", &a, &b);
-    sum = add(a, b);
-    printf("%d", sum);
-    return 0;
-}
-
-int add(int x, int y) {
-    return x + y;
-}
-```
-
-The program begins execution from `main()`.
-
----
-
-# Python Supports Multiple Programming Styles
-
-Python is a **multi-paradigm** language.
-
-We can organize Python programs using several styles:
-
-- Procedural programming
-- Object-oriented programming
-- Functional programming
-
-You do **not** need to understand all of them today --- this is just a
-preview of what Python programs can look like.
-
----
-
-# One Language, Several Styles {.shrink}
+One way to decompose a Python program is to use **functions**.
 
 ``` python
-# Procedural: a sequence of operations, often divided into functions
 def add(x, y):
     return x + y
 
-print(add(10, 20))
+a = 10
+b = 20
+sum = add(a, b)
+
+print(sum)
 ```
 
-``` python
-# Object-oriented: group related data and behavior into objects
-class Car:
-    speed = 0
+The details are not important yet. For now, notice that `add()` packages a
+specific task into a reusable unit.
 
-    def upspeed(self, value):
-        self.speed += value
-```
-
-``` python
-# Functional: small anonymous functions
-add = lambda x, y: x + y
-print(add(30, 50))
-```
-
-Python executes top-level statements in order; we will return to
-functions and classes later in the course.
+We will learn how functions work later in the course.
 
 ---
 
 # Python Execution Environment
 
-A Python installation normally provides an **interpreter** called IDLE
-(Integrated Development and Learning Environment).
+A Python installation provides a **Python interpreter**, which executes
+Python programs.
 
-IDLE serves as a **Python Shell**,
-which you can use for short, interactive experiments:
+You can start the interpreter from a terminal and use it interactively:
 
 ```sh
 $ python3
@@ -483,12 +456,14 @@ Python 3.9.6 (default, May 22 2026, 11:13:45)
 Type "help", "copyright", "credits" or "license" for more information.
 >>> print("Hello world!")
 Hello world!
->>> 1+2
+>>> 1 + 2
 3
 ```
 
-For larger programs and projects,
-you can use Python Development Environments.
+The standard Python distribution also includes **IDLE**, a simple development
+environment with an interactive Python Shell.
+
+For larger programs and projects, you can use other development environments.
 
 ---
 
@@ -570,6 +545,28 @@ Then run them and compare your predictions.
 
 ---
 
+# Code It Yourself: A Tiny Program
+
+Try this small interactive program:
+
+``` python
+name = input("What is your name? ")
+print("Hello,", name)
+```
+
+Then extend it:
+
+``` python
+age = int(input("How old are you? "))
+print("Next year, you will be", age + 1)
+```
+
+You do not need to understand every piece yet.
+
+**Over the next few lectures, we will unpack exactly what is happening here.**
+
+---
+
 # Today
 
 We covered:
@@ -578,11 +575,12 @@ We covered:
   - Abstraction
   - Algorithms
   - Automation
-- Programming languages
+- Algorithms, programs, and programming languages
 - Why we use Python
 - Input → processing → output
-- Modular program structure
-- Several styles of Python programming
+- Program decomposition and functions
 - Python execution environments
+- Our first interactive Python programs
 
 Next: **a rapid tour of Python basics**
+
