@@ -16,8 +16,26 @@ subtitle: "- Lec 01: Computational Thinking and Python"
   - **Office:** PIAI #434
   - **Web:** https://compsec.postech.ac.kr/
 
+\vspace{\baselineskip}
 **Come talk to me if you have questions about the course, programming, or
 CS in general!**
+
+---
+
+# Teaching Assistants
+
+## Eun-Hee Kim (Della)
+* della@postech.ac.kr
+
+## Uison Ju
+* uison1229@postech.ac.kr
+
+## Geunho Lee
+* rootcom4@postech.ac.kr
+
+\vspace{\baselineskip}
+Asking questions is highly encouraged, but be sure to respect TA's time!
+You should ask concrete and detailed questions.
 
 ---
 
