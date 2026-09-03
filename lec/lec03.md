@@ -1,362 +1,789 @@
 ---
-subtitle: "- Lec 03: Variables and Types"
+subtitle: "- Lec 03: Variables, Types and Copying"
 ---
 
-# Variables and Types
+# Variables, Types and Copying
 
-Today we take a closer look at something you already used in Lecture 02:
-**variables**.
-
-We will cover:
-
-- What a variable actually is
-- Python's basic data types
-- Dynamic typing
-- Mutable vs. immutable objects
-- Shallow copy vs. deep copy
+**Mutable & Immutable, Shallow copy & Deep copy**
 
 ---
 
-# What Is a Variable?
+# Contents
 
-A **variable** is a name attached to a value stored in memory.
+- Variable and Assignment
+- Data Types
+- Dynamic Typing
+- Object Identity: `id()` and `is`
+- Mutable & Immutable
+- Shallow copy & Deep copy
+
+---
+
+# What is a Variable? {.shrink}
+
+A **variable is a name bound to an object**.
+
+- The **name** lives in a namespace
+- The **object** lives in memory and holds the value
+- Assignment (`=`) creates or **rebinds** the name
 
 ``` python
 x = 10
+name = "Alice"
+pi = 3.14159
+print(x, name, pi)
+# 10 Alice 3.14159
 ```
 
-In Python, you do not declare a type before using a variable.
+**Binding:** name $\rightarrow$ object
 
-- Assigning a value is enough to create the variable
-- The variable's type is decided by the value itself
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[
+  >=Latex,
+  var/.style={draw, rounded corners, minimum width=1.4cm, minimum height=.65cm, font=\ttfamily},
+  obj/.style={draw, rounded corners, minimum width=2.0cm, minimum height=.85cm},
+  every node/.style={font=\small}
+]
+\node[var] (x) {x};
+\node[obj, right=2.2cm of x] (ten) {10};
+\draw[->, thick] (x) -- (ten);
+
+\node[name, below=.75cm of x] (name) {name};
+\node[obj, right=2.2cm of name] (alice) {"Alice"};
+\draw[->, thick] (name) -- (alice);
+
+\node[above=.12cm of x, font=\scriptsize] {name};
+\node[above=.12cm of ten, font=\scriptsize] {object in memory};
+\node[below=.6cm of alice, align=center, font=\scriptsize] {the name stores a reference\\to the object};
+\end{tikzpicture}
+\end{center}
+```
 
 ---
 
-# Naming Variables
+# Variable Naming Rules {.shrink}
 
-A variable name is an **identifier**.
-
-- Must start with a letter or underscore (`_`)
-- Can contain letters, digits, and underscores
-- Is case-sensitive (`score` and `Score` are different)
-- Cannot be a reserved word (like `if`, `for`, `class`)
+**Valid names**
 
 ``` python
-score = 90
-student_name = "Alice"
-_temp = 0
+age = 20
+_student = "Kim"
+totalScore = 95
+score_2026 = 88
+MAX_SIZE = 100
 ```
 
----
+**Rules**
 
-# Basic Data Types
-
-- **Integer (`int`)** --- whole numbers
-  - `10`, `-5`, `0`
-- **Floating-point (`float`)** --- numbers with a decimal point
-  - `3.14`, `-2.5`, `0.0`
-- **String (`str`)** --- a sequence of characters
-  - `"Hello"`, `'Python'`, `"123"`
-
----
-
-# More Data Types: A Preview
-
-Python also has built-in types for storing **many values together**:
-
-- **List** --- `[1, 2, 3]`
-- **Tuple** --- like a list, but cannot be changed
-- **Dictionary** --- key-value pairs, `{"name": "John", "age": 25}`
-- **Set** --- a collection with no duplicate elements
-
-You do **not** need to master these yet --- we will cover them in
-detail in a later lecture.
-
----
-
-# Variables in C
-
-C is **statically typed**: every variable must be declared with a
-type.
-
-``` c
-// C
-#include <stdio.h>
-
-int main(void) {
-    int a = 10, b = 20, sum = 0;
-    sum = a + b;
-    printf("%d + %d = %d\n", a, b, sum);
-    return 0;
-}
-```
-
-``` text
-10 + 20 = 30
-```
-
----
-
-# Variables in Python
-
-Python is **dynamically typed**: no type declaration needed.
+- Start with a letter or underscore (`_`)
+- Letters, digits, and `_` only
+- Case-sensitive: `Score` $\ne$ `score`
+- Cannot use reserved keywords
 
 ``` python
-# Python
+>>> import keyword
+>>> keyword.kwlist
+['False', 'None', 'True', 'and', 'as', ...]
+```
+
+---
+
+# Assignment Step by Step {.shrink}
+
+Assignment **rebinds the name** --- it does not change the object.
+
+``` python
 a = 10
-b = 20
-sum = a + b
-print(a, "+", b, "=", sum)
+b = a
+a = 20
+
+print(a, b)   # 20 10
 ```
 
-``` text
-10 + 20 = 30
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[
+  >=Latex,
+  var/.style={draw, rounded corners, minimum width=1.0cm, minimum height=.55cm, font=\ttfamily},
+  obj/.style={draw, rounded corners, minimum width=1.25cm, minimum height=.65cm},
+  diagstep/.style={font=\scriptsize\bfseries},
+  every node/.style={font=\small}
+]
+% step 1
+\node[diagstep] at (0,1.0) {(1) \texttt{a = 10}};
+\node[var] (a1) at (-.7,0) {a};
+\node[obj] (o10a) at (.9,0) {10};
+\draw[->,thick] (a1)--(o10a);
+
+% step 2
+\node[diagstep] at (4.0,1.0) {(2) \texttt{b = a}};
+\node[var] (a2) at (3.0,.25) {a};
+\node[var] (b2) at (3.0,-.55) {b};
+\node[obj] (o10b) at (4.8,-.15) {10};
+\draw[->,thick] (a2)--(o10b);
+\draw[->,thick] (b2)--(o10b);
+
+% step 3
+\node[diagstep] at (8.0,1.0) {(3) \texttt{a = 20}};
+\node[var] (a3) at (7.0,.25) {a};
+\node[var] (b3) at (7.0,-.55) {b};
+\node[obj] (o20) at (8.8,.25) {20};
+\node[obj] (o10c) at (8.8,-.65) {10};
+\draw[->,thick] (a3)--(o20);
+\draw[->,thick] (b3)--(o10c);
+\end{tikzpicture}
+\end{center}
 ```
 
-Same result, far less ceremony.
+`b` keeps its own binding to the old object. Rebinding `a` never touches `b`.
 
 ---
 
 # Dynamic Typing
 
-A Python variable's type is decided **at runtime**, by whatever value
-is currently assigned to it.
+Types are determined **at runtime**, from the value assigned.
 
-``` python
-a = 1
-print(type(a))          # <class 'int'>
-
-a = 1.5
-print(type(a))          # <class 'float'>
-
-a = "hello world!"
-print(type(a))          # <class 'str'>
-```
-
-The same name `a` can point to values of different types over time.
-
----
-
-# A Variable Is a Reference
-
-A Python variable does not hold a value directly --- it **refers to**
-an object that holds the value.
-
-``` text
-a  →  1
-b  →  1
-
-c  →  2
-```
-
-Here, `a` and `b` refer to the same value; `c` refers to a different
-one.
-
----
-
-# Reassigning a Variable
-
-A variable's type can change freely as it is reassigned.
+**The name has no type --- the object does.**
 
 ``` python
 >>> a = 10
 >>> type(a)
 <class 'int'>
+
 >>> a = 10.5
 >>> type(a)
 <class 'float'>
+
+>>> a = "hello"
+>>> type(a)
+<class 'str'>
 ```
 
-A variable can also store the value of another variable:
-
-``` python
->>> width = 10
->>> height = 20
->>> area = width * height
->>> print(area)
-200
-```
-
----
-
-# Strings and Floats
-
-``` python
->>> greeting = "Hello, Python!"
->>> print(greeting)
-Hello, Python!
->>> pi = 3.141592
->>> print(pi)
-3.141592
-```
-
----
-
-# Code It Yourself: Swap Two Variables {.shrink}
-
-Write a program that swaps the values of `a` and `b`.
-
-**Predict the output first** --- does this program work?
-
-``` python
-a = 10   # (1)
-b = 20   # (2)
-a = b    # (3)
-b = a    # (4)
-```
-
-Then run it and check your prediction.
-
----
-
-# Why the Naive Swap Fails
-
-``` python
-a = 10   # (1)
-b = 20   # (2)
-a = b    # (3)  a now refers to 20 -- the original 10 is lost
-b = a    # (4)  b is set to a's *current* value, 20
-```
-
-By line (4), `a` already lost its original value of `10`.
-
-Both `a` and `b` end up equal to `20`.
-
----
-
-# Fixing the Swap
-
-**Solution 1: use a temporary variable**
-
-``` python
-a = 10
-b = 20
-print(a, b)   # 10 20
-
-temp = a
-a = b
-b = temp
-print(a, b)   # 20 10
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[
+ >=Latex,
+ var/.style={draw,rounded corners,minimum width=1cm,minimum height=.55cm,font=\ttfamily},
+ obj/.style={draw,rounded corners,minimum width=1.7cm,minimum height=.7cm},
+ typ/.style={font=\scriptsize\ttfamily}, every node/.style={font=\small}
+]
+\node[var] (a1) at (0,0) {a}; \node[obj] (v1) at (1.9,0) {10};
+\draw[->,thick] (a1)--(v1); \node[typ,below=.15cm of v1] {int};
+\node at (3.2,0) {$\Rightarrow$};
+\node[var] (a2) at (4.2,0) {a}; \node[obj] (v2) at (6.1,0) {10.5};
+\draw[->,thick] (a2)--(v2); \node[typ,below=.15cm of v2] {float};
+\node at (7.4,0) {$\Rightarrow$};
+\node[var] (a3) at (8.4,0) {a}; \node[obj] (v3) at (10.3,0) {"hello"};
+\draw[->,thick] (a3)--(v3); \node[typ,below=.15cm of v3] {str};
+\end{tikzpicture}
+\end{center}
 ```
 
 ---
 
-# Fixing the Swap: The Python Way
+# Basic Data Types {.shrink}
 
-**Solution 2: Python can swap in a single line**
+| Type | Meaning | Examples |
+|---|---|---|
+| `int` | Integer | `42`, `10 ** 20` |
+| `float` | Floating point | `3.141592`, `2.5e3` |
+| `str` | String (text) | `"Python"`, `"hello"` |
+| `bool` | True / False | `True`, `False` |
 
 ``` python
->>> a = 10
->>> b = 20
->>> a, b = b, a
->>> print(a, b)
-20 10
+>>> type(42), type(3.14)
+(<class 'int'>, <class 'float'>)
+>>> type("Python"), type(True)
+(<class 'str'>, <class 'bool'>)
 ```
 
-Python evaluates the right-hand side first, then assigns both names at
-once --- no temporary variable needed.
-
----
-
-# Mutable vs. Immutable
-
-Every Python object is either **mutable** (can be changed after
-creation) or **immutable** (cannot).
-
-- **Immutable:** `int`, `float`, `bool`, `str`, `tuple`
-- **Mutable:** `list`, `dict`, `set`
-
-This distinction matters once two variables can refer to the *same*
-object.
-
----
-
-# Immutable Objects
-
-Reassigning an immutable variable does not change the original value
---- it points the name at a **new** object instead.
+- `int` has unlimited precision
+- `float` follows IEEE-754 and may have rounding error
 
 ``` python
-x = 5
-print(x)   # 5
+>>> 0.1 + 0.2
+0.30000000000000004
+```
+
+---
+
+# Type Conversion (Casting) {.shrink}
+
+Convert explicitly with `int()`, `float()`, `str()`, and `bool()`.
+
+``` python
+>>> int("100") + 1
+101
+>>> float("3.5")
+3.5
+>>> str(2026) + "s"
+'2026s'
+>>> int(3.9)
+3
+```
+
+Invalid conversions raise errors.
+
+``` python
+>>> "100" + 1
+TypeError: ...
+>>> int("3.5")
+ValueError: ...
+```
+
+`input()` always returns a `str`:
+
+``` python
+age = int(input("age? "))
+print(age + 1)
+```
+
+---
+
+# Data Types (Data Structures)
+
+Container types store several objects in one object.
+
+| Type | Literal example | Ordered | Mutable |
+|---|---|---:|---:|
+| `list` | `[1, 2, 3]` | yes | yes |
+| `tuple` | `(1, 2, 3)` | yes | no |
+| `dict` | `{"name": "John", "age": 25}` | yes (insertion) | yes |
+| `set` | `{1, 2, 3}` | no | yes |
+| `str` | `"apple"` | yes | no |
+
+**Immutable containers:** `tuple`, `str`, `frozenset`  
+**Mutable containers:** `list`, `dict`, `set`
+
+---
+
+# Object Identity: `id()`
+
+`id(obj)` returns the **identity** of the object.
+
+Two names may refer to one and the same object.
+
+``` python
+>>> a = 1
+>>> b = 1
+>>> c = 2
+>>> id(a), id(b)
+(1856682448, 1856682448)
+>>> id(c)
+1856682480
+>>> a is b, a is c
+(True, False)
+```
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[
+ >=Latex,
+ var/.style={draw,rounded corners,minimum width=1cm,minimum height=.55cm,font=\ttfamily},
+ obj/.style={draw,rounded corners,minimum width=1.4cm,minimum height=.7cm},
+ every node/.style={font=\small}
+]
+\node[var] (a) at (0,.55) {a};
+\node[var] (b) at (0,-.55) {b};
+\node[obj] (one) at (2.5,0) {1};
+\draw[->,thick] (a)--(one); \draw[->,thick] (b)--(one);
+\node[above=.12cm of one,font=\scriptsize\ttfamily] {id = 1856682448};
+
+\node[var] (c) at (5.3,0) {c};
+\node[obj] (two) at (7.8,0) {2};
+\draw[->,thick] (c)--(two);
+\node[above=.12cm of two,font=\scriptsize\ttfamily] {id = 1856682480};
+\end{tikzpicture}
+\end{center}
+```
+
+Small integers and some strings may be cached, so equal literals can share one object.
+
+---
+
+# Mutable & Immutable
+
+Every object is either **immutable** or **mutable**.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[
+ box/.style={draw,rounded corners,minimum width=4.0cm,minimum height=2.1cm,align=center},
+ every node/.style={font=\small}
+]
+\node[font=\bfseries] at (0,1.7) {Objects};
+\node[box] (imm) at (-2.6,0) {\textbf{Immutable}\\[.3em]
+  \texttt{int, float, bool}\\\texttt{str, tuple, frozenset}\\[.4em]
+  \scriptsize value cannot change after creation};
+\node[box] (mut) at (2.6,0) {\textbf{Mutable}\\[.3em]
+  \texttt{list, dict, set}\\[.9em]
+  \scriptsize content can be changed in place};
+\draw[-{Latex},thick] (-.3,1.35)--(-2.1,1.05);
+\draw[-{Latex},thick] (.3,1.35)--(2.1,1.05);
+\end{tikzpicture}
+\end{center}
+```
+
+- **Immutable:** value cannot change after creation
+- **Mutable:** content can be changed in place
+
+---
+
+# Immutable --- `int`, `str`
+
+Changing an immutable value creates a **new object**.
+
+``` python
+>>> x = 5
+>>> id(x)
+1856682576
+>>> x = 10
+>>> id(x)
+1856682736
+```
+
+The name `x` is **rebound**; the object `5` itself was never changed.
+
+``` python
+>>> s = "abc"
+>>> s[0] = "A"
+TypeError: 'str' object does not support item assignment
+```
+
+---
+
+# Immutable --- `tuple` {.shrink}
+
+A tuple cannot be modified, but it may hold mutable objects.
+
+``` python
+>>> t = (1, 2, 3)
+>>> t[0] = 10
+TypeError: ...
+
+>>> t = t + (4,)       # creates a new tuple
+>>> t
+(1, 2, 3, 4)
+```
+
+But a referenced mutable object can still change:
+
+``` python
+>>> t = (1, [2, 3])
+>>> t[1].append(4)
+>>> t
+(1, [2, 3, 4])
+```
+
+The tuple stores **references**, not embedded values.
+
+---
+
+# Mutable --- `list`
+
+In-place change: the object changes, while its `id` stays the same.
+
+``` python
+>>> my_list = [1, 2, 3]
+>>> before = id(my_list)
+>>> my_list.append(4)
+>>> my_list[0] = 0
+>>> my_list
+[0, 2, 3, 4]
+>>> id(my_list) == before
+True
+```
+
+Methods such as `append()`, `sort()`, and item assignment mutate the object itself.
+
+---
+
+# Mutable --- `dict`, `set` {.shrink}
+
+``` python
+>>> d = {"name": "John", "age": 25}
+>>> d["age"] = 26
+>>> d["major"] = "CSE"
+>>> del d["name"]
+>>> d
+{'age': 26, 'major': 'CSE'}
+```
+
+``` python
+>>> s = {1, 2, 3}
+>>> s.add(4)
+>>> s.remove(1)
+>>> s
+{2, 3, 4}
+```
+
+Both mutate their objects in place.
+
+Because `dict` and `set` are mutable, they are also **unhashable** and cannot be dictionary keys or set elements.
+
+---
+
+# Aliasing --- Two Names, One Object
+
+Assignment of a mutable object copies the **reference**, not the data.
+
+``` python
+>>> list1 = [1, 2, 3]
+>>> list2 = list1        # alias
+>>> list2.append(4)
+>>> list1
+[1, 2, 3, 4]
+>>> list1 is list2
+True
+```
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[
+ >=Latex,
+ var/.style={draw,rounded corners,minimum width=1.6cm,minimum height=.55cm,font=\ttfamily},
+ obj/.style={draw,rounded corners,minimum width=3.1cm,minimum height=.8cm,font=\ttfamily},
+ every node/.style={font=\small}
+]
+\node[var] (l1) at (0,.55) {list1};
+\node[var] (l2) at (0,-.55) {list2};
+\node[obj] (list) at (3.2,0) {[1, 2, 3, 4]};
+\draw[->,thick] (l1)--(list); \draw[->,thick] (l2)--(list);
+\node[below=.18cm of list,font=\scriptsize] {one object, two names};
+\end{tikzpicture}
+\end{center}
+```
+
+One object, two names: a change through either name is visible through both.
+
+---
+
+# `is` vs. `==`
+
+`==` compares **values**.  
+`is` compares **identity**.
+
+``` python
+>>> a = [1, 2, 3]
+>>> b = [1, 2, 3]     # new object
+>>> c = a             # alias
+
+>>> a == b, a is b
+(True, False)
+>>> a == c, a is c
+(True, True)
+```
+
+Two different objects can hold equal values.
+
+**Use `is` for identity checks such as:**
+
+``` python
+if x is None:
+    ...
+```
+
+---
+
+# Why It Matters --- Function Arguments {.shrink}
+
+Arguments are passed as references to objects.
+
+**Immutable argument --- rebinding is local**
+
+``` python
+def add_one(n):
+    n = n + 1
+    return n
 
 x = 10
-print(x)   # 10
+add_one(x)
+print(x)             # 10
 ```
 
-``` text
-x  →  5     (before)
-x  →  10    (after --- a new object; the old 5 is simply unused now)
+**Mutable argument --- mutation affects the caller's object**
+
+``` python
+def add_item(lst):
+    lst.append(4)
+
+L = [1, 2, 3]
+add_item(L)
+print(L)             # [1, 2, 3, 4]
 ```
 
 ---
 
-# Mutable Objects
+# Pitfall --- Mutable Default Argument {.shrink}
 
-A mutable object **can** be changed in place, without creating a new
-object.
+The default value is created **once**, when the function is defined.
+
+**Wrong**
 
 ``` python
-my_list = [1, 2, 3]
-print(my_list)        # [1, 2, 3]
+def add(item, box=[]):
+    box.append(item)
+    return box
 
-my_list.append(4)
-print(my_list)        # [1, 2, 3, 4]
+print(add(1))    # [1]
+print(add(2))    # [1, 2]  ?!
+```
 
-my_list[0] = 0
-print(my_list)        # [0, 2, 3, 4]
+**Correct**
+
+``` python
+def add(item, box=None):
+    if box is None:
+        box = []
+    box.append(item)
+    return box
+```
+
+Never use a mutable object (`[]`, `{}`, `set()`) as a default parameter value.
+
+---
+
+# Three Ways to “Copy” {.shrink}
+
+Assignment, shallow copy, and deep copy behave differently.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[
+ >=Latex,
+ var/.style={draw,rounded corners,minimum width=.9cm,minimum height=.5cm,font=\ttfamily},
+ outer/.style={draw,rounded corners,minimum width=2.2cm,minimum height=.75cm,font=\ttfamily},
+ inner/.style={draw,rounded corners,minimum width=1.2cm,minimum height=.55cm,font=\ttfamily},
+ title/.style={font=\scriptsize\bfseries}, every node/.style={font=\scriptsize}
+]
+% assignment
+\node[title] at (0,1.45) {Assignment: \texttt{b = a}};
+\node[var] (aa) at (-1,.6) {a}; \node[var] (ab) at (-1,-.1) {b};
+\node[outer] (ao) at (1, .25) {[ [1,2], 3 ]};
+\draw[->] (aa)--(ao); \draw[->] (ab)--(ao);
+
+% shallow
+\begin{scope}[xshift=4.6cm]
+\node[title] at (0,1.45) {Shallow copy};
+\node[var] (sa) at (-1,.7) {a}; \node[var] (sb) at (-1,-.35) {b};
+\node[outer] (so1) at (.8,.7) {$[\bullet, 3]$};
+\node[outer] (so2) at (.8,-.35) {$[\bullet, 3]$};
+\node[inner] (si) at (2.55,.15) {[1,2]};
+\draw[->] (sa)--(so1); \draw[->] (sb)--(so2);
+\draw[->] (so1.east)--(si); \draw[->] (so2.east)--(si);
+\node[below=.05cm of si] {shared};
+\end{scope}
+
+% deep
+\begin{scope}[xshift=9.4cm]
+\node[title] at (0,1.45) {Deep copy};
+\node[var] (da) at (-1,.7) {a}; \node[var] (db) at (-1,-.35) {b};
+\node[outer] (do1) at (.7,.7) {$[\bullet, 3]$};
+\node[outer] (do2) at (.7,-.35) {$[\bullet, 3]$};
+\node[inner] (di1) at (2.45,.7) {[1,2]};
+\node[inner] (di2) at (2.45,-.35) {[1,2]};
+\draw[->] (da)--(do1); \draw[->] (db)--(do2);
+\draw[->] (do1.east)--(di1); \draw[->] (do2.east)--(di2);
+\end{scope}
+\end{tikzpicture}
+\end{center}
+```
+
+- **Assignment:** no copy; both names refer to one object
+- **Shallow copy:** new outer object; inner objects shared
+- **Deep copy:** recursively copied structure; independent nested objects
+
+---
+
+# Shallow Copy --- Flat List
+
+For a flat list, a shallow copy is enough to make the two lists independent.
+
+``` python
+>>> a = [1, 2, 3]
+>>> b = a[:]          # shallow copy
+>>> b is a
+False
+>>> b[0] = 4
+>>> a
+[1, 2, 3]
+>>> b
+[4, 2, 3]
+```
+
+Equivalent shallow-copy forms for lists:
+
+``` python
+a[:]
+list(a)
+a.copy()
+copy.copy(a)
 ```
 
 ---
 
-# Two Names, One Object
+# Is `b = a[:]` a Shallow Copy?
 
-If two variables refer to the **same** mutable object, a change made
-through either name is visible through both.
+Yes. Slicing builds a **new outer list** whose items are the **same objects**.
 
 ``` python
-list1 = [1, 2, 3]
-list2 = list1          # list2 refers to the SAME list
-
-list2.append(4)
-print(list1)            # [1, 2, 3, 4]
-print(list2)            # [1, 2, 3, 4]
+>>> a = [[1, 2], 3]
+>>> b = a[:]
+>>> b is a
+False
+>>> b[0] is a[0]
+True
+>>> b[0].append(9)
+>>> a
+[[1, 2, 9], 3]
 ```
 
-`list2 = list1` did **not** create a copy.
+The inner list is shared.
 
 ---
 
-# Copying a Mutable Object
+# Shallow Copy --- Nested List
 
-To get an independent copy of a mutable object, use the **`copy`**
-module's `deepcopy()`.
+Only the outer object is new --- inner objects are shared.
 
 ``` python
-import copy
+>>> import copy
+>>> a = [[1, 2], 3]
+>>> b = copy.copy(a)
+>>> b[0][0] = 99
+>>> a
+[[99, 2], 3]
+>>> a[0] is b[0]
+True
+```
 
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[
+ >=Latex,
+ var/.style={draw,rounded corners,minimum width=.9cm,minimum height=.5cm,font=\ttfamily},
+ outer/.style={draw,rounded corners,minimum width=2.1cm,minimum height=.7cm,font=\ttfamily},
+ inner/.style={draw,rounded corners,minimum width=1.45cm,minimum height=.6cm,font=\ttfamily},
+ every node/.style={font=\small}
+]
+\node[var] (a) at (0,.7) {a}; \node[var] (b) at (0,-.7) {b};
+\node[outer] (oa) at (2.2,.7) {$[\bullet, 3]$};
+\node[outer] (ob) at (2.2,-.7) {$[\bullet, 3]$};
+\node[inner] (i) at (5.0,0) {[99, 2]};
+\draw[->,thick] (a)--(oa); \draw[->,thick] (b)--(ob);
+\draw[->,thick] (oa.east)--(i); \draw[->,thick] (ob.east)--(i);
+\node[below=.15cm of i,font=\scriptsize] {shared inner list};
+\node[right=.25cm of oa,font=\scriptsize] {outer \#1};
+\node[right=.25cm of ob,font=\scriptsize] {outer \#2};
+\end{tikzpicture}
+\end{center}
+```
+
+---
+
+# Deep Copy
+
+`copy.deepcopy()` recursively copies nested mutable objects.
+
+``` python
+>>> import copy
+>>> a = [[1, 2], 3]
+>>> b = copy.deepcopy(a)
+>>> b[0][0] = 99
+>>> a
+[[1, 2], 3]
+>>> b
+[[99, 2], 3]
+>>> a[0] is b[0]
+False
+```
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[
+ >=Latex,
+ var/.style={draw,rounded corners,minimum width=.9cm,minimum height=.5cm,font=\ttfamily},
+ outer/.style={draw,rounded corners,minimum width=2.1cm,minimum height=.7cm,font=\ttfamily},
+ inner/.style={draw,rounded corners,minimum width=1.45cm,minimum height=.6cm,font=\ttfamily},
+ every node/.style={font=\small}
+]
+\node[var] (a) at (0,.7) {a}; \node[var] (b) at (0,-.7) {b};
+\node[outer] (oa) at (2.2,.7) {$[\bullet, 3]$};
+\node[outer] (ob) at (2.2,-.7) {$[\bullet, 3]$};
+\node[inner] (ia) at (5.0,.7) {[1, 2]};
+\node[inner] (ib) at (5.0,-.7) {[99, 2]};
+\draw[->,thick] (a)--(oa); \draw[->,thick] (b)--(ob);
+\draw[->,thick] (oa.east)--(ia); \draw[->,thick] (ob.east)--(ib);
+\node[right=.15cm of ia,font=\scriptsize] {own copy};
+\node[right=.15cm of ib,font=\scriptsize] {own copy};
+\end{tikzpicture}
+\end{center}
+```
+
+---
+
+# How to Copy --- Summary {.shrink}
+
+| Statement | New outer? | Inner shared? | Use when |
+|---|---:|---:|---|
+| `b = a` | no | --- | you want an alias |
+| `b = a[:]` | yes | yes | flat list |
+| `b = list(a)` | yes | yes | flat list / other iterable |
+| `b = a.copy()` | yes | yes | flat list, dict, set |
+| `b = copy.copy(a)` | yes | yes | any object, one level |
+| `b = copy.deepcopy(a)` | yes | no | nested structures |
+
+Immutable objects never need a copy to protect them from mutation --- they cannot change in place.
+
+---
+
+# Exercise --- Predict the Output {.shrink}
+
+What does each snippet print?
+
+``` python
+# (1)
 a = [1, 2, 3]
-b = copy.deepcopy(a)   # an independent copy
-
-a[0] = 4
-print(a)   # [4, 2, 3]
-print(b)   # [1, 2, 3]  -- unaffected
+b = a
+b += [4]
+print(a)
 ```
 
-Compare this with plain assignment (`b = a`), which shares the same
-object instead of copying it.
+``` python
+# (2)
+t = (1, [2, 3])
+t[1] += [4]
+print(t)
+```
+
+``` python
+# (3)
+import copy
+a = [[1], [2]]
+b = copy.copy(a)
+b[0].append(9)
+b.append([3])
+print(a)
+```
+
+``` python
+# (4)
+x = "abc"
+y = x
+y += "d"
+print(x, y)
+```
 
 ---
 
-# Today
+# Summary
 
-We covered:
+- A variable is a **name bound to an object**
+- Types belong to **objects**, not names: **dynamic typing**
+- **Immutable:** `int`, `float`, `bool`, `str`, `tuple`
+- **Mutable:** `list`, `dict`, `set`
+- Assignment shares a **reference** --- it never copies
+- **Shallow copy:** outer new, inner shared
+- **Deep copy:** nested mutable objects become independent
 
-- Variables as named references to objects
-- Basic types: `int`, `float`, `str` (plus a preview of list, tuple,
-  dict, set)
-- Dynamic typing
-- Mutable vs. immutable objects
-- Copying mutable objects with `copy.deepcopy()`
-
-Next: **operators and expressions**.
