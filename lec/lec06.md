@@ -31,7 +31,6 @@ def show():
     print(y)
 
 show()
-
 print(x)
 print(y)    # NameError
 ```
@@ -90,11 +89,11 @@ print(a)        # NameError
 
 In this example, `a`, `b`, `result`, and `temp` are local names.
 
-- Parameters such as `a` and `b` are also local variables
 - Each function call gets its own local namespace
-- Code outside the function cannot directly access those local names
-
--> Prevents tmp variables inside a function from interfering with the rest of the program.
+- Parameters such as `a` and `b` are also local variables living in the
+  local namespace
+- All local variables are destroyed when the function returns
+- Therefore, Code outside the function cannot directly access those local names
 
 ---
 
@@ -128,9 +127,9 @@ Assignment inside a function makes a name local unless Python is told otherwise.
 
 ---
 
-# Global Scope
+# Global Scope {.shrink}
 
-A name defined outside all functions belongs to the module's **global scope**.
+A name defined outside all functions belongs to the **global scope**.
 
 ``` python
 total = 0
@@ -149,13 +148,15 @@ print(total)
 
 Inside `add()`, Python does not find `total` locally, so it continues the LEGB search and finds the global `total`.
 
-Reading a global variable is allowed without any special keyword.
 
 Notice that `add()` only reads `total`; it does not change it.
 
+* Global vars are readable from any function, but writable only with
+  `global` keyword.
+
 ---
 
-# Modifying a Global Variable
+# Modifying a Global Variable {.shrink}
 
 If a function needs to **rebind** a global name, use `global`.
 
@@ -168,19 +169,15 @@ def add(n):
 
 add(5)
 add(10)
-
-print(total)
+print(total) # prints 15
 ```
 
-``` text
-15
-```
 
 `global total` tells Python:
 
 > When this function assigns to `total`, use the global name rather than creating a local one.
 
-After the two calls, the global value has changed from `0` to `15`.
+After the two `add()` calls, the global value has changed from `0` to `15`.
 
 ---
 
@@ -195,9 +192,8 @@ def bad_add(n):
     total += n
 ```
 
-It may look as if Python should use the global `total`, but `+=` includes an assignment.
-
-Because the function assigns to `total`, Python treats `total` as a local name.
+Because the function assigns to `total`, Python assumes that `total` is a local name.
+(because writing requires `global`, which is missing here).
 
 The operation is effectively trying to do:
 
@@ -211,7 +207,7 @@ But the local `total` has no value yet, so Python raises:
 UnboundLocalError
 ```
 
-Use `global total` if the intent is to modify the global variable.
+You should use `global total` if the intent is to modify the global variable.
 
 ---
 
@@ -228,11 +224,7 @@ def outer():
 
     inner()
 
-outer()
-```
-
-``` text
-hello
+outer() # prints hello
 ```
 
 `inner()` has no local variable named `msg`.
@@ -259,11 +251,7 @@ def outer():
     inner()
     print(count)
 
-outer()
-```
-
-``` text
-2
+outer() # prints 2
 ```
 
 Without `nonlocal`, `count += 1` would make `count` local to `inner()`.
@@ -303,22 +291,42 @@ Built-ins are searched last in LEGB, after local, enclosing, and global names.
 
 A name in an inner scope can hide a name from an outer scope. This is called **shadowing**.
 
+Bad:
 ``` python
-list = [1, 2, 3]
+list = [1, 2, 3] # The name shadows Python's built-in list() function
 
-x = list([4, 5])
-```
-
-``` text
-TypeError: 'list' object is not callable
+x = list([4, 5]) # TypeError: 'list' object is not callable
 ```
 
 After `list = [1, 2, 3]`, the name `list` refers to the list object, not Python's built-in `list()` function.
 
-Prefer:
+Good:
 
 ``` python
 numbers = [1, 2, 3]
+```
+
+Avoid using built-in names such as `list`, `str`, `id`, `input`, and `type` as your own variable names.
+
+---
+
+# Avoid Shadowing Built-ins
+
+Another example.
+
+Bad:
+``` python
+len = 30 # Shadows Python's built-in len() function
+my_string = "Hello World!"
+print(len(my_string)) # TypeError: 'int' object is not callable
+```
+
+After `len = 30`, the name `len` no longer refers to Python's built-in `list()` function.
+
+Good:
+
+``` python
+len_ = 30
 ```
 
 Avoid using built-in names such as `list`, `str`, `id`, `input`, and `type` as your own variable names.
@@ -346,51 +354,35 @@ Python searches outward only when the name is not found in the inner scope.
 
 ---
 
-# `global` vs. `nonlocal`
+# LEGB in Action - Example {.shrink}
 
-Both keywords change where an assignment takes effect.
+``` python
+x = "global x"              # G
 
-| Keyword | Refers to | Purpose |
-|---|---|---|
-| `global` | module scope | rebind global name |
-| `nonlocal` | enclosing function | rebind enclosing name |
+def outer():
+    x = "enclosing x"       # E
 
-Without one of these declarations, assignment inside a function normally creates or updates a **local** name.
+    def inner():
+        x = "local x"       # L
+        print(x)            # prints "local x"
+    inner()
+    print(x)                # prints "enclosing x"
 
-Best practice:
+outer()
+print(x)                    # prints "global x"
 
-**Prefer parameters and return values when possible.**
+def outer2():
+    x = "enclosing x"
+    def inner2():
+        print(x)            # prints "enclosing x"
+    inner2()
 
-Functions are usually easier to understand when their inputs and outputs are explicit rather than hidden in global state.
+outer2()
+```
 
 ---
 
-# Mutation Is Not Rebinding
-
-There is an important difference between **changing an object** and **changing what a name refers to**.
-
-Mutation changes an existing object:
-
-``` python
-items = []
-
-def add(v):
-    items.append(v)
-```
-
-No `global` is needed because `items` still refers to the same list object.
-
-Rebinding changes the name to refer to a different object:
-
-``` python
-items = []
-
-def reset():
-    global items
-    items = []
-```
-
-Here, `items = []` assigns a new list to the global name, so `global` is required.
+## Modules
 
 ---
 
@@ -548,6 +540,19 @@ Which function in `random` should you use?
 
 ---
 
+# Extra Practice: Dice
+
+Write a program that simulates rolling a six-sided die.
+
+Solution:
+``` python
+import random
+print("Rolled:", random.randint(1, 6))
+
+```
+
+---
+
 # Extra Practice: Random Student
 
 ``` python
@@ -558,6 +563,24 @@ Randomly select one student and print:
 
 ``` text
 Selected: Carol
+```
+
+---
+
+# Extra Practice: Random Student
+
+``` python
+import random
+
+students = ["Alice", "Bob", "Carol", "Dave"]
+selected_student = random.choice(students)
+
+print("Selected: " + selected_student)
+```
+
+Or use a format specifier for printing:
+``` python
+print("Selected: %s" % (selected_student))
 ```
 
 ---
