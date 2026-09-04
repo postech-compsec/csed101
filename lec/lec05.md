@@ -1,110 +1,165 @@
 ---
-subtitle: "- Lec 05: Functions and Modules"
+subtitle: "- Lec 05: Functions"
 ---
 
-# Functions and Modules
+# Functions
 
-Today we look at two ways to organize and reuse code:
+Today we will cover:
 
-- **Functions** --- package a task once, run it many times
-- **Modules** --- reuse code that someone else already wrote
-
-We will build a small toolkit of functions for a recurring problem,
-then use Python's standard library to add some randomness to a
-program.
+- Function concepts
+- Defining and calling functions
+- Parameters and arguments
+- Return values
+- Returning multiple values
+- Mutable vs. immutable arguments
+- Lambda functions
 
 ---
 
 # A Recurring Problem
 
-Imagine a professor who needs to process a class's exam scores, over
-and over, all semester:
+A professor repeatedly processes student scores.
 
-- Add up the scores
+- Compute the total
 - Compute the average
-- Sort them (which means swapping values, repeatedly)
+- Sort scores
+- Swap two values during sorting
 
-Copy-pasting the same few lines every time gets old fast --- and
-invites mistakes.
+Writing the same code repeatedly is tedious and error-prone.
 
-**There must be a way to package a task once and reuse it.**
+**Can we define a task once and reuse it?**
+
+---
+
+# Problem Solving with Functions
+
+\begin{center}
+\begin{tikzpicture}[
+  >=Latex,
+  node distance=7mm and 16mm,
+  diagbox/.style={draw,rounded corners,minimum width=24mm,minimum height=9mm,align=center},
+  databox/.style={draw,minimum width=20mm,minimum height=8mm,align=center},
+  every node/.style={font=\small}
+]
+\node[databox] (s1) {score1\\80};
+\node[databox,below=10mm of s1] (s2) {score2\\90};
+\node[diagbox,right=22mm of s1,yshift=0mm] (add) {\texttt{add()}};
+\node[diagbox,below=10mm of add] (swap) {\texttt{swap()}};
+\node[databox,right=22mm of add] (sum) {sum\\170};
+\node[databox,right=22mm of swap,yshift=6mm] (o1) {score1\\90};
+\node[databox,below=4mm of o1] (o2) {score2\\80};
+\draw[->] (s1.east)--(add.west);
+\draw[->] (s2.east)--(add.west);
+\draw[->] (add.east)--(sum.west);
+\draw[->] (s1.east)--(swap.west);
+\draw[->] (s2.east)--(swap.west);
+\draw[->] (swap.east)--(o1.west);
+\draw[->] (swap.east)--(o2.west);
+\node[above=3mm of add]{\textbf{Functions}};
+\node[above=3mm of s1]{\textbf{Input}};
+\node[above=3mm of sum]{\textbf{Output}};
+\end{tikzpicture}
+\end{center}
+
+Functions let us decompose a larger problem into reusable tasks.
 
 ---
 
 # What Is a Function?
 
-A **function** is a named, reusable block of code that performs a
-specific task.
+A **function** is a named collection of statements that performs a specific task.
 
-- Define it once, **call** it as many times as you need
-- It can take input (**parameters**) and send back a result (**return
-  value**)
-- Breaking a problem into functions makes programs easier to read, and
-  avoids repeating code
+- Define once, call many times
+- Receive data through **parameters**
+- Send results back through **return values**
+
+``` python
+def add(a, b):
+    return a + b
+```
+
+---
+
+# Why Functions?
+
+Functions help us solve problems by decomposition.
+
+Benefits:
+
+- Easier to read and understand
+- Reusable
+- Less duplicated code
+- Easier to test and maintain
 
 ---
 
 # Defining and Calling a Function
 
-1.  **Define** it with `def`, a name, and parameters, ending in `:`
-    - The body is indented
-2.  **Call** it by name with arguments in parentheses
-3.  Optionally **return** a value with `return`
-
+Define a function named `function_name`:
 ``` python
 def function_name(parameter1, parameter2):
-    # body
+    # function body
     return value
 ```
+Note: The function body must be indented.
+
+Call the function with:
+
+``` python
+function_name(argument1, argument2)
+```
+
 
 ---
 
-# Example: Defining and Calling a Function
+# Function Definition and Call
 
 ``` python
 def greet(name):
-    return "Hello, " + name + "!"
+    greeting = "Hello, " + name + "!"
+    return greeting
 
-result = greet("Alice")
+result = greet("Ponix")
 print(result)
 ```
 
 ``` text
-Hello, Alice!
+Hello, Ponix!
 ```
 
-`name` is a **parameter** in the definition; `"Alice"` is the
-**argument** at the call site.
+- `name`: **parameter**
+- `"Ponix"`: **argument**
+- `greeting`: returned value
 
 ---
 
 # Parameters and Return Values
 
-A function may or may not take parameters, and may or may not return a
-value:
+No input and no explicit return value:
 
 ``` python
-def say_hello():
-    print("Hello!")        # no parameters, no return value
-
-def get_greeting():
-    return "Hello!"        # no parameters, but returns a value
+def say():
+    print("hello")
 ```
 
-If a function has no `return`, calling it produces `None`.
+No input but a return value:
+
+``` python
+def say():
+    return "hello"
+```
+
+A function with no explicit return value returns `None`.
 
 ---
 
-# Example: Computing a Power
+# Example: `power()`
 
-Write a function that raises `x` to the power `y`, without using `**`.
+Write a function that returns $x^y$.
 
 ``` python
 def power(x, y):
-    result = 1
-    for i in range(y):
-        result = result * x
-    return result
+    return x ** y
 
 print(power(10, 2))
 ```
@@ -115,305 +170,344 @@ print(power(10, 2))
 
 ---
 
-# A Common Pitfall: Define Before You Call {.shrink}
+# Define Before You Call
+
+What is wrong?
 
 ``` python
 print(power(10, 2))
 
 def power(x, y):
-    result = 1
-    for i in range(y):
-        result = result * x
-    return result
+    return x ** y
 ```
 
 ``` text
 NameError: name 'power' is not defined
 ```
 
-Python reads a file top to bottom --- a function must be **defined
-before** it is called. Fixing it just means moving the call after the
-`def`.
+Python executes statements from top to bottom.
 
 ---
 
-# The Hard Part: Swapping Two Values
+# Using a `main()` Function
 
-Recall from last lecture: swapping two variables directly is easy.
+``` python
+def main():
+    print(power(10, 2))
+
+def power(x, y):
+    return x ** y
+
+main()
+```
+
+``` text
+100
+```
+
+When `main()` is called, `power()` has already been defined.
+
+---
+
+# Back to Score Processing
+
+``` python
+def add(a, b):
+    return a + b
+
+def swap(a, b):
+    return b, a
+```
+
+Then:
+
+``` python
+sum = add(80, 90)
+a, b = swap(80, 90)
+```
+
+---
+
+# Calling `add()`
+
+\begin{center}
+\begin{tikzpicture}[
+  >=Latex,
+  node distance=9mm and 14mm,
+  varbox/.style={draw,minimum width=18mm,minimum height=9mm,align=center},
+  funbox/.style={draw,rounded corners,minimum width=34mm,minimum height=16mm,align=center},
+  every node/.style={font=\small}
+]
+\node[varbox] (a) {\texttt{a}\\80};
+\node[varbox,below=of a] (b) {\texttt{b}\\90};
+\node[funbox,right=20mm of a,yshift=-7mm] (f) {\texttt{add(a,b)}\\\texttt{return a+b}};
+\node[varbox,right=20mm of f] (r) {\texttt{sum}\\170};
+\draw[->] (a.east)--(f.west);
+\draw[->] (b.east)--(f.west);
+\draw[->] (f.east)--node[above]{return}(r.west);
+\end{tikzpicture}
+\end{center}
+
+``` python
+sum = add(a, b)
+```
+
+---
+
+# Think: How Do We Swap?
+
+Python can swap directly:
 
 ``` python
 a, b = b, a
 ```
 
-Can we build a reusable `swap()` **function** out of this, for the
-professor's sorting step?
-
----
-
-# A First Attempt
+Example:
 
 ``` python
-def swap(a, b):
-    a, b = b, a
-    print("inside swap:", a, b)
-
-x, y = 10, 20
-swap(x, y)
-print("after swap:", x, y)
+a = 10
+b = 20
+a, b = b, a
+print(a, b)
 ```
 
 ``` text
-inside swap: 20 10
-after swap: 10 20
+20 10
 ```
 
-The swap happened **inside** the function --- but `x` and `y` outside
-are untouched. Reassigning `a` and `b` only rebinds the function's own
-local names.
+How should a function return the changed values?
 
 ---
 
-# The Fix: Return the New Values
+# Calling `swap()`
+
+\begin{center}
+\begin{tikzpicture}[
+  >=Latex,
+  node distance=8mm and 14mm,
+  varbox/.style={draw,minimum width=18mm,minimum height=9mm,align=center},
+  funbox/.style={draw,rounded corners,minimum width=40mm,minimum height=21mm,align=center},
+  every node/.style={font=\small}
+]
+\node[varbox] (a1) {\texttt{a}\\80};
+\node[varbox,below=of a1] (b1) {\texttt{b}\\90};
+\node[funbox,right=19mm of a1,yshift=-7mm] (f)
+{\texttt{swap(a,b)}\\\texttt{a,b = b,a}\\\texttt{return a,b}};
+\node[varbox,right=20mm of f,yshift=6mm] (a2) {\texttt{a}\\90};
+\node[varbox,below=of a2] (b2) {\texttt{b}\\80};
+\draw[->] (a1.east)--(f.west);
+\draw[->] (b1.east)--(f.west);
+\draw[->] (f.east)--(a2.west);
+\draw[->] (f.east)--(b2.west);
+\end{tikzpicture}
+\end{center}
+
+``` python
+a, b = swap(a, b)
+```
+
+The caller must store the returned values.
+
+---
+
+# Function-Call Example {.shrink}
+
+``` python
+def add(a, b):
+    return a + b
+
+def swap(a, b):
+    return b, a
+
+a = int(input("Enter integer 1: "))
+b = int(input("Enter integer 2: "))
+
+sum = add(a, b)
+average = sum / 2
+
+print("Sum:", sum)
+print("Average:", average)
+
+a, b = swap(a, b)
+print("Swapped:", a, b)
+```
+
+---
+
+# Functions Are Objects
+
+\begin{center}
+\begin{tikzpicture}[
+  >=Latex,
+  node distance=18mm,
+  varname/.style={draw,rounded corners,minimum width=18mm,minimum height=9mm},
+  objbox/.style={draw,minimum width=40mm,minimum height=16mm,align=center},
+  every node/.style={font=\small}
+]
+\node[varname] (add) {\texttt{add}};
+\node[objbox,right=of add] (obj) {function object\\\texttt{def add(a,b): ...}};
+\draw[->,thick] (add.east)--node[above]{reference}(obj.west);
+\node[varname,below=10mm of add] (another) {\texttt{another\_name}};
+\draw[->,thick] (another.east)--(obj.south west);
+\end{tikzpicture}
+\end{center}
+
+``` python
+another_name = add
+print(another_name(3, 5))
+```
+
+---
+
+# `return`
+
+`return`:
+
+- terminates the function
+- returns control to the caller
+- can return any object
+
+``` python
+def add(a, b):
+    return a + b
+```
+
+Multiple values:
 
 ``` python
 def swap(a, b):
     return b, a
+```
 
-x, y = 10, 20
-x, y = swap(x, y)
-print("after swap:", x, y)
+Python packs them into a tuple.
+
+---
+
+# Mutable vs. Immutable Arguments
+
+Python passes references to objects.
+
+**Immutable:** numbers, strings, tuples
+
+**Mutable:** lists, dictionaries, sets
+
+Rebinding a parameter does not change the caller's variable.
+
+Mutating a shared mutable object can affect the caller.
+
+---
+
+# Mutable Argument Example {.shrink}
+
+``` python
+def spam(eggs):
+    eggs.append(1)
+    eggs = [2, 3]
+    print(eggs)
+
+ham = [0]
+spam(ham)
+print(ham)
 ```
 
 ``` text
-after swap: 20 10
+[2, 3]
+[0, 1]
 ```
 
-A function can `return` more than one value at once. This is how you
-"swap" in Python: return the new values and reassign them at the call
-site.
+`append()` mutates the shared list.
+
+`eggs = [2, 3]` only rebinds the local name.
 
 ---
 
-# Mutable Arguments Behave Differently {.shrink}
+# Lambda Functions
+
+A **lambda** is an anonymous function written as one expression.
 
 ``` python
-def swap_in_place(scores):
-    scores[0], scores[1] = scores[1], scores[0]
+sum_func = lambda a, b: a + b
 
-scores = [80, 90]
-swap_in_place(scores)
-print(scores)
+print(sum_func(3, 5))
 ```
 
 ``` text
-[90, 80]
+8
 ```
 
-This time it worked without even a `return`. `scores` inside the
-function is the **same list object** as outside, so changing its
-contents is visible everywhere.
+General form:
 
-- Immutable types (numbers, strings, tuples) can't be changed this way
-- Mutable types (lists, dicts, sets) can
-
----
-
-# Building the Toolkit: A `total` Function
-
-``` python
-def total(scores):
-    result = 0
-    for score in scores:
-        result = result + score
-    return result
-
-scores = [82, 91, 76, 91]
-print(total(scores))                  # 340
-print(total(scores) / len(scores))    # 85.0
+``` text
+lambda parameters: expression
 ```
 
 ---
 
-# Putting It Together {.shrink}
+# Lambda Example
 
 ``` python
-scores = [82, 91, 76, 91]
+names = ['John', 'Alice', 'Peter', 'Bob']
 
-print("Total:", total(scores))
-print("Average:", total(scores) / len(scores))
+sorted_names = sorted(
+    names,
+    key=lambda x: len(x)
+)
+
+print(sorted_names)
 ```
 
 ``` text
-Total: 340
-Average: 85.0
-```
-
-Once `total()` is defined, the professor's whole grading script
-shrinks to a few lines.
-
----
-
-# Variable Scope: Local vs. Global
-
-- A variable created **inside** a function is **local**: it exists
-  only there
-- A variable created **outside** any function is **global**: visible
-  everywhere
-
-``` python
-def add(x, y):
-    return x + y
-
-count = add(3, 4)
-print(count)    # 7
+['Bob', 'John', 'Alice', 'Peter']
 ```
 
 ---
 
-# Modifying a Global Variable
+# Extra Practice: Distance Conversion
 
-Assigning to a name inside a function creates a **new local
-variable** --- even if a global variable already has that name.
+Write a function `km_to_miles(km)`.
+
+$$
+1 \text{ km} = 0.621371 \text{ miles}
+$$
+
+Example:
+
+``` text
+Distance in km: 10
+Distance in miles: 6.21
+```
+
+Keep input/output separate from the conversion function.
+
+---
+
+# Extra Practice: Return Multiple Values
+
+Write `min_max(a, b)` that returns the smaller and larger values in that order.
 
 ``` python
-count = 0
-
-def increment():
-    count = 1
-    print("inside:", count)
-
-increment()
-print("outside:", count)
+small, large = min_max(20, 10)
+print(small, large)
 ```
 
 ``` text
-inside: 1
-outside: 0
+10 20
 ```
 
 ---
 
-# The `global` Keyword
+# Summary
 
-To actually modify a global variable from inside a function, declare
-it with `global`:
+Today we covered:
 
-``` python
-count = 0
+- Function concepts and reuse
+- Definition and calls
+- Parameters and arguments
+- Return values
+- `add()` and `swap()`
+- Functions as objects
+- Mutable vs. immutable arguments
+- Lambda functions
 
-def increment():
-    global count
-    count = count + 1
-    print("inside:", count)
+Next: **scope rules and modules**
 
-increment()
-print("outside:", count)
-```
-
-``` text
-inside: 1
-outside: 1
-```
-
----
-
-# Lambda: Small, Anonymous Functions
-
-A **lambda** is a tiny, unnamed function written as a single
-expression --- handy for a quick function you only need once.
-
-``` python
-add = lambda a, b: a + b
-print(add(3, 5))    # 8
-
-names = ["Carol", "Bob", "Alice", "Dave"]
-print(sorted(names))            # ['Alice', 'Bob', 'Carol', 'Dave']
-print(sorted(names, key=len))   # ['Bob', 'Dave', 'Carol', 'Alice']
-```
-
-`key=len` is shorthand for `key=lambda name: len(name)`.
-
----
-
-# Modules: Reusing Someone Else's Code
-
-A **module** is a file of Python code (functions, variables, classes)
-that you can `import` and reuse.
-
-``` python
-import random
-
-print(random.randint(1, 10))                       # a random int 1-10
-print(random.choice(["rock", "paper", "scissors"]))
-```
-
-Python's standard library ships with many ready-to-use modules.
-
----
-
-# Writing Your Own Module {.shrink}
-
-Save reusable functions in a `.py` file --- that file becomes a module
-you can `import`.
-
-``` python
-# fibo.py
-def fib(n):
-    """Print Fibonacci numbers less than n."""
-    a, b = 0, 1
-    while b < n:
-        print(b, end=' ')
-        a, b = b, a + b
-    print()
-```
-
-``` python
->>> import fibo
->>> fibo.fib(100)
-1 1 2 3 5 8 13 21 34 55 89
-```
-
----
-
-# Code It Yourself: A Coin-Flip Game
-
-Using the `random` module, write a program that:
-
-- Repeatedly asks `"Flip again? (yes/no): "`
-- On `"yes"`, flips a coin and prints the result
-- Stops on any other answer
-
----
-
-# Solution: Coin-Flip Game {.shrink}
-
-``` python
-import random
-
-def coin_toss():
-    return random.choice(["Heads", "Tails"])
-
-def play_game():
-    while True:
-        response = input("Flip again? (yes/no): ")
-        if response == "yes":
-            print("Result:", coin_toss())
-        else:
-            break
-
-play_game()
-```
-
----
-
-# Today
-
-We covered:
-
-- Why functions matter, and how to define and call one
-- Parameters, arguments, and return values
-- A pitfall: mutable vs. immutable arguments
-- Variable scope: local vs. global
-- Modules: using `random`, and writing your own
-
-Next: **operators and expressions**.
