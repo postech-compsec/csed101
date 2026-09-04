@@ -526,7 +526,7 @@ Notice the difference: `shuffle()` changes the list, while `choice()` returns a 
 
 ---
 
-# Extra Practice: Dice
+# Practice: Dice
 
 Write a program that simulates rolling a six-sided die.
 
@@ -540,7 +540,7 @@ Which function in `random` should you use?
 
 ---
 
-# Extra Practice: Dice
+# Practice: Dice - Solution
 
 Write a program that simulates rolling a six-sided die.
 
@@ -553,7 +553,7 @@ print("Rolled:", random.randint(1, 6))
 
 ---
 
-# Extra Practice: Random Student
+# Practice: Random Student
 
 ``` python
 students = ["Alice", "Bob", "Carol", "Dave"]
@@ -567,7 +567,7 @@ Selected: Carol
 
 ---
 
-# Extra Practice: Random Student
+# Practice: Random Student - Solution
 
 ``` python
 import random
@@ -585,6 +585,196 @@ print("Selected: %s" % (selected_student))
 
 ---
 
+# Practice: Which `x`?
+
+What does this program print?
+
+``` python
+x = 10
+
+def show():
+    x = 20
+    print(x)
+
+show()
+print(x)
+```
+
+Think about the scope of each `x` before answering.
+
+---
+
+# Practice: Which `x`? — Solution
+
+``` text
+20
+10
+```
+
+- `x = 20` creates a **local** `x` inside `show()`
+- `print(x)` inside `show()` finds the local name first
+- the global `x` is a different name and still refers to `10`
+
+---
+
+# Practice: Follow the LEGB Rule {.shrink}
+
+What does each `print()` display?
+
+``` python
+x = "global"
+
+def outer():
+    x = "enclosing"
+
+    def inner():
+        print(x)
+
+    inner()
+    print(x)
+
+outer()
+print(x)
+```
+
+For each use of `x`, start at the current scope and search outward.
+
+---
+
+# Practice: Follow the LEGB Rule — Solution
+
+``` text
+enclosing
+enclosing
+global
+```
+
+Inside `inner()`, there is no local `x`, so Python finds
+`x = "enclosing"` in `outer()`.
+
+Inside `outer()`, its own local `x` is found first.
+
+Outside both functions, the global `x` is used.
+
+---
+
+# Practice: Fix the Error
+
+The following program raises `UnboundLocalError`.
+
+``` python
+score = 100
+
+def bonus(points):
+    score += points
+
+bonus(10)
+print(score)
+```
+
+Modify the function so that the program prints:
+
+``` text
+110
+```
+
+What keyword is needed, and why?
+
+---
+
+# Practice: Fix the Error — Solution
+
+Use the `global` keyword:
+
+``` python
+score = 100
+
+def bonus(points):
+    global score
+    score += points
+
+bonus(10)
+print(score)
+```
+
+``` text
+110
+```
+
+Because `score += points` assigns to `score`, Python would normally treat
+`score` as local.
+
+`global score` tells Python that the assignment should use the global name.
+
+---
+
+# Practice: Built-in Shadowing
+
+What is wrong with this program?
+
+``` python
+input = "Ponix"
+
+name = input("Enter your name: ")
+print(name)
+```
+
+What happens when the second line runs?
+
+How would you fix the program?
+
+---
+
+# Practice: Built-in Shadowing — Solution
+
+The first line **shadows** Python's built-in `input()` function:
+
+``` python
+input = "Ponix"
+```
+
+Now `input` refers to a string, so calling `input(...)` causes an error.
+
+Use a different variable name:
+
+``` python
+default_name = "Ponix"
+
+name = input("Enter your name: ")
+print(name)
+```
+
+---
+
+# Practice: Random Temperature
+
+Write a function `random_temperature()` that returns a random integer
+between -10 and 35.
+
+Then call the function and print the result.
+
+Example:
+
+``` text
+Temperature: 23
+```
+
+---
+
+# Practice: Random Temperature - Solution
+
+``` python
+import random
+
+def random_temperature():
+    return random.randint(-10, 35)
+
+    temperature = random_temperature()
+    print("Temperature:", temperature)
+```
+
+---
+
 # Summary
 
 Today we covered:
@@ -592,10 +782,9 @@ Today we covered:
 - Scope and LEGB
 - Local, enclosing, global, and built-in scope
 - `global` and `nonlocal`
-- Mutation vs. rebinding
+- Common scope errors and name shadowing
 - Modules
 - `fibo`, `keyword`, and `random`
 
 Next: **decision structures**
-
 
