@@ -68,7 +68,7 @@ print(x, name, pi)
 
 ``` python
 age = 20
-_student = "Kim"
+_student = "Ponix"
 totalScore = 95
 score_2026 = 88
 MAX_SIZE = 100
