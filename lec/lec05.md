@@ -67,47 +67,62 @@ Functions let us decompose a larger problem into reusable tasks.
 
 # What Is a Function?
 
-A **function** is a named collection of statements that performs a specific task.
+A **function** is a named block of code that performs a specific task.
 
-- Define once, call many times
-- Receive data through **parameters**
-- Send results back through **return values**
+Think of a function as a small program inside your program:
+
+- Give the function a **name**
+- Give it some input, if needed
+- Let it perform its task
+- Get a result back, if needed
 
 ``` python
 def add(a, b):
     return a + b
 ```
 
+Here, `add()` takes two values and gives their sum back to the caller.
+
 ---
 
 # Why Functions?
 
-Functions help us solve problems by decomposition.
+Functions help us solve a large problem by breaking it into **smaller tasks**.
 
-Benefits:
+Instead of writing one long program, we can write one function for each task.
 
-- Easier to read and understand
-- Reusable
-- Less duplicated code
-- Easier to test and maintain
+- **Readability:** a good function name tells us what a piece of code does
+- **Reuse:** write the code once and call it whenever it is needed
+- **Less duplication:** avoid copying the same code
+- **Easier debugging:** test and fix one function at a time
+
+For example, `add(scores)` is easier to understand than repeating the
+addition logic everywhere.
 
 ---
 
 # Defining and Calling a Function
 
-Define a function named `function_name`:
+First, **define** what the function should do:
+
 ``` python
 def function_name(parameter1, parameter2):
     # function body
     return value
 ```
-Note: The function body must be indented.
 
-Call the function with:
+- `def` tells Python that we are defining a function
+- The function name is followed by `(...)` and `:`
+- The indented statements form the **function body**
+- Defining a function does **not** run its body yet
+
+To execute the function, we **call** it:
 
 ``` python
 function_name(argument1, argument2)
 ```
+
+A function's body runs each time the function is called.
 
 
 ---
@@ -127,35 +142,51 @@ print(result)
 Hello, Ponix!
 ```
 
-- `name`: **parameter**
-- `"Ponix"`: **argument**
-- `greeting`: returned value
+When `greet("Ponix")` is called:
+
+1. `"Ponix"` is passed to the parameter `name`
+2. The function creates `"Hello, Ponix!"`
+3. `return` sends that string back
+4. The returned string is assigned to `result`
+
+**Parameter** = name used by the function; **argument** = actual value supplied by the caller.
 
 ---
 
 # Parameters and Return Values
 
-No input and no explicit return value:
+**Parameters** are the inputs a function receives. A **return value** is
+the result it sends back to the caller.
+
+A function does not have to use either one:
 
 ``` python
 def say():
     print("hello")
 ```
 
-No input but a return value:
+`say()` needs no input. It performs an action by printing `hello`, but
+does not explicitly return a result.
 
 ``` python
-def say():
+def get_message():
     return "hello"
 ```
 
-A function with no explicit return value returns `None`.
+`get_message()` also needs no input, but `return` gives a value back:
+
+``` python
+message = get_message()
+print(message)
+```
+
+A function with no explicit `return` still returns the special value `None`.
 
 ---
 
 # Example: `power()`
 
-Write a function that returns $x^y$.
+Suppose we want a reusable operation for computing $x^y$.
 
 ``` python
 def power(x, y):
@@ -167,6 +198,13 @@ print(power(10, 2))
 ``` text
 100
 ```
+
+For the call `power(10, 2)`:
+
+- `x` receives `10`
+- `y` receives `2`
+- `x ** y` evaluates to `100`
+- `return` sends `100` back to `print()`
 
 ---
 
@@ -185,7 +223,12 @@ def power(x, y):
 NameError: name 'power' is not defined
 ```
 
-Python executes statements from top to bottom.
+Python executes the file from top to bottom.
+
+When the first line runs, Python has **not encountered the `def` yet**,
+so the name `power` does not exist.
+
+The definition must execute before the function is called.
 
 ---
 
@@ -205,11 +248,19 @@ main()
 100
 ```
 
-When `main()` is called, `power()` has already been defined.
+Notice that `main()` is **defined** before `power()`, but its body does
+not run immediately.
+
+Python first defines both functions. Only then does `main()` run at the
+last line, so `power()` is available when it is called.
+
+This pattern also makes the program's starting point easy to identify.
 
 ---
 
 # Back to Score Processing
+
+We can now turn the two recurring tasks into functions:
 
 ``` python
 def add(a, b):
@@ -219,12 +270,15 @@ def swap(a, b):
     return b, a
 ```
 
-Then:
+Calling them separates **what we want to do** from **how it is done**:
 
 ``` python
 sum = add(80, 90)
 a, b = swap(80, 90)
 ```
+
+The caller only needs to know the function name, its required inputs,
+and what it returns.
 
 ---
 
@@ -359,41 +413,53 @@ print(another_name(3, 5))
 
 ---
 
-# `return`
+# `return` {.shrink}
 
-`return`:
+`return` does two things:
 
-- terminates the function
-- returns control to the caller
-- can return any object
+1. **Stops** the current function
+2. **Sends a value** back to the place where the function was called
 
 ``` python
 def add(a, b):
     return a + b
+
+result = add(3, 5)
 ```
 
-Multiple values:
+Here, the call `add(3, 5)` evaluates to `8`, so this is effectively:
+
+``` python
+result = 8
+```
+
+A function can also return multiple values:
 
 ``` python
 def swap(a, b):
     return b, a
 ```
 
-Python packs them into a tuple.
+Python packs them into a tuple, which can be unpacked with `a, b = swap(a, b)`.
 
 ---
 
 # Mutable vs. Immutable Arguments
 
-Python passes references to objects.
+When an argument is passed to a function, the parameter refers to the
+**same object** as the caller's argument.
 
-**Immutable:** numbers, strings, tuples
+What happens next depends on the object:
 
-**Mutable:** lists, dictionaries, sets
+- **Immutable:** numbers, strings, tuples cannot be changed in place
+- **Mutable:** lists, dictionaries, sets can be changed in place
 
-Rebinding a parameter does not change the caller's variable.
+Therefore:
 
-Mutating a shared mutable object can affect the caller.
+- **Rebinding** a parameter to another object affects only the local name
+- **Mutating** a shared mutable object can be visible after the function returns
+
+This is why a function can modify the contents of a list without returning it.
 
 ---
 
@@ -423,16 +489,23 @@ print(ham)
 
 # Lambda Functions
 
-A **lambda** is an anonymous function written as one expression.
+A **lambda function** is a short function written as a single expression.
+
+These two definitions behave similarly:
 
 ``` python
-sum_func = lambda a, b: a + b
-
-print(sum_func(3, 5))
+def add(a, b):
+    return a + b
 ```
 
-``` text
-8
+``` python
+add = lambda a, b: a + b
+```
+
+Then:
+
+``` python
+print(add(3, 5))    # 8
 ```
 
 General form:
@@ -440,6 +513,8 @@ General form:
 ``` text
 lambda parameters: expression
 ```
+
+Use lambda mainly for small functions that are needed briefly.
 
 ---
 
@@ -510,4 +585,5 @@ Today we covered:
 - Lambda functions
 
 Next: **scope rules and modules**
+
 
