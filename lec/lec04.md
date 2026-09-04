@@ -2,17 +2,24 @@
 subtitle: "- Lec 04: Input and Output"
 ---
 
-# Console Input and Output
+# Input and Output
 
-Today we'll cover:
+## Console I/O
 
-- Reading input with `input()`
-- Displaying output with `print()`
-- Formatting output
+Today we will cover:
+
+- `input()`
+- `print()`
+- Practice with input and output
 - A first look at lists
 
-**Don't worry about memorizing every detail today** --- we'll get
-plenty of practice.
+---
+
+# Contents
+
+- Input function: `input()`
+- Output function: `print()`
+- Input/output practice
 
 ---
 
@@ -24,345 +31,457 @@ print("Nice to meet you, " + name + "!")
 ```
 
 ``` text
-What is your name? Alice
-Nice to meet you, Alice!
+What is your name? Ponix
+Nice to meet you, Ponix!
 ```
+
+`input()` reads input from the user.
+
+`print()` displays output on the screen.
 
 ---
 
-# `input()` Returns a String
+# `input()` and `print()`
 
 ``` python
-x = input("Enter the first number: ")
-y = input("Enter the second number: ")
-total = x + y
-print("The total is", total)
+x = input("Enter the first integer: ")
+y = input("Enter the second integer: ")
+sum = x + y
+print("The sum is", sum)
 ```
 
 ``` text
-Enter the first number: 10
-Enter the second number: 20
-The total is 1020
+Enter the first integer: 10
+Enter the second integer: 20
+The sum is 1020
 ```
 
-`input()` always returns a **string**, and `+` concatenates the two
-strings instead of adding numbers.
+Why is the result `1020` instead of `30`?
+
+`input()` returns a **string**, so `+` concatenates the two strings.
 
 ---
 
-# Fixing It with `int()`
+# `input()` and `print()`
+
+Convert the input to integers before adding:
 
 ``` python
-x = int(input("Enter the first number: "))
-y = int(input("Enter the second number: "))
-total = x + y
-print("The total is", total)
+x = int(input("Enter the first integer: "))
+y = int(input("Enter the second integer: "))
+sum = x + y
+print("The sum is", sum)
 ```
 
 ``` text
-Enter the first number: 10
-Enter the second number: 20
-The total is 30
+Enter the first integer: 10
+Enter the second integer: 20
+The sum is 30
 ```
 
-Wrapping the input in `int()` converts the string to a number before
-adding.
+`int()` converts the input value from `str` to `int`.
 
 ---
 
-# Code It Yourself
-
-Write a program that:
-
-1.  Asks for the user's name and prints "Nice to meet you, `<name>`!"
-2.  Asks for the user's age and prints what their age will be in 10
-    years
-
----
-
-# Live Coding: A Simple Calculator {.shrink}
+# Input/Output Practice {.shrink}
 
 ``` python
-a = int(input("Enter the first number: "))
-b = int(input("Enter the second number: "))
+>>> name = input("Please enter your name: ")
+Please enter your name: Ponix
 
-print(a, "+", b, "=", a + b)
-print(a, "-", b, "=", a - b)
-print(a, "*", b, "=", a * b)
-print(a, "/", b, "=", a / b)
+>>> print(name, "nice to meet you.")
+Ponix nice to meet you.
+
+>>> age = input("Please enter your age: ")
+Please enter your age: 10
+
+>>> print("In 10 years, you will be", int(age) + 10, "years old!")
+In 10 years, you will be 20 years old!
+```
+
+Write a Python program that:
+
+1. asks the user for a name and prints a greeting;
+2. asks the user for an age and prints the age 10 years later.
+
+---
+
+# Input/Output Practice
+
+Try the same commands directly in the Python shell.
+
+``` python
+>>> x = 100
+>>> y = 200
+>>> print(x)
+100
+>>> print(x + y)
+300
+>>> print("x =", x, ", y =", y)
+x = 100 , y = 200
+```
+
+`print()` can output strings, numbers, variables, and expressions.
+
+---
+
+# `print()` Function
+
+## Formatted Output with `%`
+
+A format specifier begins with `%`.
+
+``` python
+print("Hello!")
+print("%d" % 100)
+print("%d" % (100 + 100))
 ```
 
 ``` text
-Enter the first number: 10
-Enter the second number: 20
-10 + 20 = 30
-10 - 20 = -10
-10 * 20 = 200
-10 / 20 = 0.5
+Hello!
+100
+200
 ```
 
-`print()` accepts several values separated by commas, and joins them
-with spaces automatically.
+`%d` means an integer in decimal notation.
 
 ---
 
-# Formatting Output with `%`
+# `print()` Function
+
+The number of format specifiers must match the number of values.
 
 ``` python
-print("Hello!")             # Hello!
-print("%d" % 100)           # 100
-print("%d" % (100 + 100))   # 200
+print("%d" % (100, 200))
+print("%d %d" % 100)
 ```
 
-A `%` placeholder is replaced by the value that follows the string.
+Both statements cause an error.
 
-- The number of `%` placeholders must match the number of values
-- `%d` displays an **integer** --- a float gets truncated:
+Correct:
 
 ``` python
-print("%d / %d = %.1f" % (100, 200, 0.5))
-# 100 / 200 = 0.5
+print("%d %d" % (100, 200))
 ```
 
 ---
 
-# Format Specifiers
+# `print()` Function
 
-| Specifier | Example values | Meaning |
-|---|---|---|
-| `%d`, `%x`, `%o` | `10`, `100`, `1234` | integer (decimal, hex, octal) |
-| `%f` | `0.5`, `1.0`, `3.14` | float |
-| `%c` | `'a'`, `'z'` | a single character |
-| `%s` | `"hello"`, `"abcdefg"` | a string |
+Frequently used format specifiers:
+
+| Specifier | Meaning |
+|---|---|
+| `%d` | integer in decimal |
+| `%x` | integer in hexadecimal |
+| `%o` | integer in octal |
+| `%f` | floating-point number |
+| `%c` | one character |
+| `%s` | string |
+
+Be careful to choose a format that matches the value you want to display.
 
 ---
 
-# Code It Yourself: Format Widths {.shrink}
+# `print()` Function
 
-Predict the output, then run this:
+Consider:
 
 ``` python
-print("%d" % 123)        # 123
-print("%5d" % 123)       #   123   (padded to 5 characters wide)
-print("%05d" % 123)      # 00123   (padded with zeros instead of spaces)
+print("%d / %d = %d" % (100, 200, 0.5))
+```
 
-print("%f" % 123.45)     # 123.450000
-print("%7.1f" % 123.45)  #   123.5 (7 characters wide, 1 decimal place)
+``` text
+100 / 200 = 0
+```
 
-print("%s" % "Python")   # Python
-print("%10s" % "Python") #     Python (right-aligned in 10 characters)
+The third value is `0.5`, but `%d` displays it as an integer.
+
+Use `%f` for a floating-point number:
+
+``` python
+print("%d / %d = %f" % (100, 200, 0.5))
+```
+
+``` text
+100 / 200 = 0.500000
 ```
 
 ---
 
-# The `.format()` Method
+# `print()` Format Practice {.shrink}
+
+Predict the output:
+
+``` python
+print("%d" % 123)
+print("%5d" % 123)
+print("%05d" % 123)
+
+print("%f" % 123.45)
+print("%7.1f" % 123.45)
+
+print("%s" % "Python")
+print("%10s" % "Python")
+```
+
+Then run the code and compare the result with your prediction.
+
+---
+
+# Formatting Integers
+
+``` python
+print("%d" % 123)
+print("%5d" % 123)
+print("%05d" % 123)
+```
+
+``` text
+123
+  123
+00123
+```
+
+- `%5d`: reserve five character positions
+- `%05d`: reserve five positions and pad with zeros
+
+---
+
+# Formatting Floating-Point Values
+
+``` python
+print("%f" % 123.45)
+print("%7.1f" % 123.45)
+```
+
+``` text
+123.450000
+  123.5
+```
+
+`%7.1f` means:
+
+- reserve 7 character positions in total;
+- display 1 digit after the decimal point.
+
+Q) What would happen if you run `print("%1.1f" % 123.45)`?
+
+---
+
+# Formatting Strings
+
+``` python
+print("%s" % "Python")
+print("%10s" % "Python")
+```
+
+``` text
+Python
+    Python
+```
+
+`%10s` reserves ten character positions and right-aligns the string.
+
+---
+
+# Using `format()`
+
+The same formatting can be written with `format()`:
 
 ``` python
 print("%d %5d %05d" % (123, 123, 123))
+
 print("{0:d} {1:5d} {2:05d}".format(123, 123, 123))
 ```
 
-Both lines print the same result --- `.format()` is an alternative to
-`%`.
+Both lines produce the same output.
 
-- `{0}`, `{1}`, `{2}` refer to the 0th, 1st, and 2nd argument to
-  `.format()`
-- Drop the leading `%` from each specifier: `%05d` becomes `05d`
-
-Modern Python code often uses **f-strings** instead (e.g.
-`f"{value:05d}"`); we'll use `%` and `.format()` for now since they
-appear in the textbook.
+- `{0}`, `{1}`, `{2}` correspond to arguments 0, 1, and 2
+- `%05d` becomes `05d` inside `{}`
 
 ---
 
 # Escape Characters
 
-`print()` moves to a new line automatically after printing. A
-**backslash** inserts special characters inside a string:
+`print()` normally moves to the next line after printing.
 
-| Escape | Effect |
+Escape characters let us represent special characters inside a string.
+
+| Escape | Meaning |
 |---|---|
-| `\n` | new line |
+| `\n` | newline |
 | `\t` | tab |
-| `\\` | a literal backslash |
-| `\'` | a literal single quote |
-| `\"` | a literal double quote |
-
-``` python
-print("One line.\nAnother line.")
-print("Nested \"quotes\" like this.")
-```
-
-A **raw string** (`r"..."`) prints backslashes literally, without
-interpreting escapes.
+| `\\` | backslash |
+| `\'` | single quote |
+| `\"` | double quote |
 
 ---
 
-# What Is a List?
-
-A **list** stores multiple values under a single name.
-
-- Lists can hold many values, even of different types
-- Write a list as comma-separated values inside `[ ]`
+# Using Escape Characters
 
 ``` python
-listname = [value1, value2, value3]
-
-fruits = ["banana", "apple", "cherry"]
-scores = [70, 99, 25, 100]
-empty_list = []
-```
-
----
-
-# Accessing List Elements by Index
-
-An **index** marks each element's position, starting from **0**.
-
-``` python
-seasons = ['spring', 'summer', 'fall', 'winter']
-print(seasons[1])   # 'summer'
-```
-
-| Index | 0 | 1 | 2 | 3 |
-|---|---|---|---|---|
-| Value | `spring` | `summer` | `fall` | `winter` |
-
----
-
-# The `in` and `not in` Operators
-
-`in` checks whether a value is an element of a list; `not in` checks
-the opposite.
-
-``` python
-fruits = ['banana', 'apple', 'orange']
-
-print('apple' in fruits)    # True
-print('cherry' in fruits)   # False
-```
-
----
-
-# Iterating Over a List
-
-``` python
-scores = [32, 56, 64, 72, 12, 37, 98, 77, 59, 69]
-
-for score in scores:
-    print(score, end=' ')
+print("Hello\nPython")
 ```
 
 ``` text
-32 56 64 72 12 37 98 77 59 69
+Hello
+Python
 ```
-
----
-
-# Useful List Methods {.shrink}
-
-- `append(value)` --- add a value to the end
-- `pop()` --- remove and return the last value
-- `sort()` --- sort the list in place
-- `reverse()` --- reverse the order in place
-- `index(value)` --- find the position of a value
-- `insert(pos, value)` --- insert a value at a position
-- `remove(value)` --- remove the first matching value
-- `extend(other_list)` --- append another list's values (same as `+`)
-- `count(value)` --- count occurrences of a value
-- `del listname[pos]` --- delete the value at a position
-- `len(listname)` --- count of values in the list
-
----
-
-# Example: Processing Grades
-
-Read 5 grades from the user, then report:
-
-- the **average** grade
-- how many students scored **80 or higher**
-
-``` text
-Enter a grade: 89
-Enter a grade: 89
-Enter a grade: 90
-Enter a grade: 55
-Enter a grade: 77
-Average grade: 80.0
-Students at 80 or higher: 3
-```
-
----
-
-# Processing Grades: The Code {.shrink}
 
 ``` python
-STUDENTS = 5
-scores = []
-total = 0
-
-for i in range(STUDENTS):
-    value = int(input("Enter a grade: "))
-    scores.append(value)
-    total += value
-
-average = total / len(scores)
-
-top_students = 0
-for score in scores:
-    if score >= 80:
-        top_students += 1
-
-print("Average grade:", average)
-print("Students at 80 or higher:", top_students)
+print("Name:\tPonix")
 ```
-
----
-
-# Example: Collecting Names
-
-Keep asking for names until the user enters a blank line.
 
 ``` text
-Enter a student's name: Alice
-Enter a student's name: Bob
-Enter a student's name: Carol
-Enter a student's name: Dave
-Enter a student's name:
-Students:
-Alice, Bob, Carol, Dave,
+Name:   Ponix
 ```
-
----
-
-# Collecting Names: The Code
 
 ``` python
-names = []
-
-while True:
-    name = input("Enter a student's name: ")
-    if name == "":
-        break
-    names.append(name)
-
-print("Students:")
-for name in names:
-    print(name, end=", ")
+print("\"Python\"")
 ```
 
-A list can store strings just as easily as numbers.
+``` text
+"Python"
+```
 
 ---
 
-# Today
+# Extra Practice: Temperature Converter
 
-We covered:
+Write a program that converts Celsius to Fahrenheit.
 
-- Reading input with `input()`
-- Printing multiple values with `print()`
-- Formatting output with `%` and `.format()`
+$$
+F = \frac{9}{5}C + 32
+$$
+
+---
+
+# Extra Practice: Temperature Converter
+
+Write a program that converts Celsius to Fahrenheit.
+
+$$
+F = \frac{9}{5}C + 32
+$$
+
+``` python
+celsius = float(input("Temperature in Celsius: "))
+fahrenheit = celsius * 9 / 5 + 32
+print("%.1f C = %.1f F" % (celsius, fahrenheit))
+```
+
+---
+
+# Extra Practice: Rectangle
+
+Ask for the width and height, then print the area and perimeter.
+
+---
+
+# Extra Practice: Rectangle
+
+Ask for the width and height, then print the area and perimeter.
+
+``` python
+width = float(input("Width: "))
+height = float(input("Height: "))
+area = width * height
+perimeter = 2 * (width + height)
+print("Area: %.2f" % area)
+print("Perimeter: %.2f" % perimeter)
+```
+
+---
+
+# Extra Practice: Time Conversion
+
+Ask a user to enter a number of seconds and convert it into minutes and
+remaining seconds.
+
+---
+
+# Extra Practice: Time Conversion
+
+Ask a user to enter a number of seconds and convert it into minutes and
+remaining seconds.
+
+``` python
+total_seconds = int(input("Enter seconds: "))
+minutes = total_seconds // 60
+seconds = total_seconds % 60
+print("%d seconds = %d min %d sec" % (total_seconds, minutes, seconds))
+```
+
+``` text
+Enter seconds: 135
+135 seconds = 2 min 15 sec
+```
+
+Q) What do `//` and `%` do here?
+
+---
+
+# Extra Practice: Receipt {.shrink}
+
+Ask the user to enter an item name, price, and quantity, and print a formatted
+receipt showing the item's details and total price.
+
+---
+
+# Extra Practice: Receipt {.shrink}
+
+Ask the user to enter an item name, price, and quantity, and print a formatted
+receipt showing the item's details and total price.
+
+``` python
+item = input("Item: ")
+price = float(input("Price: "))
+quantity = int(input("Quantity: "))
+total = price * quantity
+
+print()
+print("----- Receipt -----")
+print("Item:     %s" % item)
+print("Price:    %8.2f" % price)
+print("Quantity: %8d" % quantity)
+print("Total:    %8.2f" % total)
+```
+
+---
+
+# Extra Challenge: Predict Before You Run
+
+What does each program print?
+
+``` python
+x = input("x: ")
+print(x * 3)
+```
+
+``` python
+x = int(input("x: "))
+print(x * 3)
+```
+
+``` python
+x = 7
+y = 2
+print("%d / %d = %.2f" % (x, y, x / y))
+```
+
+The important question is not just **what** is printed, but **why**.
+
+---
+
+# Summary
+
+Today we covered:
+
+- Reading console input with `input()`
+- Converting input with `int()` and `float()`
+- Displaying output with `print()`
+- Formatted output with `%`
+- The `format()` method
 - Escape characters
-- Storing and processing data with lists
 
-Next: **a closer look at variables and types**
