@@ -16,9 +16,11 @@ Today we will cover:
 
 ---
 
-# What Is Scope?
+# What Is Scope? {.shrink}
 
 **Scope** defines where a variable name is visible and accessible.
+
+A name that exists in one part of a program may not exist everywhere.
 
 ``` python
 x = "global"
@@ -34,9 +36,17 @@ print(x)
 print(y)    # NameError
 ```
 
+- `x` is defined outside the function, so `show()` can read it
+- `y` is created inside `show()`
+- after `show()` finishes, the name `y` is not available at module level
+
+<!-- Scope helps Python decide **which variable a name refers to**. -->
+
 ---
 
-# The LEGB Rule
+# The LEGB Rule {.shrink}
+
+When Python encounters a name, it searches for that name in a fixed order:
 
 \begin{center}
 \begin{tikzpicture}[
@@ -56,11 +66,15 @@ print(y)    # NameError
 \end{tikzpicture}
 \end{center}
 
-If no match is found, Python raises `NameError`.
+Python stops as soon as it finds the name.
+
+If the name is not found in any of the four scopes, Python raises `NameError`.
 
 ---
 
-# Local Scope
+# Local Scope {.shrink}
+
+Names created inside a function normally belong to that function's **local scope**.
 
 ``` python
 def calculate(a, b):
@@ -69,19 +83,22 @@ def calculate(a, b):
     return result
 
 calculate(3, 4)
-
 print(result)   # NameError
 print(temp)     # NameError
 print(a)        # NameError
 ```
 
-- Parameters are local variables
-- Locals are created for each call
-- Different calls have separate local namespaces
+In this example, `a`, `b`, `result`, and `temp` are local names.
+
+- Parameters such as `a` and `b` are also local variables
+- Each function call gets its own local namespace
+- Code outside the function cannot directly access those local names
+
+-> Prevents tmp variables inside a function from interfering with the rest of the program.
 
 ---
 
-# Assignment Creates a Local Name
+# Assignment Creates a Local Name {.shrink}
 
 ``` python
 x = 10
@@ -99,15 +116,21 @@ print(x)
 10
 ```
 
-Assignment inside a function makes that name local unless declared otherwise.
+The statement `x = 20` creates a **new local name** inside `f()`.
+
+It does not modify the global `x`, so there are actually two different names
+called `x`:
+
+- local `x` inside `f()` → `20`
+- global `x` outside `f()` → `10`
+
+Assignment inside a function makes a name local unless Python is told otherwise.
 
 ---
 
 # Global Scope
 
-Global variables are defined at module level.
-
-Reading one inside a function is fine:
+A name defined outside all functions belongs to the module's **global scope**.
 
 ``` python
 total = 0
@@ -124,11 +147,17 @@ print(total)
 0
 ```
 
+Inside `add()`, Python does not find `total` locally, so it continues the LEGB search and finds the global `total`.
+
+Reading a global variable is allowed without any special keyword.
+
+Notice that `add()` only reads `total`; it does not change it.
+
 ---
 
 # Modifying a Global Variable
 
-Use `global` to rebind a global name:
+If a function needs to **rebind** a global name, use `global`.
 
 ``` python
 total = 0
@@ -147,9 +176,17 @@ print(total)
 15
 ```
 
+`global total` tells Python:
+
+> When this function assigns to `total`, use the global name rather than creating a local one.
+
+After the two calls, the global value has changed from `0` to `15`.
+
 ---
 
 # Common Mistake: `UnboundLocalError`
+
+Consider this function:
 
 ``` python
 total = 0
@@ -158,17 +195,29 @@ def bad_add(n):
     total += n
 ```
 
-`total += n` performs an assignment, so Python treats `total` as local.
+It may look as if Python should use the global `total`, but `+=` includes an assignment.
 
-But no local value exists yet.
+Because the function assigns to `total`, Python treats `total` as a local name.
+
+The operation is effectively trying to do:
+
+``` python
+total = total + n
+```
+
+But the local `total` has no value yet, so Python raises:
 
 ``` text
 UnboundLocalError
 ```
 
+Use `global total` if the intent is to modify the global variable.
+
 ---
 
 # Enclosing Scope
+
+A function can be defined inside another function.
 
 ``` python
 def outer():
@@ -186,13 +235,17 @@ outer()
 hello
 ```
 
-`inner()` finds `msg` in the enclosing function.
+`inner()` has no local variable named `msg`.
+
+Python therefore searches outward and finds `msg` in `outer()`.
+
+That outer function's scope is called the **enclosing scope** of `inner()`.
 
 ---
 
 # Modifying an Enclosing Variable {.shrink}
 
-Use `nonlocal`:
+Use `nonlocal` when an inner function needs to rebind a name from an enclosing function.
 
 ``` python
 def outer():
@@ -213,13 +266,19 @@ outer()
 2
 ```
 
-`nonlocal` is to enclosing scope what `global` is to module scope.
+Without `nonlocal`, `count += 1` would make `count` local to `inner()`.
+
+With `nonlocal count`, both calls to `inner()` update the `count` created by `outer()`.
+
+`nonlocal` is to an enclosing function what `global` is to module scope.
 
 ---
 
 # Built-in Scope
 
-Built-in names include:
+Python provides many names automatically in the **built-in scope**.
+
+Examples include:
 
 ``` text
 print   input   len   range
@@ -228,11 +287,21 @@ min     max     sum   abs
 round   sorted
 ```
 
-They are available without imports.
+That is why we can write:
+
+``` python
+print(len("Python"))
+```
+
+without defining or importing either `print` or `len`.
+
+Built-ins are searched last in LEGB, after local, enclosing, and global names.
 
 ---
 
 # Avoid Shadowing Built-ins
+
+A name in an inner scope can hide a name from an outer scope. This is called **shadowing**.
 
 ``` python
 list = [1, 2, 3]
@@ -244,13 +313,15 @@ x = list([4, 5])
 TypeError: 'list' object is not callable
 ```
 
+After `list = [1, 2, 3]`, the name `list` refers to the list object, not Python's built-in `list()` function.
+
 Prefer:
 
 ``` python
 numbers = [1, 2, 3]
 ```
 
-Common accidental shadows: `list`, `str`, `id`, `input`, `type`.
+Avoid using built-in names such as `list`, `str`, `id`, `input`, and `type` as your own variable names.
 
 ---
 
@@ -277,18 +348,28 @@ Python searches outward only when the name is not found in the inner scope.
 
 # `global` vs. `nonlocal`
 
+Both keywords change where an assignment takes effect.
+
 | Keyword | Refers to | Purpose |
 |---|---|---|
 | `global` | module scope | rebind global name |
 | `nonlocal` | enclosing function | rebind enclosing name |
 
+Without one of these declarations, assignment inside a function normally creates or updates a **local** name.
+
 Best practice:
 
 **Prefer parameters and return values when possible.**
 
+Functions are usually easier to understand when their inputs and outputs are explicit rather than hidden in global state.
+
 ---
 
 # Mutation Is Not Rebinding
+
+There is an important difference between **changing an object** and **changing what a name refers to**.
+
+Mutation changes an existing object:
 
 ``` python
 items = []
@@ -297,9 +378,9 @@ def add(v):
     items.append(v)
 ```
 
-No `global` is needed because the list object is mutated.
+No `global` is needed because `items` still refers to the same list object.
 
-But rebinding does require it:
+Rebinding changes the name to refer to a different object:
 
 ``` python
 items = []
@@ -309,17 +390,27 @@ def reset():
     items = []
 ```
 
+Here, `items = []` assigns a new list to the global name, so `global` is required.
+
 ---
 
 # Modules
 
-A **module** is a file containing Python code such as functions, variables, and classes.
+As programs grow, putting everything in one `.py` file becomes difficult to manage.
+
+A **module** is simply a Python file containing reusable code such as functions, variables, and classes.
 
 ``` text
 fibo.py
 ```
 
-Modules organize reusable code in separate `.py` files.
+Modules let us:
+
+- organize related code
+- reuse code in multiple programs
+- keep the main program shorter and easier to read
+
+Instead of copying a function into every program, we can place it in a module and import it when needed.
 
 ---
 
@@ -352,6 +443,8 @@ def fib2(n):
 
 # Using a Module
 
+Importing a module makes its contents available to another Python program.
+
 ``` python
 >>> import fibo
 
@@ -362,11 +455,23 @@ def fib2(n):
 [1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
 ```
 
-Use `module_name.function_name()`.
+After `import fibo`, the name `fibo` refers to the module.
+
+Use:
+
+``` text
+module_name.function_name()
+```
+
+The module prefix tells us where the function came from and avoids name conflicts.
 
 ---
 
 # The `keyword` Module
+
+Python's standard library already contains many useful modules.
+
+The `keyword` module can check whether a word is a reserved Python keyword:
 
 ``` python
 import keyword
@@ -381,11 +486,15 @@ Enter a variable name: for
 True
 ```
 
-`keyword.kwlist` contains all Python keywords.
+`for` cannot be used as a variable name because it is part of Python's syntax.
+
+`keyword.kwlist` contains the complete list of Python keywords.
 
 ---
 
 # The `random` Module
+
+The `random` module provides functions for generating pseudo-random values.
 
 ``` python
 import random
@@ -394,12 +503,16 @@ print(random.randint(1, 10))
 print(random.random())
 ```
 
-- `randint(1, 10)`: random integer from 1 through 10
-- `random()`: random floating-point value from 0 up to 1
+- `random.randint(1, 10)` returns an integer from **1 through 10**, including both endpoints
+- `random.random()` returns a floating-point value from **0.0 up to, but not including, 1.0**
+
+Because the result is random, running the same program again may produce different output.
 
 ---
 
 # More `random` Examples
+
+The module also contains functions that operate on collections:
 
 ``` python
 import random
@@ -413,7 +526,11 @@ element = random.choice(numbers)
 print(element)
 ```
 
-The exact output changes each time.
+- `shuffle(numbers)` rearranges the list **in place**
+- `choice(numbers)` returns one randomly selected element
+- the exact output may change each time the program runs
+
+Notice the difference: `shuffle()` changes the list, while `choice()` returns a value.
 
 ---
 
@@ -457,4 +574,5 @@ Today we covered:
 - `fibo`, `keyword`, and `random`
 
 Next: **decision structures**
+
 
