@@ -495,7 +495,7 @@ Python programs.
 
 You can start the interpreter from a terminal and use it interactively:
 
-```sh
+``` python
 $ python3
 Python 3.9.6 (default, May 22 2026, 11:13:45)
 [Clang 21.0.0 (clang-2100.1.1.101)] on darwin
