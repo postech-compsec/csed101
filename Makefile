@@ -7,7 +7,7 @@ KMBEAMER_DIR := $(CONFIG_DIR)/kmbeamer
 HEADER := $(CONFIG_DIR)/header.tex
 
 MD_FILES  := $(wildcard $(LECTURE_DIR)/lec*.md)
-PDF_FILES := $(patsubst $(LECTURE_DIR)/%.md,$(SLIDES_DIR)/%.pdf,$(MD_FILES))
+PDF_FILES := $(patsubst $(LECTURE_DIR)/%.md,$(SLIDES_DIR)/csed101-%.pdf,$(MD_FILES))
 
 PANDOC_FLAGS := \
 	-t beamer \
@@ -19,7 +19,7 @@ PANDOC_FLAGS := \
 
 all: $(PDF_FILES)
 
-$(SLIDES_DIR)/%.pdf: $(LECTURE_DIR)/%.md $(HEADER) | $(SLIDES_DIR)
+$(SLIDES_DIR)/csed101-%.pdf: $(LECTURE_DIR)/%.md $(HEADER) | $(SLIDES_DIR)
 	TEXINPUTS=$(KMBEAMER_DIR):$$TEXINPUTS \
 	$(PANDOC) $(PANDOC_FLAGS) $< -o $@
 
