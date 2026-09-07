@@ -26,6 +26,7 @@ CS in general!**
 
 ## Eun-Hee Kim (Della)
 * della@postech.ac.kr
+* Head TA
 
 ## Uison Ju
 * uison1229@postech.ac.kr
@@ -53,26 +54,26 @@ course, you will be able to:
 
 ---
 
-# Topics {.shrink}
+# Topics and Schedule {.shrink}
 
 - **First half**
-  - [W01] Computers, programs, and Python
-  - [W02] Variables and types
-  - [W03] Input and output
-  - [W04] Functions and Modules
-  - [W05] Operators and expressions
-  - [W06] Control statements
-  - [W07] Data structure
-  - [W08] Midterm Exam
+  - [W01] Computers, Programs, and Python
+  - [W02] Variables, Types, Input and Output
+  - [W03] Functions and Modules
+  - [W04] Operators and Decision Structures
+  - [W05] Repetition Structures / **Assignment \#1**
+  - [W06] Data Structure
+  - [W07] File I/O and Exception Handling
+  - [W08] **Midterm Exam**
 - **Second half**
-  - [W09] File I/O
+  - [W09] More Data Structure / **Assignment \#2**
   - [W10] Object-oriented programming (1)
-  - [W11] Object-oriented programming (2)
-  - [W12] Sort and search
-  - [W13] Recursion
-  - [W14] GUI programming
-  - [W15] Numpy and Pandas
-  - [W16] Final Exam
+  - [W11] Object-oriented programming (2) / **Assignment \#3**
+  - [W12] Sort, Search, and Recursion
+  - [W13] GUI Programming and Event Handling / **Assignment \#4**
+  - [W14] Numpy and Pandas
+  - [W15] Review
+  - [W16] **Final Exam**
 
 ---
 
@@ -102,12 +103,13 @@ John Zelle, 4th Edition
 
   Component        Weight
   -------------- --------
-  Midterm Exam        25%
+  Midterm Exam        20%
   Final Exam          25%
-  Assignments         30%
   Lab                 15%
+  Assignments         30%
+  Quiz                 5%
   Attendance           5%
-  **Total**      **100%**
+  **Total**              **100%**
 
 ---
 
@@ -219,7 +221,7 @@ Computational solution
 **Problem:** Who is the top-performing student in the class?
 
 ``` text
-Alice: 82   Bob: 91   Carol: 76   Dave: 91
+Alice (F): 82   Bob (M): 91   Carol (F): 76   Dave (M): 91
 ```
 
 - **Abstraction / Modeling**
@@ -290,6 +292,14 @@ int main() {
 
 # One Problem, Different Languages (2)
 
+### Rust
+
+``` rust
+fn main() {
+    println!("Hello, World!");
+}
+```
+
 ### Python
 
 ``` python
@@ -304,7 +314,7 @@ The **language changes how we express the solution**.
 
 # Where Are Different Languages Used?
 
-- **C**
+- **C** and Rust
   - Operating systems
   - Embedded systems
   - Low-level and performance-critical software
@@ -375,11 +385,12 @@ The **algorithm** defines what happens during processing.
 Suppose our input contains scores:
 
 ``` text
-0010 90 90 90
-0020 88 90 89
-0030 80 82 81
-0040 79 79 79
-0050 70 70 70
+ID  Exam 1   Exam 2   Exam 3
+01      90       90       90
+02      88       90       89
+03      80       82       81
+04      79       79       79
+05      70       70       70
 ```
 
 Our program can:
@@ -390,33 +401,68 @@ Our program can:
 4.  Write the result
 
 ``` text
-0010 90 A
-0020 89 B
-0030 81 B
-0040 79 C
-0050 70 C
+01 90 A
+02 89 B
+03 81 B
+04 79 C
+05 70 C
 ```
 
 ---
 
-# Decomposing a Program
+# Decomposing a Problem
 
-As problems become larger, we divide them into smaller units.
+As problems become larger, we divide them into **smaller, manageable tasks**.
 
-``` text
-        Problem
-           |
-    +------+------+
-    |      |      |
-  Input  Process Output
-```
+Suppose we want to write a program that processes student scores:
 
-Each unit:
+\begin{center}
+\begin{tikzpicture}[
+  >=Latex,
+  task/.style={
+    draw,
+    rounded corners,
+    minimum width=31mm,
+    minimum height=10mm,
+    align=center
+  },
+  problem/.style={
+    draw,
+    rounded corners,
+    minimum width=45mm,
+    minimum height=11mm,
+    align=center
+  },
+  every node/.style={font=\small}
+]
 
-- Handles a specific part of the larger problem
-- Can be understood and developed more independently
+\node[problem] (problem) {\textbf{Process Student Scores}};
 
-**Decomposition is a fundamental problem-solving technique.**
+\node[task, below=15mm of problem, xshift=-51mm] (read)
+  {Read\\scores};
+
+\node[task, below=15mm of problem, xshift=-17mm] (average)
+  {Compute\\average};
+
+\node[task, below=15mm of problem, xshift=17mm] (grade)
+  {Determine\\grade};
+
+\node[task, below=15mm of problem, xshift=51mm] (output)
+  {Display\\result};
+
+\draw[->] (problem.south) -- ++(0,-5mm) -| (read.north);
+\draw[->] (problem.south) -- ++(0,-5mm) -| (average.north);
+\draw[->] (problem.south) -- ++(0,-5mm) -| (grade.north);
+\draw[->] (problem.south) -- ++(0,-5mm) -| (output.north);
+
+\end{tikzpicture}
+\end{center}
+
+Instead of solving the entire problem at once, we can think about
+each task separately.
+
+**This process is called decomposition.**
+
 
 ---
 
@@ -479,23 +525,7 @@ Other ways to write Python code include:
 - PyCharm
 - Other text editors and IDEs
 
-The environment is a tool.
-
-**The Python language is what we are learning.**
-
----
-
-# Examples of Python Environments
-
-![Python IDLE](fig/lec01_idle.png){width="45%"} ![Visual Studio
-Code](fig/lec01_vscode.png){width="38%"}
-
----
-
-# More Python Environments
-
-![Jupyter Notebook](fig/lec01_jupyter.png){width="45%"}
-![PyCharm](fig/lec01_pycharm.png){width="42%"}
+The environment is a tool. **The Python language is what we are learning.**
 
 ## This week's lab will cover the setup!
 
