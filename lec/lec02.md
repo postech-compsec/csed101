@@ -112,8 +112,6 @@ myint = int(myfloat)
 print(myint)         # 7
 ```
 
-We will study numbers and numeric computation in detail later.
-
 ---
 
 # Variables and Types: Strings
@@ -223,10 +221,6 @@ mylist = [1, 2, 3]
 for x in mylist:
     print(x)
 ```
-
-You do not need to understand `for` completely yet.
-
-We will study loops later.
 
 ---
 
@@ -492,9 +486,11 @@ prints `0` through `4`.
 We can also specify a start and step:
 
 ``` python
-for x in range(3, 8, 2):
+for x in range(3, 8, 2): # start, stop (not included), step
     print(x)
 ```
+
+Q) `range(5)` is equivalent to `range(a, b, c)`. What are `a`, `b`, and `c`?
 
 ---
 
@@ -510,7 +506,8 @@ while count < 5:
     count += 1
 ```
 
-Something in the loop should eventually make the condition false---otherwise the loop may never stop.
+Something in the loop should eventually make the condition false.
+Otherwise, the loop may never stop. Shall we try?
 
 ---
 
@@ -533,7 +530,7 @@ while True:
 
 ``` python
 for x in range(10):
-    if x % 2 == 0:
+    if x % 2 == 0: # % computes the remainder (called a modulo operator)
         continue
     print(x)
 ```
@@ -551,7 +548,7 @@ for i in range(1, 6):
 
 Then run it.
 
-Modify the program so that it prints the squares from `1` through `10`.
+Modify the program so that it prints the squares of `1` through `10`.
 
 ---
 
@@ -560,10 +557,10 @@ Modify the program so that it prints the squares from `1` through `10`.
 A **function** gives a name to a reusable piece of computation.
 
 ``` python
-def my_function():
-    print("Hello From My Function!")
+def my_function(): # function definition
+    print("Hello From My Function!") # function body
 
-my_function()
+my_function() # function call
 ```
 
 A function may take arguments:
@@ -648,15 +645,13 @@ myobjectx = MyClass()
 myobjectx.function()
 ```
 
-Classes and objects will get an entire lecture later in the course.
+We will spend 2+ weeks on classes and objects!
 
 ---
 
 # What Did We Just See?
 
 In today's lecture, we previewed many of the building blocks of Python programs.
-
-You are **not expected to master all of this today**---the rest of the course will unpack these ideas one by one.
 
 ## Let's put a few of them together.
 
@@ -668,7 +663,6 @@ Let's build a tiny program:
 
 ``` python
 numbers = [10, 20, 30, 40]
-
 total = 0
 
 for number in numbers:
@@ -688,13 +682,7 @@ Questions:
 
 # Code It Yourself
 
-Modify the program:
-
-``` python
-numbers = [10, 20, 30, 40]
-```
-
-so that it also prints the **average**.
+Modify the program so that it also prints the **average**.
 
 Expected output:
 
@@ -703,13 +691,13 @@ Total: 100
 Average: 25.0
 ```
 
-**Try it yourself first.** Use AI only after you have made an attempt and can explain what you tried.
+**Then, try your own variations!**
 
 ---
 
 # Today
 
-We previewed:
+We previewed the basic vocabulary of Python programming:
 
 - Printing and indentation
 - Variables and basic types
@@ -720,8 +708,6 @@ We previewed:
 - Loops
 - Functions
 - Classes and objects
-
-These concepts form much of the basic vocabulary of Python programming.
 
 **Next, we will start learning them systematically.**
 
