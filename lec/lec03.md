@@ -588,9 +588,153 @@ for each call.
 
 ---
 
-# Three Ways to "Copy" {.shrink}
+## Copying in Python
 
-Assignment, shallow copy, and deep copy behave differently.
+---
+
+# A Copy That Isn't Independent?
+
+Suppose we want to make a copy of a list.
+
+```python
+>>> a = [[1, 2], 3]
+>>> b = a[:] # `a` sliced from the beginning to the end
+
+>>> b is a
+False
+```
+
+So `a` and `b` are **different lists**.
+
+What do you expect this to print?
+
+```python
+>>> b[0].append(9)
+>>> a
+???
+```
+
+---
+
+# A Copy That Isn't Independent? (cont'd)
+
+Surprisingly:
+
+```python
+>>> a
+[[1, 2, 9], 3]
+
+>>> b
+[[1, 2, 9], 3]
+```
+
+Q) Why did changing `b` also affect `a`,
+even if `a` and `b` are different objects?
+
+```python
+>>> a is b
+False
+
+>>> a[0] is b[0]
+True
+```
+
+A) The **outer lists are different**, but the **inner list is shared**.
+
+---
+
+# Shallow Copy
+
+`a[:]` makes a **shallow copy**.
+
+A shallow copy creates a **new outer container**, but does not
+copy the objects inside it.
+
+```python
+>>> a = [[1, 2], 3]
+>>> b = a[:]
+>>> a is b
+False
+
+>>> a[0] is b[0]
+True
+```
+
+Therefore, mutating a shared inner object is visible through both lists.
+
+---
+
+# Shallow Copy
+
+For lists, there are several ways to make a shallow copy:
+
+```python
+b = a[:]
+b = list(a)
+b = a.copy()
+
+import copy
+b = copy.copy(a)
+```
+
+Similarly for dicts:
+
+```python
+a = {"age": 22, "name": "John"}
+b = dict(a)
+b = a.copy()
+
+import copy
+b = copy.copy(a)
+```
+
+
+---
+
+# When Is a Shallow Copy Enough?
+
+For a **flat (non-nested) list**, a shallow copy is usually enough:
+
+```python
+>>> a = [1, 2, 3]
+>>> b = a.copy()
+
+>>> b[0] = 99
+
+>>> a
+[1, 2, 3]
+>>> b
+[99, 2, 3]
+```
+
+---
+
+# Deep Copy
+
+If we want the nested objects to be independent,
+we should **deep-copy** them.
+
+```python
+>>> import copy
+>>> a = [[1, 2], 3]
+>>> b = copy.deepcopy(a)
+>>> b[0].append(9)
+
+>>> a
+[[1, 2], 3]
+>>> b
+[[1, 2, 9], 3]
+
+>>> a is b
+False
+>>> a[0] is b[0]
+False
+```
+
+---
+
+# Assignment vs. Shallow vs. Deep Copy {.shrink}
+
 
 ```{=latex}
 \begin{center}
@@ -609,7 +753,7 @@ Assignment, shallow copy, and deep copy behave differently.
 
 % shallow
 \begin{scope}[xshift=4.6cm]
-\node[title] at (0,1.45) {Shallow copy};
+\node[title] at (0,1.45) {\texttt{copy.copy()}};
 \node[var] (sa) at (-1,.7) {a}; \node[var] (sb) at (-1,-.35) {b};
 \node[outer] (so1) at (.8,.7) {$[\bullet, 3]$};
 \node[outer] (so2) at (.8,-.35) {$[\bullet, 3]$};
@@ -621,7 +765,7 @@ Assignment, shallow copy, and deep copy behave differently.
 
 % deep
 \begin{scope}[xshift=9.4cm]
-\node[title] at (0,1.45) {Deep copy};
+\node[title] at (0,1.45) {\texttt{copy.deepcopy()}};
 \node[var] (da) at (-1,.7) {a}; \node[var] (db) at (-1,-.35) {b};
 \node[outer] (do1) at (.7,.7) {$[\bullet, 3]$};
 \node[outer] (do2) at (.7,-.35) {$[\bullet, 3]$};
@@ -634,137 +778,9 @@ Assignment, shallow copy, and deep copy behave differently.
 \end{center}
 ```
 
-- **Assignment:** no copy; both names refer to one object
-- **Shallow copy:** new outer object; inner objects shared
+- **Assignment:** no copy; both names refer to the same object
+- **Shallow copy:** new outer object; nested objects may be shared
 - **Deep copy:** recursively copied structure; independent nested objects
-
----
-
-# Shallow Copy --- Flat List {.shrink}
-
-For a flat list, a shallow copy is enough to make the two lists independent.
-
-``` python
->>> a = [1, 2, 3]
->>> b = a[:]          # shallow copy
->>> b is a
-False
->>> b[0] = 4
->>> a
-[1, 2, 3]
->>> b
-[4, 2, 3]
-```
-
-Equivalent shallow-copy forms for lists:
-
-``` python
-a[:]
-list(a)
-a.copy()
-copy.copy(a)
-```
-
----
-
-# Is `b = a[:]` a Shallow Copy?
-
-Yes. Slicing builds a **new outer list** whose items are the **same objects**.
-
-``` python
->>> a = [[1, 2], 3]
->>> b = a[:]
->>> b is a
-False
->>> b[0] is a[0]
-True
->>> b[0].append(9)
->>> a
-[[1, 2, 9], 3]
-```
-
-The inner list is shared.
-
----
-
-# Shallow Copy --- Nested List
-
-Only the outer object is new --- inner objects are shared.
-
-``` python
->>> import copy
->>> a = [[1, 2], 3]
->>> b = copy.copy(a)
->>> b[0][0] = 99
->>> a
-[[99, 2], 3]
->>> a[0] is b[0]
-True
-```
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[
- >=Latex,
- var/.style={draw,rounded corners, fill=blue!32,minimum width=.9cm,minimum height=.5cm,font=\ttfamily},
- outer/.style={draw,rounded corners, fill=black!6,minimum width=2.1cm,minimum height=.7cm,font=\ttfamily},
- inner/.style={draw,rounded corners, fill=black!6,minimum width=1.45cm,minimum height=.6cm,font=\ttfamily},
- every node/.style={font=\small}
-]
-\node[var] (a) at (0,.7) {a}; \node[var] (b) at (0,-.7) {b};
-\node[outer] (oa) at (2.2,.7) {$[\bullet, 3]$};
-\node[outer] (ob) at (2.2,-.7) {$[\bullet, 3]$};
-\node[inner] (i) at (5.0,0) {[99, 2]};
-\draw[->,thick] (a)--(oa); \draw[->,thick] (b)--(ob);
-\draw[->,thick] (oa.east)--(i); \draw[->,thick] (ob.east)--(i);
-\node[below=.15cm of i,font=\scriptsize] {shared inner list};
-\node[right=.25cm of oa,font=\scriptsize] {outer \#1};
-\node[right=.25cm of ob,font=\scriptsize] {outer \#2};
-\end{tikzpicture}
-\end{center}
-```
-
----
-
-# Deep Copy
-
-`copy.deepcopy()` recursively copies nested mutable objects.
-
-``` python
->>> import copy
->>> a = [[1, 2], 3]
->>> b = copy.deepcopy(a)
->>> b[0][0] = 99
->>> a
-[[1, 2], 3]
->>> b
-[[99, 2], 3]
->>> a[0] is b[0]
-False
-```
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[
- >=Latex,
- var/.style={draw,rounded corners, fill=blue!32,minimum width=.9cm,minimum height=.5cm,font=\ttfamily},
- outer/.style={draw,rounded corners, fill=black!6,minimum width=2.1cm,minimum height=.7cm,font=\ttfamily},
- inner/.style={draw,rounded corners, fill=black!6,minimum width=1.45cm,minimum height=.6cm,font=\ttfamily},
- every node/.style={font=\small}
-]
-\node[var] (a) at (0,.7) {a};
-\node[var] (b) at (0,-.3) {b};
-\node[outer] (oa) at (2.2,.7) {$[\bullet, 3]$};
-\node[outer] (ob) at (2.2,-.3) {$[\bullet, 3]$};
-\node[inner] (ia) at (5.0,.7) {[1, 2]};
-\node[inner] (ib) at (5.0,-.3) {[99, 2]};
-\draw[->,thick] (a)--(oa); \draw[->,thick] (b)--(ob);
-\draw[->,thick] (oa.east)--(ia); \draw[->,thick] (ob.east)--(ib);
-\node[right=.15cm of ia,font=\scriptsize] {own copy};
-\node[right=.15cm of ib,font=\scriptsize] {own copy};
-\end{tikzpicture}
-\end{center}
-```
 
 ---
 
@@ -783,11 +799,11 @@ Immutable objects never need a copy to protect them from mutation --- they canno
 
 ---
 
-# Augmented Assignment --- `+=` {.shrink}
+# [Advanced] Augmented Assignment --- `+=` {.shrink}
 
 `x += y` may either **mutate an object in place** or **create a new object and rebind `x`**.
 
-**Mutable object --- often changes in place**
+**Mutable object --- changes in place**
 
 ``` python
 a = [1, 2]
@@ -816,7 +832,6 @@ print(x is y)    # False
 What does the code print?
 
 ``` python
-# (1)
 a = [1, 2, 3]
 b = a
 b += [4]
@@ -844,7 +859,6 @@ a is b   # True
 What does the code print?
 
 ``` python
-# (2)
 t = (1, [2, 3])
 t[1] += [4]
 print(t)
@@ -881,7 +895,6 @@ Why?
 What does the code print?
 
 ``` python
-# (3)
 import copy
 a = [[1], [2]]
 b = copy.copy(a)
@@ -910,7 +923,6 @@ The outer lists `a` and `b` are different, but their original inner lists are sh
 What does the code print?
 
 ``` python
-# (4)
 x = "abc"
 y = x
 y += "d"
