@@ -2,12 +2,6 @@
 subtitle: "- Lec 03: Variables, Types and Copying"
 ---
 
-# Variables, Types and Copying
-
-**Mutable & Immutable, Shallow copy & Deep copy**
-
----
-
 # Contents
 
 - Variable and Assignment
@@ -63,16 +57,6 @@ print(x, name, pi) # 10 Alice 3.14159
 
 # Variable Naming Rules {.shrink}
 
-**Valid names**
-
-``` python
-age = 20
-_student = "Ponix"
-totalScore = 95
-score_2026 = 88
-MAX_SIZE = 100
-```
-
 **Rules**
 
 - Start with a letter or underscore (`_`)
@@ -86,6 +70,42 @@ MAX_SIZE = 100
 ['False', 'None', 'True', 'and', 'as', ...]
 ```
 
+**Valid names**
+
+``` python
+age = 20
+_student = "Ponix"
+totalScore = 95
+score_2026 = 88
+MAX_SIZE = 100
+```
+
+---
+
+# Variable Naming Examples
+
+Valid or invalid:
+``` text
+123ponix = 123
+s_t_u_d_ent = "Bill Evans"
+and = 10.2
+diGITs = "0123456789"
+__pi__ = 3.141592
+```
+
+---
+
+# Variable Naming Examples (cont'd)
+
+Valid or invalid:
+``` python
+123ponix = 123 # invalid; variable name can't start with a digit
+s_t_u_d_ent = "Bill Evans" # valid
+and = 10.2 # invalid; `and` is a reserved keyword in Python
+diGITs = "0123456789" # valid
+__pi__ = 3.141592 # valid
+```
+
 ---
 
 # Assignment Step by Step {.shrink}
@@ -94,7 +114,7 @@ Assignment **rebinds the name** --- it does not change the object.
 
 ``` python
 a = 10   # (1) Assignment
-b = a    # (2)
+b = a    # (2) Binds 'b' to the same object that 'a' refers to
 a = 20   # (3) Rebinds the name `a` to a different object (20)
 
 print(a, b)   # 20 10
@@ -425,7 +445,7 @@ Because `dict` and `set` are mutable, they are also **unhashable** and cannot be
 
 # Aliasing --- Two Names, One Object
 
-Assignment of a mutable object copies the **reference**, not the data.
+Assignment does **not copy the object** --- it binds another name to the same object.
 
 ``` python
 >>> list1 = [1, 2, 3]
@@ -487,7 +507,7 @@ if x is None:
 
 # Why It Matters --- Function Arguments {.shrink}
 
-Arguments are passed as references to objects.
+Function parameters are **local names bound to the same objects** as the arguments.
 
 **Immutable argument --- rebinding is local**
 
@@ -738,9 +758,37 @@ Immutable objects never need a copy to protect them from mutation --- they canno
 
 ---
 
-# Exercise --- Predict the Output {.shrink}
+# Augmented Assignment --- `+=` {.shrink}
 
-What does each snippet print?
+`x += y` may either **mutate an object in place** or **create a new object and rebind `x`**.
+
+**Mutable object --- often changes in place**
+
+``` python
+a = [1, 2]
+b = a
+b += [3]
+print(a, b)      # [1, 2, 3] [1, 2, 3]
+print(a is b)    # True
+```
+
+**Immutable object --- creates a new object**
+
+``` python
+x = "abc"
+y = x
+y += "d"
+print(x, y)      # abc abcd
+print(x is y)    # False
+```
+
+`+=` is therefore **not always equivalent to `x = x + y` in its effect on aliases**.
+
+---
+
+# Exercise --- Predict the Output (1)
+
+What does the code print?
 
 ``` python
 # (1)
@@ -750,12 +798,62 @@ b += [4]
 print(a)
 ```
 
+---
+
+# Exercise --- Answer (1)
+
+``` text
+[1, 2, 3, 4]
+```
+
+`a` and `b` refer to the **same list**. For a list, `+=` mutates that list in place.
+
+``` python
+a is b   # True
+```
+
+---
+
+# Exercise --- Predict the Output (2)
+
+What does the code print?
+
 ``` python
 # (2)
 t = (1, [2, 3])
 t[1] += [4]
 print(t)
 ```
+
+---
+
+# Exercise --- Answer (2) {.shrink}
+
+It **does not reach `print(t)`**. Python raises:
+
+``` text
+TypeError: 'tuple' object does not support item assignment
+```
+
+But there is a subtle side effect:
+
+``` python
+>>> t
+(1, [2, 3, 4])
+```
+
+Why?
+
+1. `t[1]` refers to the mutable list `[2, 3]`.
+2. List `+=` mutates it to `[2, 3, 4]`.
+3. Python then tries to assign the result back to `t[1]`.
+4. A tuple does not allow item assignment, so the assignment fails --- **after the list has already changed**.
+
+---
+
+# Exercise --- Predict the Output (3)
+
+What does the code print?
 
 ``` python
 # (3)
@@ -767,6 +865,25 @@ b.append([3])
 print(a)
 ```
 
+---
+
+# Exercise --- Answer (3)
+
+``` text
+[[1, 9], [2]]
+```
+
+The outer lists `a` and `b` are different, but their original inner lists are shared.
+
+- `b[0].append(9)` mutates the shared inner list.
+- `b.append([3])` changes only `b`'s outer list.
+
+---
+
+# Exercise --- Predict the Output (4)
+
+What does the code print?
+
 ``` python
 # (4)
 x = "abc"
@@ -774,6 +891,159 @@ y = x
 y += "d"
 print(x, y)
 ```
+
+---
+
+# Exercise --- Answer (4)
+
+``` text
+abc abcd
+```
+
+Strings are immutable. `y += "d"` creates a **new string object** and rebinds `y`; `x` still refers to the original string.
+
+---
+
+# Live Coding --- Follow the Bindings {.shrink}
+
+Predict first, then run it.
+
+``` python
+a = 100
+b = a
+
+print(a is b)
+print(id(a), id(b))
+
+a = 200
+print(a, b)
+print(a is b)
+```
+
+Try changing the objects to strings, lists, and tuples.
+
+**Questions**
+
+- Which statements create a new binding?
+- When do two names refer to the same object?
+
+---
+
+# Live Coding --- Mutation or Rebinding? {.shrink}
+
+Run each pair and explain the difference.
+
+``` python
+# Case A
+a = [1, 2]
+b = a
+b.append(3)
+print(a, b)
+
+# Case B
+a = [1, 2]
+b = a
+b = b + [3]
+print(a, b)
+
+# Case C
+a = [1, 2]
+b = a
+b += [3]
+print(a, b)
+```
+
+Then check `a is b` in each case.
+
+---
+
+# Live Coding --- Fix the Accidental Alias {.shrink}
+
+We want `backup` to preserve the original scores. What is wrong?
+
+``` python
+scores = [70, 80, 90]
+backup = scores
+
+scores.append(100)
+print(backup)
+```
+
+Try these fixes:
+
+``` python
+backup = scores[:]
+backup = scores.copy()
+backup = list(scores)
+```
+
+Now make `scores` nested:
+
+``` python
+scores = [[70, 80], [90, 100]]
+```
+
+Does the same fix still make the nested lists independent?
+
+---
+
+# Live Coding --- Shallow vs. Deep Copy {.shrink}
+
+Start with:
+
+``` python
+import copy
+
+a = [[1, 2], [3, 4]]
+b = copy.copy(a)
+c = copy.deepcopy(a)
+```
+
+Then experiment:
+
+``` python
+a[0].append(99)
+a.append([5, 6])
+
+print("a =", a)
+print("b =", b)
+print("c =", c)
+```
+
+Before running it, draw the objects and arrows for `a`, `b`, and `c`.
+
+---
+
+# Live Coding --- Function Arguments {.shrink}
+
+What changes outside the function?
+
+``` python
+def experiment(n, items):
+    n += 1
+    items += [99]
+    print("inside:", n, items)
+
+x = 10
+L = [1, 2]
+
+experiment(x, L)
+print("outside:", x, L)
+```
+
+Then replace:
+
+``` python
+items += [99]
+```
+
+with:
+
+``` python
+items = items + [99]
+```
+
+Why does the result change?
 
 ---
 
