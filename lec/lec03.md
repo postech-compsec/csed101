@@ -31,8 +31,7 @@ A **variable is a name bound to an object**.
 x = 10
 name = "Alice"
 pi = 3.14159
-print(x, name, pi)
-# 10 Alice 3.14159
+print(x, name, pi) # 10 Alice 3.14159
 ```
 
 **Binding:** name $\rightarrow$ object
@@ -49,13 +48,13 @@ print(x, name, pi)
 \node[obj, right=2.2cm of x] (ten) {10};
 \draw[->, thick] (x) -- (ten);
 
-\node[name, below=.75cm of x] (name) {name};
+\node[var, below=.3cm of x] (name) {name};
 \node[obj, right=2.2cm of name] (alice) {"Alice"};
 \draw[->, thick] (name) -- (alice);
 
-\node[above=.12cm of x, font=\scriptsize] {name};
-\node[above=.12cm of ten, font=\scriptsize] {object in memory};
-\node[below=.6cm of alice, align=center, font=\scriptsize] {the name stores a reference\\to the object};
+\node[above=.3cm of x, font=\scriptsize] {name};
+\node[above=.3cm of ten, font=\scriptsize] {object in memory};
+\node[below=.1cm of alice, align=center, font=\scriptsize] {(the name stores a reference to the object)};
 \end{tikzpicture}
 \end{center}
 ```
@@ -94,9 +93,9 @@ MAX_SIZE = 100
 Assignment **rebinds the name** --- it does not change the object.
 
 ``` python
-a = 10
-b = a
-a = 20
+a = 10   # (1) Assignment
+b = a    # (2)
+a = 20   # (3) Rebinds the name `a` to a different object (20)
 
 print(a, b)   # 20 10
 ```
@@ -596,7 +595,7 @@ Assignment, shallow copy, and deep copy behave differently.
 
 ---
 
-# Shallow Copy --- Flat List
+# Shallow Copy --- Flat List {.shrink}
 
 For a flat list, a shallow copy is enough to make the two lists independent.
 
@@ -708,11 +707,12 @@ False
  inner/.style={draw,rounded corners,minimum width=1.45cm,minimum height=.6cm,font=\ttfamily},
  every node/.style={font=\small}
 ]
-\node[var] (a) at (0,.7) {a}; \node[var] (b) at (0,-.7) {b};
+\node[var] (a) at (0,.7) {a};
+\node[var] (b) at (0,-.3) {b};
 \node[outer] (oa) at (2.2,.7) {$[\bullet, 3]$};
-\node[outer] (ob) at (2.2,-.7) {$[\bullet, 3]$};
+\node[outer] (ob) at (2.2,-.3) {$[\bullet, 3]$};
 \node[inner] (ia) at (5.0,.7) {[1, 2]};
-\node[inner] (ib) at (5.0,-.7) {[99, 2]};
+\node[inner] (ib) at (5.0,-.3) {[99, 2]};
 \draw[->,thick] (a)--(oa); \draw[->,thick] (b)--(ob);
 \draw[->,thick] (oa.east)--(ia); \draw[->,thick] (ob.east)--(ib);
 \node[right=.15cm of ia,font=\scriptsize] {own copy};
