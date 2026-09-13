@@ -1,5 +1,5 @@
 ---
-subtitle: "- Lec 03: Variables, Types and Copying"
+subtitle: "- Lec 03: Variables, Types, and Copying"
 ---
 
 # Contents
