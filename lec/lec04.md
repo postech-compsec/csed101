@@ -11,7 +11,6 @@ Today we will cover:
 - `input()`
 - `print()`
 - Practice with input and output
-- A first look at lists
 
 ---
 
@@ -20,6 +19,21 @@ Today we will cover:
 - Input function: `input()`
 - Output function: `print()`
 - Input/output practice
+
+---
+
+# Interactive Programs
+
+Many programs interact with a user while they run.
+
+``` text
+User  --->  input  --->  Program  --->  output  --->  User
+```
+
+Python provides two basic functions for console interaction:
+
+- `input()` reads information from the user
+- `print()` displays information to the user
 
 ---
 
@@ -83,6 +97,51 @@ The sum is 30
 
 ---
 
+# Input Is Always Text
+
+`input()` **always returns a string**, even when the user types a number.
+
+``` python
+age = input("Age: ")
+print(age)
+print(type(age))
+```
+
+``` text
+Age: 20
+20
+<class 'str'>
+```
+
+The characters `2` and `0` were read as text.
+
+---
+
+# Convert Before Computing
+
+Choose a conversion based on the kind of value you need:
+
+``` python
+count = int(input("Number of students: "))
+height = float(input("Height in meters: "))
+name = input("Name: ")
+```
+
+A useful pattern is:
+
+``` text
+input  ->  convert  ->  compute  ->  output
+```
+
+Note: Not every string can be converted:
+
+``` python
+int("42")       # works
+int("hello")    # error
+```
+
+---
+
 # Input/Output Practice {.shrink}
 
 ``` python
@@ -125,9 +184,118 @@ x = 100 , y = 200
 
 ---
 
+# Controlling `print()`
+
+`print()` can display multiple values at once.
+
+``` python
+name = "Ponix"
+age = 20
+
+print("Name:", name, "Age:", age)
+```
+
+By default, `print()` puts a space between its arguments.
+
+``` text
+Name: Ponix Age: 20
+```
+
+---
+
+# `sep` and `end`
+
+Use `sep` to change what appears **between** arguments:
+
+``` python
+print(2026, 9, 13, sep="-")
+```
+
+``` text
+2026-9-13
+```
+
+`print()` normally moves to the next line after printing.
+Use `end` to change what appears **after** the output:
+
+``` python
+print("Hello", end=" ")
+print("Python")
+```
+
+``` text
+Hello Python
+```
+
+---
+
+# Formatting Output with f-Strings
+
+An **f-string** embeds values directly inside a string.
+
+``` python
+name = "Ponix"
+age = 20
+
+print(f"{name} is {age} years old.")
+```
+
+``` text
+Ponix is 20 years old.
+```
+
+Put an `f` before the opening quote and write expressions inside `{}`.
+
+---
+
+# f-String Expressions
+
+Anything that can be evaluated as an expression can appear inside `{}`.
+
+``` python
+x = 7
+y = 2
+
+print(f"{x} + {y} = {x + y}")
+print(f"{x} / {y} = {x / y}")
+```
+
+``` text
+7 + 2 = 9
+7 / 2 = 3.5
+```
+
+---
+
+# Formatting Numbers with f-Strings
+
+Formatting instructions follow a colon inside `{}`.
+
+``` python
+value = 123.45
+
+print(f"{value:.1f}")
+print(f"{value:7.1f}")
+print(f"{123:5d}")
+print(f"{123:05d}")
+```
+
+``` text
+123.5
+  123.5
+  123
+00123
+```
+
+For example, `.1f` displays one digit after the decimal point.
+
+---
+
 # `print()` Function
 
-## Formatted Output with `%`
+## `%` Formatting
+
+You may also encounter the older `%` formatting style:
 
 A format specifier begins with `%`.
 
@@ -285,9 +453,9 @@ Python
 
 ---
 
-# Using `format()`
+# Another Style: `format()`
 
-The same formatting can be written with `format()`:
+Python also supports the `format()` method:
 
 ``` python
 print("%d %5d %05d" % (123, 123, 123))
@@ -303,8 +471,6 @@ Both lines produce the same output.
 ---
 
 # Escape Characters
-
-`print()` normally moves to the next line after printing.
 
 Escape characters let us represent special characters inside a string.
 
@@ -347,9 +513,44 @@ print("\"Python\"")
 
 ---
 
+# Putting It Together: Restaurant Bill
+
+Write a program that:
+
+1. asks for the meal price;
+2. asks for the tip percentage;
+3. computes the tip and total;
+4. prints the meal price, tip, and total on separate lines, with numbers
+   right-aligned and formatted to two decimal places. You must use f-strings.
+
+---
+
+# Putting It Together: Restaurant Bill
+
+``` python
+price = float(input("Meal price: "))
+tip_percent = float(input("Tip (%): "))
+
+tip = price * tip_percent / 100
+total = price + tip
+
+print()
+print(f"Meal:  {price:8.2f}")
+print(f"Tip:   {tip:8.2f}")
+print(f"Total: {total:8.2f}")
+```
+
+This follows the complete pattern:
+
+``` text
+input -> convert -> compute -> format -> output
+```
+
+---
+
 # Extra Practice: Temperature Converter
 
-Write a program that converts Celsius to Fahrenheit.
+Ask the user to enter a temperature in Celsius, convert it to Fahrenheit, and print the result to one decimal place. You must use the % formatting.
 
 $$
 F = \frac{9}{5}C + 32
@@ -359,7 +560,7 @@ $$
 
 # Extra Practice: Temperature Converter
 
-Write a program that converts Celsius to Fahrenheit.
+Ask the user to enter a temperature in Celsius, convert it to Fahrenheit, and print the result to one decimal place. You must use the % formatting.
 
 $$
 F = \frac{9}{5}C + 32
@@ -397,14 +598,14 @@ print("Perimeter: %.2f" % perimeter)
 # Extra Practice: Time Conversion
 
 Ask a user to enter a number of seconds and convert it into minutes and
-remaining seconds.
+remaining seconds. Use the % formatting.
 
 ---
 
 # Extra Practice: Time Conversion
 
 Ask a user to enter a number of seconds and convert it into minutes and
-remaining seconds.
+remaining seconds. Use the % formatting.
 
 ``` python
 total_seconds = int(input("Enter seconds: "))
@@ -419,34 +620,6 @@ Enter seconds: 135
 ```
 
 Q) What do `//` and `%` do here?
-
----
-
-# Extra Practice: Receipt {.shrink}
-
-Ask the user to enter an item name, price, and quantity, and print a formatted
-receipt showing the item's details and total price.
-
----
-
-# Extra Practice: Receipt {.shrink}
-
-Ask the user to enter an item name, price, and quantity, and print a formatted
-receipt showing the item's details and total price.
-
-``` python
-item = input("Item: ")
-price = float(input("Price: "))
-quantity = int(input("Quantity: "))
-total = price * quantity
-
-print()
-print("----- Receipt -----")
-print("Item:     %s" % item)
-print("Price:    %8.2f" % price)
-print("Quantity: %8d" % quantity)
-print("Total:    %8.2f" % total)
-```
 
 ---
 
@@ -479,9 +652,12 @@ The important question is not just **what** is printed, but **why**.
 Today we covered:
 
 - Reading console input with `input()`
+- Remembering that `input()` returns a string
 - Converting input with `int()` and `float()`
 - Displaying output with `print()`
-- Formatted output with `%`
-- The `format()` method
-- Escape characters
+- Controlling output with `sep` and `end`
+- Formatting output with f-strings
+- Recognizing `%` formatting and `format()`
+- Using escape characters
+
 
