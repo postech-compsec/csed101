@@ -34,8 +34,8 @@ print(x, name, pi) # 10 Alice 3.14159
 \begin{center}
 \begin{tikzpicture}[
   >=Latex,
-  var/.style={draw, rounded corners, minimum width=1.4cm, minimum height=.65cm, font=\ttfamily},
-  obj/.style={draw, rounded corners, minimum width=2.0cm, minimum height=.85cm},
+  var/.style={draw, rounded corners, fill=blue!32, minimum width=1.4cm, minimum height=.65cm, font=\ttfamily},
+  obj/.style={draw, rounded corners, fill=black!6, minimum width=2.0cm, minimum height=.85cm},
   every node/.style={font=\small}
 ]
 \node[var] (x) {x};
@@ -49,6 +49,9 @@ print(x, name, pi) # 10 Alice 3.14159
 \node[above=.3cm of x, font=\scriptsize] {name};
 \node[above=.3cm of ten, font=\scriptsize] {object in memory};
 \node[below=.1cm of alice, align=center, font=\scriptsize] {(the name stores a reference to the object)};
+
+\node[var, minimum width=.8cm, minimum height=.4cm] at (5.8,.25) {\scriptsize name};
+\node[obj, minimum width=1.0cm, minimum height=.4cm] at (7.3,.25) {\scriptsize object};
 \end{tikzpicture}
 \end{center}
 ```
@@ -84,7 +87,7 @@ MAX_SIZE = 100
 
 # Variable Naming Examples
 
-Valid or invalid:
+Q) Valid or invalid:
 ``` text
 123ponix = 123
 s_t_u_d_ent = "Bill Evans"
@@ -97,7 +100,7 @@ __pi__ = 3.141592
 
 # Variable Naming Examples (cont'd)
 
-Valid or invalid:
+A) Valid or invalid:
 ``` python
 123ponix = 123 # invalid; variable name can't start with a digit
 s_t_u_d_ent = "Bill Evans" # valid
@@ -124,8 +127,8 @@ print(a, b)   # 20 10
 \begin{center}
 \begin{tikzpicture}[
   >=Latex,
-  var/.style={draw, rounded corners, minimum width=1.0cm, minimum height=.55cm, font=\ttfamily},
-  obj/.style={draw, rounded corners, minimum width=1.25cm, minimum height=.65cm},
+  var/.style={draw, rounded corners, fill=blue!32, minimum width=1.0cm, minimum height=.55cm, font=\ttfamily},
+  obj/.style={draw, rounded corners, fill=black!6, minimum width=1.25cm, minimum height=.65cm},
   diagstep/.style={font=\scriptsize\bfseries},
   every node/.style={font=\small}
 ]
@@ -163,7 +166,7 @@ print(a, b)   # 20 10
 
 Types are determined **at runtime**, from the value assigned.
 
-**The name has no type --- the object does.**
+**The name has no type; the object does.**
 
 ``` python
 >>> a = 10
@@ -183,8 +186,8 @@ Types are determined **at runtime**, from the value assigned.
 \begin{center}
 \begin{tikzpicture}[
  >=Latex,
- var/.style={draw,rounded corners,minimum width=1cm,minimum height=.55cm,font=\ttfamily},
- obj/.style={draw,rounded corners,minimum width=1.7cm,minimum height=.7cm},
+ var/.style={draw,rounded corners, fill=blue!32,minimum width=1cm,minimum height=.55cm,font=\ttfamily},
+ obj/.style={draw,rounded corners,fill=black!6,minimum width=1.7cm,minimum height=.7cm},
  typ/.style={font=\scriptsize\ttfamily}, every node/.style={font=\small}
 ]
 \node[var] (a1) at (0,0) {a}; \node[obj] (v1) at (1.9,0) {10};
@@ -268,7 +271,7 @@ Container types store several objects in one object.
 |---|---|---:|---:|
 | `list` | `[1, 2, 3]` | yes | yes |
 | `tuple` | `(1, 2, 3)` | yes | no |
-| `dict` | `{"name": "John", "age": 25}` | yes (insertion) | yes |
+| `dict` | `{"name": "John", "age": 25}` | yes (insertion order) | yes |
 | `set` | `{1, 2, 3}` | no | yes |
 | `str` | `"apple"` | yes | no |
 
@@ -299,8 +302,8 @@ Two names may refer to one and the same object.
 \begin{center}
 \begin{tikzpicture}[
  >=Latex,
- var/.style={draw,rounded corners,minimum width=1cm,minimum height=.55cm,font=\ttfamily},
- obj/.style={draw,rounded corners,minimum width=1.4cm,minimum height=.7cm},
+ var/.style={draw,rounded corners, fill=blue!32,minimum width=1cm,minimum height=.55cm,font=\ttfamily},
+ obj/.style={draw,rounded corners,fill=black!6,minimum width=1.4cm,minimum height=.7cm},
  every node/.style={font=\small}
 ]
 \node[var] (a) at (0,.55) {a};
@@ -318,6 +321,32 @@ Two names may refer to one and the same object.
 ```
 
 Small integers and some strings may be cached, so equal literals can share one object.
+
+---
+
+# `is` vs. `==`
+
+`==` compares **values**, `is` compares **identity**.
+
+``` python
+>>> a = [1, 2, 3]
+>>> b = [1, 2, 3]     # new object
+>>> c = a             # alias
+
+>>> a == b, a is b
+(True, False)
+>>> a == c, a is c
+(True, True)
+```
+
+Two different objects can hold equal values.
+
+**Use `is` for identity checks such as:**
+
+``` python
+if x is None:
+    ...
+```
 
 ---
 
@@ -349,9 +378,9 @@ Every object is either **immutable** or **mutable**.
 
 ---
 
-# Immutable --- `int`, `str`
+# Immutable --- `int`
 
-Changing an immutable value creates a **new object**.
+An immutable object **cannot be changed after it is created**.
 
 ``` python
 >>> x = 5
@@ -362,7 +391,14 @@ Changing an immutable value creates a **new object**.
 1856682736
 ```
 
-The name `x` is **rebound**; the object `5` itself was never changed.
+`x = 10` does not change the object `5`.
+It rebinds the name `x` to a different object, `10`.
+
+---
+
+# Immutable --- `str`
+
+An immutable object **cannot be changed after it is created**.
 
 ``` python
 >>> s = "abc"
@@ -370,23 +406,35 @@ The name `x` is **rebound**; the object `5` itself was never changed.
 TypeError: 'str' object does not support item assignment
 ```
 
+Operation on an immutable object may create a new object:
+
+``` python
+s = "abc"
+t = s
+s = s + "d"
+
+print(s)       # abcd
+print(t)       # abc
+print(s is t)  # False
+```
+
 ---
 
 # Immutable --- `tuple` {.shrink}
 
-A tuple cannot be modified, but it may hold mutable objects.
+A tuple's **elements cannot be replaced, added, or removed** after creation.
 
 ``` python
 >>> t = (1, 2, 3)
 >>> t[0] = 10
 TypeError: ...
 
->>> t = t + (4,)       # creates a new tuple
+>>> t = t + (4,)       # creates a new tuple and rebinds `t`
 >>> t
 (1, 2, 3, 4)
 ```
 
-But a referenced mutable object can still change:
+However, a tuple can refer to `mutable objects`:
 
 ``` python
 >>> t = (1, [2, 3])
@@ -395,7 +443,8 @@ But a referenced mutable object can still change:
 (1, [2, 3, 4])
 ```
 
-The tuple stores **references**, not embedded values.
+The tuple's element itself did not change; `t[1]` still refers to the same list object.
+The list object has changed.
 
 ---
 
@@ -437,15 +486,14 @@ Methods such as `append()`, `sort()`, and item assignment mutate the object itse
 {2, 3, 4}
 ```
 
-Both mutate their objects in place.
-
-Because `dict` and `set` are mutable, they are also **unhashable** and cannot be dictionary keys or set elements.
+Both `dict` and `set` are mutable. Their contents can change
+without creating a new container object.
 
 ---
 
-# Aliasing --- Two Names, One Object
+# Aliasing --- Multiple Names, One Object
 
-Assignment does **not copy the object** --- it binds another name to the same object.
+Assignment does **not copy the object**; it can bind another name to the same object.
 
 ``` python
 >>> list1 = [1, 2, 3]
@@ -461,8 +509,8 @@ True
 \begin{center}
 \begin{tikzpicture}[
  >=Latex,
- var/.style={draw,rounded corners,minimum width=1.6cm,minimum height=.55cm,font=\ttfamily},
- obj/.style={draw,rounded corners,minimum width=3.1cm,minimum height=.8cm,font=\ttfamily},
+ var/.style={draw,rounded corners, fill=blue!32,minimum width=1.6cm,minimum height=.55cm,font=\ttfamily},
+ obj/.style={draw,rounded corners, fill=black!6,minimum width=3.1cm,minimum height=.8cm,font=\ttfamily},
  every node/.style={font=\small}
 ]
 \node[var] (l1) at (0,.55) {list1};
@@ -474,38 +522,13 @@ True
 \end{center}
 ```
 
-One object, two names: a change through either name is visible through both.
+Aliasing is especially important for mutable objects,
+because mutation through one name is visible through the others.
+
 
 ---
 
-# `is` vs. `==`
-
-`==` compares **values**.  
-`is` compares **identity**.
-
-``` python
->>> a = [1, 2, 3]
->>> b = [1, 2, 3]     # new object
->>> c = a             # alias
-
->>> a == b, a is b
-(True, False)
->>> a == c, a is c
-(True, True)
-```
-
-Two different objects can hold equal values.
-
-**Use `is` for identity checks such as:**
-
-``` python
-if x is None:
-    ...
-```
-
----
-
-# Why It Matters --- Function Arguments {.shrink}
+# [IMPORTANT] Mutability of Function Arguments {.shrink}
 
 Function parameters are **local names bound to the same objects** as the arguments.
 
@@ -534,9 +557,10 @@ print(L)             # [1, 2, 3, 4]
 
 ---
 
-# Pitfall --- Mutable Default Argument {.shrink}
+# Pitfall --- Mutable Default Arguments {.shrink}
 
-The default value is created **once**, when the function is defined.
+A default argument is created **once**, when the function is defined,
+not each time the function is called.
 
 **Wrong**
 
@@ -546,7 +570,7 @@ def add(item, box=[]):
     return box
 
 print(add(1))    # [1]
-print(add(2))    # [1, 2]  ?!
+print(add(2))    # [1, 2]  <- same list!
 ```
 
 **Correct**
@@ -554,16 +578,17 @@ print(add(2))    # [1, 2]  ?!
 ``` python
 def add(item, box=None):
     if box is None:
-        box = []
+        box = []     # new list for each call
     box.append(item)
     return box
 ```
 
-Never use a mutable object (`[]`, `{}`, `set()`) as a default parameter value.
+Use `None` as the default when you want a new mutable object
+for each call.
 
 ---
 
-# Three Ways to “Copy” {.shrink}
+# Three Ways to "Copy" {.shrink}
 
 Assignment, shallow copy, and deep copy behave differently.
 
@@ -571,9 +596,9 @@ Assignment, shallow copy, and deep copy behave differently.
 \begin{center}
 \begin{tikzpicture}[
  >=Latex,
- var/.style={draw,rounded corners,minimum width=.9cm,minimum height=.5cm,font=\ttfamily},
- outer/.style={draw,rounded corners,minimum width=2.2cm,minimum height=.75cm,font=\ttfamily},
- inner/.style={draw,rounded corners,minimum width=1.2cm,minimum height=.55cm,font=\ttfamily},
+ var/.style={draw,rounded corners, fill=blue!32,minimum width=.9cm,minimum height=.5cm,font=\ttfamily},
+ outer/.style={draw,rounded corners, fill=black!6,minimum width=1.2cm,minimum height=.75cm,font=\ttfamily},
+ inner/.style={draw,rounded corners, fill=black!6,minimum width=1.2cm,minimum height=.55cm,font=\ttfamily},
  title/.style={font=\scriptsize\bfseries}, every node/.style={font=\scriptsize}
 ]
 % assignment
@@ -681,9 +706,9 @@ True
 \begin{center}
 \begin{tikzpicture}[
  >=Latex,
- var/.style={draw,rounded corners,minimum width=.9cm,minimum height=.5cm,font=\ttfamily},
- outer/.style={draw,rounded corners,minimum width=2.1cm,minimum height=.7cm,font=\ttfamily},
- inner/.style={draw,rounded corners,minimum width=1.45cm,minimum height=.6cm,font=\ttfamily},
+ var/.style={draw,rounded corners, fill=blue!32,minimum width=.9cm,minimum height=.5cm,font=\ttfamily},
+ outer/.style={draw,rounded corners, fill=black!6,minimum width=2.1cm,minimum height=.7cm,font=\ttfamily},
+ inner/.style={draw,rounded corners, fill=black!6,minimum width=1.45cm,minimum height=.6cm,font=\ttfamily},
  every node/.style={font=\small}
 ]
 \node[var] (a) at (0,.7) {a}; \node[var] (b) at (0,-.7) {b};
@@ -722,9 +747,9 @@ False
 \begin{center}
 \begin{tikzpicture}[
  >=Latex,
- var/.style={draw,rounded corners,minimum width=.9cm,minimum height=.5cm,font=\ttfamily},
- outer/.style={draw,rounded corners,minimum width=2.1cm,minimum height=.7cm,font=\ttfamily},
- inner/.style={draw,rounded corners,minimum width=1.45cm,minimum height=.6cm,font=\ttfamily},
+ var/.style={draw,rounded corners, fill=blue!32,minimum width=.9cm,minimum height=.5cm,font=\ttfamily},
+ outer/.style={draw,rounded corners, fill=black!6,minimum width=2.1cm,minimum height=.7cm,font=\ttfamily},
+ inner/.style={draw,rounded corners, fill=black!6,minimum width=1.45cm,minimum height=.6cm,font=\ttfamily},
  every node/.style={font=\small}
 ]
 \node[var] (a) at (0,.7) {a};
@@ -1056,4 +1081,5 @@ Why does the result change?
 - Assignment shares a **reference** --- it never copies
 - **Shallow copy:** outer new, inner shared
 - **Deep copy:** nested mutable objects become independent
+
 
