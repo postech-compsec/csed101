@@ -728,10 +728,9 @@ For a **flat (non-nested) list**, a shallow copy is usually enough:
 
 ---
 
-# Deep Copy
+# Deep Copy {.shrink}
 
-If we want the nested objects to be independent,
-we should **deep-copy** them.
+If we want nested mutable objects to be copied as well, we can use a deep copy.
 
 ```python
 >>> import copy
@@ -744,10 +743,12 @@ we should **deep-copy** them.
 >>> b
 [[1, 2, 9], 3]
 
->>> a is b
+>>> a is b # container is copied
 False
->>> a[0] is b[0]
+>>> a[0] is b[0] # mutable object is copied
 False
+>>> a[1] is b[1] # immutable object is shared
+True
 ```
 
 ---
@@ -759,60 +760,84 @@ False
 \begin{center}
 \begin{tikzpicture}[
  >=Latex,
- var/.style={draw,rounded corners, fill=blue!32,minimum width=.9cm,minimum height=.5cm,font=\ttfamily},
- outer/.style={draw,rounded corners, fill=black!6,minimum width=1.2cm,minimum height=.75cm,font=\ttfamily},
- inner/.style={draw,rounded corners, fill=black!6,minimum width=1.2cm,minimum height=.55cm,font=\ttfamily},
- title/.style={font=\scriptsize\bfseries}, every node/.style={font=\scriptsize}
+ var/.style={draw,rounded corners, fill=blue!32,minimum width=.5cm,minimum height=.5cm,font=\ttfamily},
+ outer/.style={draw,rounded corners, fill=black!6,minimum width=1cm,minimum height=.8cm},
+ inner/.style={draw,rounded corners, fill=black!6,minimum width=1.1cm,minimum height=.55cm,font=\ttfamily},
+ atom/.style={draw,rounded corners, fill=black!6,minimum width=.5cm,minimum height=.55cm,font=\ttfamily},
+ title/.style={font=\scriptsize\bfseries},
+ every node/.style={font=\scriptsize}
 ]
-% assignment
-\node[title] at (0,1.45) {Assignment: \texttt{b = a}};
-\node[var] (aa) at (-1,.6) {a}; \node[var] (ab) at (-1,-.1) {b};
-\node[outer] (ao) at (1, .25) {[ [1,2], 3 ]};
-\draw[->] (aa)--(ao); \draw[->] (ab)--(ao);
 
-% shallow
-\begin{scope}[xshift=4.6cm]
-\node[title] at (0,1.45) {\texttt{copy.copy()}};
-\node[var] (sa) at (-1,.7) {a}; \node[var] (sb) at (-1,-.35) {b};
-\node[outer] (so1) at (.8,.7) {$[\bullet, 3]$};
-\node[outer] (so2) at (.8,-.35) {$[\bullet, 3]$};
-\node[inner] (si) at (2.55,.15) {[1,2]};
-\draw[->] (sa)--(so1); \draw[->] (sb)--(so2);
-\draw[->] (so1.east)--(si); \draw[->] (so2.east)--(si);
-\node[below=.05cm of si] {shared};
+% Assignment
+\node[title] at (0,1.55) {Assignment: \texttt{b = a}};
+\node[var] (aa) at (-.8,.55) {a};
+\node[var] (ab) at (-.8,-.15) {b};
+\node[outer] (ao) at (.55,.2) {$[\bullet,\,\diamond]$};
+\node[inner] (ai) at (2.05,.65) {[1, 2]};
+\node[atom] (a3) at (2.05,-.35) {3};
+\draw[->] (aa)--(ao);
+\draw[->] (ab)--(ao);
+\draw[->] (ao.east) ++(0,.16) -- (ai.west);
+\draw[->] (ao.east) ++(0,-.16) -- (a3.west);
+
+% Shallow copy
+\begin{scope}[xshift=3.9cm]
+\node[title] at (0,1.55) {Shallow copy};
+\node[var] (sa) at (-.8,.65) {a};
+\node[var] (sb) at (-.8,-.45) {b};
+\node[outer] (so1) at (.45,.65) {$[\bullet,\,\diamond]$};
+\node[outer] (so2) at (.45,-.45) {$[\bullet,\,\diamond]$};
+\node[inner] (si) at (1.95,.45) {[1, 2]};
+\node[atom] (s3) at (1.95,-.45) {3};
+\draw[->] (sa)--(so1);
+\draw[->] (sb)--(so2);
+\draw[->] (so1.east) ++(0,.16) -- (si.west);
+\draw[->] (so2.east) ++(0,.16) -- (si.west);
+\draw[->] (so1.east) ++(0,-.16) -- (s3.west);
+\draw[->] (so2.east) ++(0,-.16) -- (s3.west);
+\node[below=.02cm of s3] {shared element objects};
 \end{scope}
 
-% deep
-\begin{scope}[xshift=9.4cm]
-\node[title] at (0,1.45) {\texttt{copy.deepcopy()}};
-\node[var] (da) at (-1,.7) {a}; \node[var] (db) at (-1,-.35) {b};
-\node[outer] (do1) at (.7,.7) {$[\bullet, 3]$};
-\node[outer] (do2) at (.7,-.35) {$[\bullet, 3]$};
-\node[inner] (di1) at (2.45,.7) {[1,2]};
-\node[inner] (di2) at (2.45,-.35) {[1,2]};
-\draw[->] (da)--(do1); \draw[->] (db)--(do2);
-\draw[->] (do1.east)--(di1); \draw[->] (do2.east)--(di2);
+% Deep copy
+\begin{scope}[xshift=8.0cm]
+\node[title] at (0,1.55) {Deep copy};
+\node[var] (da) at (-.8,.65) {a};
+\node[var] (db) at (-.8,-.45) {b};
+\node[outer] (do1) at (.45,.65) {$[\bullet,\,\diamond]$};
+\node[outer] (do2) at (.45,-.45) {$[\bullet,\,\diamond]$};
+\node[inner] (di1) at (1.95,.85) {[1, 2]};
+\node[inner] (di2) at (1.95,-.45) {[1, 2]};
+\node[atom] (d3) at (3.05,.18) {3};
+\draw[->] (da)--(do1);
+\draw[->] (db)--(do2);
+\draw[->] (do1.east) ++(0,.16) -- (di1.west);
+\draw[->] (do2.east) ++(0,.16) -- (di2.west);
+\draw[->] (do1.east) ++(0,-.16) -- (d3.west);
+\draw[->] (do2.east) ++(0,-.16) -- (d3.west);
+\node[right=.02cm of d3] {immutable: shared};
 \end{scope}
 \end{tikzpicture}
 \end{center}
+
+$\bullet$ $\rightarrow$ [1, 2] \qquad $\diamond$ $\rightarrow$ 3
 ```
 
-- **Assignment:** no copy; both names refer to the same object
-- **Shallow copy:** new outer object; nested objects may be shared
-- **Deep copy:** recursively copied structure; independent nested objects
+- **Assignment:** no copy; both names refer to the same outer object
+- **Shallow copy:** new outer object; element objects are shared
+- **Deep copy:** nested mutable objects are copied recursively
 
 ---
 
 # How to Copy --- Summary {.shrink}
 
-| Statement | New outer? | Inner shared? | Use when |
-|---|---:|---:|---|
-| `b = a` | no | --- | you want an alias |
-| `b = a[:]` | yes | yes | flat list |
-| `b = list(a)` | yes | yes | flat list / other iterable |
-| `b = a.copy()` | yes | yes | flat list, dict, set |
-| `b = copy.copy(a)` | yes | yes | any object, one level |
-| `b = copy.deepcopy(a)` | yes | no | nested structures |
+| Statement | New outer? | Inner mutables shared?
+|---|---:|---:
+| `b = a` | no | ---
+| `b = a[:]` | yes | yes
+| `b = list(a)` | yes | yes
+| `b = a.copy()` | yes | yes
+| `b = copy.copy(a)` | yes | yes
+| `b = copy.deepcopy(a)` | yes | no
 
 Immutable objects never need a copy to protect them from mutation --- they cannot change in place.
 
