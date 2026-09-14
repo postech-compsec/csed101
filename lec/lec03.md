@@ -569,9 +569,22 @@ def add(item, box=[]):
     box.append(item)
     return box
 
-print(add(1))    # [1]
-print(add(2))    # [1, 2]  <- same list!
+print(add(1))    # prints [1]
+print(add(2))    # prints [1, 2] <- Why is 1 still here?
 ```
+
+What happens?
+
+1. When Python defines `add_item`, it creates the default list `[]` once.
+2. The first call uses that list and changes it to `[1]`.
+3. The second call uses the same list object, not a new `[]`.
+4. It appends `2` to that list, producing `[1, 2]`.
+
+---
+
+# Pitfall --- Mutable Default Arguments (cont'd) {.shrink}
+
+Use `None` to mean **no list was provided**.
 
 **Correct**
 
@@ -581,10 +594,16 @@ def add(item, box=None):
         box = []     # new list for each call
     box.append(item)
     return box
+
+print(add(1))    # prints [1]
+print(add(2))    # prints [2]
+
+items = [10, 20]
+print(add(30, items)) # prints [10, 20, 30]
 ```
 
-Use `None` as the default when you want a new mutable object
-for each call.
+If no list is provided, the function creates a new list for that call.
+If a list is provided, the function uses that list.
 
 ---
 
