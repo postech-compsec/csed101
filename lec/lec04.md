@@ -2,6 +2,17 @@
 subtitle: "- Lec 04: Input and Output"
 ---
 
+# Announcement
+
+- No lab session this Friday
+    - Official school holiday due to POSTECH-KAIST Science War
+- Lab assignment will be released on PLMS after today's lecture (around 5 PM)
+    - Due: September 22
+- Assignment submission will count as Lab attendance
+    - This lab assignment is worth 10 points in total
+
+---
+
 # Input and Output
 
 ## Console I/O
@@ -548,32 +559,6 @@ input -> convert -> compute -> format -> output
 
 ---
 
-# Extra Practice: Temperature Converter
-
-Ask the user to enter a temperature in Celsius, convert it to Fahrenheit, and print the result to one decimal place. You must use the % formatting.
-
-$$
-F = \frac{9}{5}C + 32
-$$
-
----
-
-# Extra Practice: Temperature Converter
-
-Ask the user to enter a temperature in Celsius, convert it to Fahrenheit, and print the result to one decimal place. You must use the % formatting.
-
-$$
-F = \frac{9}{5}C + 32
-$$
-
-``` python
-celsius = float(input("Temperature in Celsius: "))
-fahrenheit = celsius * 9 / 5 + 32
-print("%.1f C = %.1f F" % (celsius, fahrenheit))
-```
-
----
-
 # Extra Practice: Rectangle
 
 Ask for the width and height, then print the area and perimeter.
@@ -592,34 +577,6 @@ perimeter = 2 * (width + height)
 print("Area: %.2f" % area)
 print("Perimeter: %.2f" % perimeter)
 ```
-
----
-
-# Extra Practice: Time Conversion
-
-Ask a user to enter a number of seconds and convert it into minutes and
-remaining seconds. Use the % formatting.
-
----
-
-# Extra Practice: Time Conversion
-
-Ask a user to enter a number of seconds and convert it into minutes and
-remaining seconds. Use the % formatting.
-
-``` python
-total_seconds = int(input("Enter seconds: "))
-minutes = total_seconds // 60
-seconds = total_seconds % 60
-print("%d seconds = %d min %d sec" % (total_seconds, minutes, seconds))
-```
-
-``` text
-Enter seconds: 135
-135 seconds = 2 min 15 sec
-```
-
-Q) What do `//` and `%` do here?
 
 ---
 
