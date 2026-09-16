@@ -214,12 +214,25 @@ Name: Ponix Age: 20
 
 ---
 
+# Number of arguments
+
+`print()` does not impose an explicit limit on the number of positional arguments.
+
+``` python
+print(1)
+print(1, 2, 3, 4)
+print(1, 2, 3, 4, 5, 6, 7, 8)
+print(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16)
+```
+
+---
+
 # `sep` and `end`
 
 Use `sep` to change what appears **between** arguments:
 
 ``` python
-print(2026, 9, 13, sep="-")
+print(2026, 9, 13, sep="-") # default sep: " "
 ```
 
 ``` text
@@ -230,7 +243,7 @@ print(2026, 9, 13, sep="-")
 Use `end` to change what appears **after** the output:
 
 ``` python
-print("Hello", end=" ")
+print("Hello", end=" ") # default end: "\n"
 print("Python")
 ```
 
@@ -302,9 +315,7 @@ For example, `.1f` displays one digit after the decimal point.
 
 ---
 
-# `print()` Function
-
-## `%` Formatting
+# `%` Formatting
 
 You may also encounter the older `%` formatting style:
 
@@ -326,7 +337,7 @@ Hello!
 
 ---
 
-# `print()` Function
+# `%` Formatting
 
 The number of format specifiers must match the number of values.
 
@@ -345,7 +356,7 @@ print("%d %d" % (100, 200))
 
 ---
 
-# `print()` Function
+# `%` Formatting
 
 Frequently used format specifiers:
 
@@ -362,7 +373,7 @@ Be careful to choose a format that matches the value you want to display.
 
 ---
 
-# `print()` Function
+# `%` Formatting
 
 Consider:
 
