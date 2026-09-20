@@ -530,6 +530,30 @@ This is why a function can modify the contents of a list without returning it.
 
 ---
 
+# Immutable Argument Example {.shrink}
+
+``` python
+def increment(x):
+    x = x + 1
+    print("Inside:", x)
+
+n = 10
+increment(n)
+print("Outside:", n)
+```
+
+``` text
+Inside: 11
+Outside: 10
+```
+
+Initially, `x` and `n` refer to the same integer object, `10`.
+
+But integers are **immutable**: `x = x + 1` creates (or refers to) a new integer
+object and rebinds the local name `x`. It does **not** change what `n` refers to.
+
+---
+
 # Mutable Argument Example {.shrink}
 
 ``` python
@@ -556,9 +580,32 @@ print(ham)
 
 # Lambda Functions
 
-A **lambda function** is a short function written as a single expression.
+A **lambda function** is a small function written as a single expression.
 
-These two definitions behave similarly:
+General form:
+
+``` text
+lambda parameters: expression
+```
+
+For example:
+
+``` python
+lambda a, b: a + b
+```
+
+- `lambda` starts the function definition
+- `a, b` are parameters
+- `a + b` is the expression whose value is returned
+- No `def`, function name, or explicit `return` is required
+
+A lambda expression creates a **function object**, just like `def`.
+
+---
+
+# Lambda vs. `def`
+
+These two functions behave similarly:
 
 ``` python
 def add(a, b):
@@ -569,38 +616,82 @@ def add(a, b):
 add = lambda a, b: a + b
 ```
 
-Then:
-
 ``` python
 print(add(3, 5))    # 8
 ```
 
-General form:
-
-``` text
-lambda parameters: expression
-```
-
-Use lambda mainly for small functions that are needed briefly.
+The important difference is that a lambda is restricted to **one expression**.
+It is most useful when a short function is needed temporarily.
 
 ---
 
-# Lambda Example
+# Why Use a Lambda Function?
+
+Functions can be passed to other functions as arguments.
+
+Suppose we want to sort names by their length:
+
+``` python
+def name_length(name):
+    return len(name)
+
+names = ['John', 'Alice', 'Peter', 'Bob']
+sorted_names = sorted(names, key=name_length)
+```
+
+Here, `sorted()` receives the function object `name_length` through `key`.
+It calls that function for each item to determine its sorting key.
+
+For a function this small, defining a separate name may be unnecessary.
+
+---
+
+# Lambda Example: Sorting {.shrink}
+
+We can provide the function directly with `lambda`:
 
 ``` python
 names = ['John', 'Alice', 'Peter', 'Bob']
-
 sorted_names = sorted(
     names,
     key=lambda x: len(x)
 )
-
 print(sorted_names)
 ```
 
 ``` text
 ['Bob', 'John', 'Alice', 'Peter']
 ```
+
+For each name, `lambda x: len(x)` computes the value used for sorting:
+
+| `x` | key |
+|---|---:|
+| `'John'` | 4 |
+| `'Alice'` | 5 |
+| `'Peter'` | 5 |
+| `'Bob'` | 3 |
+
+---
+
+# Lambda: When to Use It
+
+Use a lambda when the function is:
+
+- **short** -- usually one simple expression
+- **used briefly** -- often as an argument to another function
+- clearer without introducing another function name
+
+``` python
+numbers = [3, -1, -5, 2]
+print(sorted(numbers, key=lambda x: abs(x)))
+```
+
+``` text
+[-1, 2, 3, -5]
+```
+
+For longer or more complicated logic, prefer a regular `def` function.
 
 ---
 
@@ -638,6 +729,83 @@ print(small, large)
 
 ---
 
+# Extra Practice: Predict the Output
+
+What does this program print? Explain why.
+
+``` python
+def change(x):
+    x = x * 2
+    return x
+
+n = 5
+change(n)
+print(n)
+```
+
+Then change the last two lines so that `n` becomes `10`.
+
+---
+
+# Extra Practice: Mutable or Immutable?
+
+Predict the output:
+
+``` python
+def update(values):
+    values.append(30)
+
+numbers = [10, 20]
+update(numbers)
+print(numbers)
+```
+
+Then answer:
+
+1. Do `values` and `numbers` initially refer to the same object?
+2. Does `append()` rebind `values` or mutate the object?
+3. What would change if the function used `values = [30]` instead?
+
+---
+
+# Extra Practice: Functions Are Objects
+
+Predict the output:
+
+``` python
+def square(x):
+    return x * x
+
+f = square
+print(f(4))
+print(square is f)
+```
+
+Explain what `f = square` does.
+
+Does this line call `square()`?
+
+---
+
+# Extra Practice: Rewrite with `lambda`
+
+Rewrite the following using a lambda function:
+
+``` python
+def double(x):
+    return x * 2
+```
+
+Then use your lambda to produce:
+
+``` text
+14
+```
+
+when the input is `7`.
+
+---
+
 # Summary
 
 Today we covered:
@@ -652,5 +820,6 @@ Today we covered:
 - Lambda functions
 
 Next: **scope rules and modules**
+
 
 
