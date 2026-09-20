@@ -153,7 +153,7 @@ When `greet("Ponix")` is called:
 
 ---
 
-# Parameters and Return Values
+# Parameters and Return Values {.shrink}
 
 **Parameters** are the inputs a function receives. A **return value** is
 the result it sends back to the caller.
@@ -180,11 +180,41 @@ message = get_message()
 print(message)
 ```
 
-A function with no explicit `return` still returns the special value `None`.
+**Note**: A function with no explicit `return` still returns the special value `None`.
 
 ---
 
-# Example: `power()`
+# [Advanced] Compare the Results and Discuss Why {.shrink}
+
+```python
+def hello1():
+    return "hello"
+
+print(hello1)
+print(hello1())
+```
+
+```python
+def hello2():
+    msg = "hello"
+    print(msg)
+    return msg
+
+print(hello2)
+print(hello2())
+```
+
+```python
+def hello3():
+    return "hello"
+
+msg = hello3()
+print(msg)
+```
+
+---
+
+# Function Example: `power()`
 
 Suppose we want a reusable operation for computing $x^y$.
 
@@ -390,26 +420,63 @@ print("Swapped:", a, b)
 
 # Functions Are Objects
 
+In Python, a function is an object, just like an `int` or `str`.
+
+```python
+def add(a, b):
+    return a + b
+```
+
+When Python executes `def`, it:
+1. creates a function object and
+2. bind the name `add` to that object
+
 \begin{center}
 \begin{tikzpicture}[
   >=Latex,
   node distance=18mm,
-  varname/.style={draw,rounded corners,minimum width=18mm,minimum height=9mm},
+  varname/.style={draw,rounded corners, fill=blue!32, minimum width=18mm,minimum height=9mm},
   objbox/.style={draw,minimum width=40mm,minimum height=16mm,align=center},
   every node/.style={font=\small}
 ]
 \node[varname] (add) {\texttt{add}};
 \node[objbox,right=of add] (obj) {function object\\\texttt{def add(a,b): ...}};
 \draw[->,thick] (add.east)--node[above]{reference}(obj.west);
-\node[varname,below=10mm of add] (another) {\texttt{another\_name}};
+\end{tikzpicture}
+\end{center}
+
+---
+
+# Functions Are Objects (cont'd)
+
+``` python
+def add(a, b):
+    return a + b
+another_name = add
+print(another_name(3, 5))
+```
+
+`another_name = add` does not copy the function object.
+It simply makes `another_name` refer to the same function object.
+
+\begin{center}
+\begin{tikzpicture}[
+  >=Latex,
+  node distance=18mm,
+  varname/.style={draw,rounded corners, fill=blue!32, minimum width=18mm,minimum height=9mm},
+  objbox/.style={draw,minimum width=40mm,minimum height=16mm,align=center},
+  every node/.style={font=\small}
+]
+\node[varname] (add) {\texttt{add}};
+\node[objbox,right=of add] (obj) {function object\\\texttt{def add(a,b): ...}};
+\draw[->,thick] (add.east)--node[above]{reference}(obj.west);
+\node[varname,below=4mm of add] (another) {\texttt{another\_name}};
 \draw[->,thick] (another.east)--(obj.south west);
 \end{tikzpicture}
 \end{center}
 
-``` python
-another_name = add
-print(another_name(3, 5))
-```
+A function name is a variable that refers to a function object.
+
 
 ---
 
