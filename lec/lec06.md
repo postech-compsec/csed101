@@ -90,9 +90,8 @@ print(a)        # NameError
 In this example, `a`, `b`, `result`, and `temp` are local names.
 
 - Each function call gets its own local namespace
-- Parameters such as `a` and `b` are also local variables living in the
-  local namespace
-- All local variables are destroyed when the function returns
+- Parameters such as `a` and `b` are also local names
+- When the function returns, its local variables become inaccessible
 - Therefore, Code outside the function cannot directly access those local names
 
 ---
@@ -298,7 +297,10 @@ list = [1, 2, 3] # The name shadows Python's built-in list() function
 x = list([4, 5]) # TypeError: 'list' object is not callable
 ```
 
-After `list = [1, 2, 3]`, the name `list` refers to the list object, not Python's built-in `list()` function.
+After `list = [1, 2, 3]`, the name `list` refers to the list object,
+not Python's built-in `list()` function,
+because LEGB stops at the first match; Python finds your `list` name
+before reaching the built-in scope.
 
 Good:
 
@@ -321,7 +323,7 @@ my_string = "Hello World!"
 print(len(my_string)) # TypeError: 'int' object is not callable
 ```
 
-After `len = 30`, the name `len` no longer refers to Python's built-in `list()` function.
+After `len = 30`, the name `len` no longer refers to Python's built-in `len()` function.
 
 Good:
 
@@ -390,11 +392,7 @@ outer2()
 
 As programs grow, putting everything in one `.py` file becomes difficult to manage.
 
-A **module** is simply a Python file containing reusable code such as functions, variables, and classes.
-
-``` text
-fibo.py
-```
+A **module** is a Python file containing reusable code such as functions and variables.
 
 Modules let us:
 
@@ -402,66 +400,119 @@ Modules let us:
 - reuse code in multiple programs
 - keep the main program shorter and easier to read
 
-Instead of copying a function into every program, we can place it in a module and import it when needed.
+Instead of copying a function into every program, we can place it in a module and **import** it when needed.
 
 ---
 
-# Writing a Module: `fibo.py` {.shrink}
+# Writing a Module: `geometry.py`
+
+A module can contain functions and variables:
 
 ``` python
-# fibo.py
+# geometry.py
 
-def fib(n):
-    a, b = 0, 1
+PI = 3.14159
 
-    while b < n:
-        print(b, end=' ')
-        a, b = b, a + b
+def circle_area(radius):
+    return PI * radius * radius
 
-    print()
-
-def fib2(n):
-    result = []
-    a, b = 0, 1
-
-    while b < n:
-        result.append(b)
-        a, b = b, a + b
-
-    return result
+def rectangle_area(width, height):
+    return width * height
 ```
+
+Save this code in a file named `geometry.py`.
 
 ---
 
-# Using a Module
+# Using a Module {.shrink}
 
-Importing a module makes its contents available to another Python program.
+Suppose `geometry.py` is in the same directory as our program.
 
 ``` python
->>> import fibo
+import geometry
 
->>> fibo.fib(100)
-1 1 2 3 5 8 13 21 34 55 89
-
->>> fibo.fib2(100)
-[1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]
+print(geometry.PI)
+print(geometry.circle_area(3))
 ```
-
-After `import fibo`, the name `fibo` refers to the module.
-
-Use:
 
 ``` text
-module_name.function_name()
+3.14159
+28.27431
 ```
 
-The module prefix tells us where the function came from and avoids name conflicts.
+After `import geometry`, the name `geometry` refers to the imported module.
+
+The `.` means: **look for this name inside the module**.
+
+``` text
+geometry.PI
+geometry.circle_area
+geometry.rectangle_area
+```
+
+---
+
+# Modules and Namespaces
+
+A module has its own **namespace**: a collection of names defined in that module.
+
+``` text
+geometry
++- PI
++- circle_area
++- rectangle_area
+```
+
+So:
+
+``` python
+geometry.circle_area
+```
+
+means: find the name `circle_area` in the `geometry` module.
+
+Using the module name also helps avoid **name conflicts**.
+
+---
+
+# Where Do Names Come From? {.shrink}
+
+Some names are available automatically:
+
+``` python
+print("Hello")
+len("Python")
+```
+
+These are **built-ins** — no `import` is needed.
+
+Other functionality comes from modules:
+
+``` python
+import random
+random.randint(1, 6)
+```
+
+`random` is part of Python's **standard library**.
+
+We can also write our own modules:
+
+``` python
+import geometry
+geometry.circle_area(3)
+```
+
+| Source | Example | Import? |
+|:---|:---|:---:|
+| Built-in | `print()` | No |
+| Standard library | `random.randint()` | Yes |
+| Our module | `geometry.circle_area()` | Yes |
 
 ---
 
 # The `keyword` Module
 
-Python's standard library already contains many useful modules.
+Python's standard library contains many useful modules.
 
 The `keyword` module can check whether a word is a reserved Python keyword:
 
@@ -469,7 +520,6 @@ The `keyword` module can check whether a word is a reserved Python keyword:
 import keyword
 
 name = input("Enter a variable name: ")
-
 print(keyword.iskeyword(name))
 ```
 
@@ -502,27 +552,29 @@ Because the result is random, running the same program again may produce differe
 
 ---
 
-# More `random` Examples
+# Another Way to Import {.shrink}
 
-The module also contains functions that operate on collections:
+So far, we have used:
 
 ``` python
 import random
-
-numbers = [1, 2, 3, 4, 5]
-
-random.shuffle(numbers)
-print(numbers)
-
-element = random.choice(numbers)
-print(element)
+print(random.randint(1, 10))
 ```
 
-- `shuffle(numbers)` rearranges the list **in place**
-- `choice(numbers)` returns one randomly selected element
-- the exact output may change each time the program runs
+Python also allows importing a specific name:
 
-Notice the difference: `shuffle()` changes the list, while `choice()` returns a value.
+``` python
+from random import randint
+print(randint(1, 10))
+```
+
+For now, we will usually prefer:
+
+``` python
+import random
+```
+
+because `random.randint` makes it clear **where `randint` came from** and helps avoid name conflicts.
 
 ---
 
@@ -542,45 +594,10 @@ Which function in `random` should you use?
 
 # Practice: Dice - Solution
 
-Write a program that simulates rolling a six-sided die.
-
-Solution:
 ``` python
 import random
+
 print("Rolled:", random.randint(1, 6))
-
-```
-
----
-
-# Practice: Random Student
-
-``` python
-students = ["Alice", "Bob", "Carol", "Dave"]
-```
-
-Randomly select one student and print:
-
-``` text
-Selected: Carol
-```
-
----
-
-# Practice: Random Student - Solution
-
-``` python
-import random
-
-students = ["Alice", "Bob", "Carol", "Dave"]
-selected_student = random.choice(students)
-
-print("Selected: " + selected_student)
-```
-
-Or use a format specifier for printing:
-``` python
-print("Selected: %s" % (selected_student))
 ```
 
 ---
@@ -769,8 +786,8 @@ import random
 def random_temperature():
     return random.randint(-10, 35)
 
-    temperature = random_temperature()
-    print("Temperature:", temperature)
+temperature = random_temperature()
+print("Temperature:", temperature)
 ```
 
 ---
@@ -784,7 +801,8 @@ Today we covered:
 - `global` and `nonlocal`
 - Common scope errors and name shadowing
 - Modules
-- `fibo`, `keyword`, and `random`
+- `geometry`, `keyword`, and `random`
 
 Next: **decision structures**
+
 
