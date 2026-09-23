@@ -2,6 +2,17 @@
 subtitle: "- Lec 06: Scope Rules and Modules"
 ---
 
+# Announcement
+
+- No lab session this Friday
+    - Official holiday (K-Thanksgiving)
+- Lab assignment will be released on PLMS after today's lecture (around 5 PM)
+    - Due: September 29
+- Assignment submission will count as Lab attendance
+    - This lab assignment is worth 10 points in total
+
+---
+
 # Scope Rules and Modules
 
 Today we will cover:
