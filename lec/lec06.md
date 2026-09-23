@@ -175,7 +175,7 @@ total = 0
 
 def add(n):
     global total
-    total += n
+    total = total + n
 
 add(5)
 add(10)

@@ -783,7 +783,7 @@ print(square is f)
 
 Explain what `f = square` does.
 
-Does this line call `square()`?
+Does `print(f(4))` call `square()`?
 
 ---
 
