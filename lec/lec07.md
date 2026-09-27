@@ -1,5 +1,5 @@
 ---
-subtitle: "- Lec 07: Decision Structures"
+subtitle: "- Lec 07: Operators and Decision Structures"
 ---
 
 # Decision Structures
@@ -51,8 +51,7 @@ Python provides several kinds of operators:
   Membership   `in`, `not in`      test membership
   Identity     `is`, `is not`      test object identity
 
-Today, comparison and logical operators will become the building blocks
-for **decisions**.
+Many operators will become the building blocks for **decisions**.
 
 ------------------------------------------------------------------------
 
@@ -64,38 +63,13 @@ for **decisions**.
   `-`        subtraction         `10 - 3`          `7`
   `*`        multiplication      `10 * 3`         `30`
   `/`        true division       `10 / 3`   `3.333...`
-  `//`       floor division     `10 // 3`          `3`
+  `//`       floor division (quotient)     `10 // 3`          `3`
   `%`        remainder           `10 % 3`          `1`
   `**`       exponentiation      `2 ** 3`          `8`
 
-`/` always produces a floating-point result.
-
 ------------------------------------------------------------------------
 
-# Arithmetic Operators: Example
-
-``` python
-a = 10
-b = 3
-
-print(a + b)   # 13
-print(a - b)   # 7
-
-print(a * b)   # 30
-print(a / b)   # 3.3333333333333335
-
-print(a // b)  # 3
-print(a % b)   # 1
-
-print(2 ** 3)  # 8
-```
-
-The quotient and remainder operators are especially useful when a
-problem involves divisibility.
-
-------------------------------------------------------------------------
-
-# Quotient and Remainder
+# Arithmetic - Quotient and Remainder Operators
 
 For integers `a` and positive `b`:
 
@@ -115,7 +89,6 @@ So:
 
 $$1770 = 500 \times 3 + 270$$
 
-This pattern will be useful in the coin-exchange example later.
 
 ------------------------------------------------------------------------
 
@@ -143,38 +116,29 @@ a = 10
 b = 5
 
 equal_result = a == b
-print("a == b:", equal_result)
+print("a == b:", equal_result) # False
 
 not_equal_result = a != b
-print("a != b:", not_equal_result)
+print("a != b:", not_equal_result) # True
 
 greater_result = a > b
-print("a > b:", greater_result)
+print("a > b:", greater_result) # True
 
 less_result = a < b
-print("a < b:", less_result)
+print("a < b:", less_result) # False
 
 greater_equal_result = a >= b
-print("a >= b:", greater_equal_result)
+print("a >= b:", greater_equal_result) # True
 
 less_equal_result = a <= b
-print("a <= b:", less_equal_result)
-```
-
-``` text
-a == b: False
-a != b: True
-a > b: True
-a < b: False
-a >= b: True
-a <= b: False
+print("a <= b:", less_equal_result) # False
 ```
 
 ------------------------------------------------------------------------
 
 # Logical Operators
 
-Logical operators combine or modify Boolean expressions.
+Logical operators combine or modify Boolean (True or False) expressions.
 
   Operator   Meaning
   ---------- ------------------------------------------
@@ -186,14 +150,14 @@ Logical operators combine or modify Boolean expressions.
 age = 20
 has_id = True
 
-age >= 18 and has_id
+age >= 18 and has_id # This expression evaluates to True
 ```
 
 Both conditions must be true for the entire expression to be true.
 
 ------------------------------------------------------------------------
 
-# Truth Table
+# Truth Tables
 
   `A`       `B`       `A and B`   `A or B`
   --------- --------- ----------- ----------
@@ -222,32 +186,19 @@ or_result = a or b
 not_result_a = not a
 not_result_b = not b
 
-print(and_result)
-print(or_result)
-print(not_result_a)
-print(not_result_b)
-```
-
-``` text
-False
-True
-False
-True
+print(and_result) # False
+print(or_result) # True
+print(not_result_a) # False
+print(not_result_b) # True
 ```
 
 ------------------------------------------------------------------------
 
 # Precedence of Logical Operators
 
-Among the logical operators:
+Precedence (highest to lowest): `not`, `and`, `or`
 
-``` text
-not
-and
-or
-```
-
-Higher lines are evaluated first.
+Example:
 
 ``` python
 x = True
@@ -354,6 +305,32 @@ print("Java" in sentence)       # False
 
 ------------------------------------------------------------------------
 
+# Membership Operators (cont'd)
+
+For a dictionary, membership tests its **keys**:
+
+``` python
+person = {"name": "Hong Gildong", "age": 30}
+
+print("name" in person)         # True
+print("address" in person)      # False
+```
+
+`in` also works with tuples and sets:
+``` python
+# Tuple
+tup = (1, 2, 3)
+print(3 in tup) # True
+print(4 in tup) # True
+
+# Set
+set_ = {1, 2, 3}
+print(3 in set_) # True
+print(4 in set_) # True
+```
+
+------------------------------------------------------------------------
+
 # `not in`
 
 `not in` tests the opposite condition.
@@ -363,15 +340,6 @@ fruits = ["apple", "banana", "cherry"]
 
 print("orange" not in fruits)   # True
 print("apple" not in fruits)    # False
-```
-
-For a dictionary, membership tests its **keys**:
-
-``` python
-person = {"name": "Hong Gildong", "age": 30}
-
-print("name" in person)         # True
-print("address" in person)      # False
 ```
 
 ------------------------------------------------------------------------
@@ -431,20 +399,18 @@ value is None
 
 # A Note on Integer Interning
 
-The original slides show small integers for which:
+Recall Lec 03:
 
 ``` python
-a = 10
-b = 10
-a is b
+a = 1
+b = 1
+print(a is b)
 ```
 
-may evaluate to `True`.
+Here, `a is b` **may** evaluate to `True`; Python implementations **may reuse**
+some immutable objects as an optimization.
 
-Python implementations may reuse some immutable objects as an
-optimization.
-
-**Do not use `is` to compare numeric or string values.**
+**Therefore, avoid using `is` to compare numeric or string values.**
 
 Use:
 
@@ -458,8 +424,8 @@ when you care about value equality.
 
 # Example: Coin Exchange
 
-Write a program that receives an amount and exchanges it using as few
-Korean coins as possible.
+Write a program that receives an amount in KRW (Korean Won) and exchanges it
+using as few Korean coins as possible.
 
 For an input of `1770` won:
 
@@ -471,17 +437,17 @@ Amount: 1770
 10-won coins: 2
 ```
 
-Assume the available denominations are:
+Assume there are four kinds of coins:
 
 ``` text
-500, 100, 50, 10
+500-won, 100-won, 50-won, and 10-won
 ```
 
-What two arithmetic operators do we need?
+Q) What two arithmetic operators do we need?
 
 ------------------------------------------------------------------------
 
-# Coin Exchange: Core Idea
+# Coin Exchange: Core Idea (Algorithm)
 
 For each coin:
 
@@ -502,10 +468,7 @@ The same computation repeats for each denomination.
 
 ------------------------------------------------------------------------
 
-# Coin Exchange: Original Program {#coin-exchange-original-program .shrink}
-
-The source slides express the repeated work using a list and a `for`
-loop. We will study these constructs in detail later.
+# Coin Exchange: Example Implementation
 
 ``` python
 def coin_change(amount):
@@ -525,8 +488,6 @@ result = coin_change(amount)
 for coin, count in result:
     print(f"{coin}-won coins: {count}")
 ```
-
-The key operator pattern is still `//` followed by `%`.
 
 ------------------------------------------------------------------------
 
@@ -682,7 +643,7 @@ print("Done")
 \end{tikzpicture}
 \end{center}
 ```
-Only the indented block belongs to the `if`.
+Only the indented block belongs to the `if` body.
 
 ------------------------------------------------------------------------
 
@@ -729,8 +690,7 @@ else:
 Why does this work?
 
 -   even integers have remainder `0` when divided by `2`
--   all other integers have remainder `1` or `-1` depending on
-    representation, but `number % 2 != 0`
+-   all other integers have non-zero remainder
 
 ------------------------------------------------------------------------
 
@@ -916,30 +876,6 @@ means:
 ```
 
 so the result is `False`.
-
-------------------------------------------------------------------------
-
-# Python vs. C: Comparison Precedence
-
-Python treats comparison operators as one comparison chain.
-
-``` python
-1 > 0 == 0
-```
-
-means:
-
-``` python
-1 > 0 and 0 == 0
-```
-
-which is `True`.
-
-In C, relational operators (`<`, `>`, `<=`, `>=`) have higher precedence
-than equality operators (`==`, `!=`), so superficially similar
-expressions can be grouped differently.
-
-**Do not transfer C precedence assumptions into Python.**
 
 ------------------------------------------------------------------------
 
