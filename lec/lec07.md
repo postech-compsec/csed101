@@ -305,7 +305,7 @@ print("Java" in sentence)       # False
 
 ------------------------------------------------------------------------
 
-# Membership Operators (cont'd)
+# Membership Operators (cont'd) {.shrink}
 
 For a dictionary, membership tests its **keys**:
 
@@ -321,12 +321,12 @@ print("address" in person)      # False
 # Tuple
 tup = (1, 2, 3)
 print(3 in tup) # True
-print(4 in tup) # True
+print(4 in tup) # False
 
 # Set
 set_ = {1, 2, 3}
 print(3 in set_) # True
-print(4 in set_) # True
+print(4 in set_) # False
 ```
 
 ------------------------------------------------------------------------
@@ -803,8 +803,6 @@ This is usually clearer than deeply nesting the three calendar rules.
 
 # Leap Year and Days in a Month {#leap-year-and-days-in-a-month .shrink}
 
-The source slides extend the example to report the number of days in a
-month.
 
 ``` python
 def is_leap_year(year):
