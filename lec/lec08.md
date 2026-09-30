@@ -283,27 +283,27 @@ draws.
 
 ------------------------------------------------------------------------
 
-# Structure Chart: Rock-Paper-Scissors Game
+# Structure Chart for RPS Game
 
 ```{=latex}
 \begin{center}
 \begin{tikzpicture}[
-  node distance=0.7cm and 0.35cm,
+  node distance=0.7cm and 0.1cm,
   every node/.style={font=\scriptsize, align=center},
   box/.style={draw, rounded corners, inner sep=4pt, minimum height=0.7cm},
-  main/.style={box, minimum width=3.8cm},
-  func/.style={box, text width=2.35cm},
+  main/.style={box, minimum width=4.2cm},
+  func/.style={box, text width=3.3cm},
   line/.style={draw, -latex}
 ]
 \node[main] (main) {\texttt{main()}\\Manage game loop and scores};
 
-\node[func, below left=of main, xshift=-2.7cm] (user)
+\node[func, below left=of main, xshift=0.0cm] (user)
   {\texttt{get\_user\_choice()}\\Get user input};
-\node[func, below left=of main, xshift=0.0cm] (computer)
+\node[func, right=of user, xshift=0.0cm] (computer)
   {\texttt{get\_computer\_choice()}\\Generate random choice};
-\node[func, below right=of main, xshift=0.0cm] (print)
+\node[func, right=of computer, xshift=0.0cm] (print)
   {\texttt{print\_choice()}\\Print ASCII art};
-\node[func, below right=of main, xshift=2.7cm] (winner)
+\node[func, right=of print, xshift=0.0cm] (winner)
   {\texttt{determine\_winner()}\\Determine winner};
 
 \draw[line] (main) -- (user);
@@ -314,54 +314,168 @@ draws.
 \end{center}
 ```
 
--   `main()` manages the game loop and the win/loss/draw counts.
--   `get_user_choice()` gets user input.
--   `get_computer_choice()` generates a random choice from 1 to 3.
--   `print_choice(choice)` prints ASCII graphics for the selected
-    choice.
--   `determine_winner()` decides and returns the winner.
+- `main()` manages the game loop and the win/loss/draw counts.
+- `get_user_choice()` gets user input.
+- `get_computer_choice()` generates a random choice from 1 to 3.
+- `print_choice(choice)` prints ASCII graphics for the selected
+  choice.
+- `determine_winner()` decides and returns the winner.
 
 ------------------------------------------------------------------------
 
-# Data Flow Diagram: Rock-Paper-Scissors Game
+# Data Flow Diagram for RPS Game {.shrink}
 
 ```{=latex}
 \begin{center}
 \begin{tikzpicture}[
-  node distance=0.55cm and 0.9cm,
-  every node/.style={font=\scriptsize, align=center},
-  box/.style={draw, rounded corners, inner sep=4pt, minimum height=0.65cm},
-  line/.style={draw, -latex}
+    font=\small,
+    >=Stealth,
+    process/.style={
+        draw=blue!70!black,
+        fill=blue!10,
+        very thick,
+        minimum width=4.2cm,
+        minimum height=1.05cm,
+        align=center
+    },
+    main/.style={
+        process,
+        minimum width=4.8cm,
+        minimum height=1.3cm
+    },
+    entity/.style={
+        draw=teal!70!black,
+        fill=teal!8,
+        very thick,
+        double,
+        minimum width=2.2cm,
+        minimum height=1.0cm,
+        align=center
+    },
+    output/.style={
+        draw=violet!80!black,
+        fill=violet!8,
+        very thick,
+        double,
+        minimum width=2.2cm,
+        minimum height=1.0cm,
+        align=center
+    },
+    flow/.style={
+        ->,
+        very thick,
+        draw=orange!80!black
+    },
+    flowlabel/.style={
+        font=\scriptsize\itshape,
+        text=orange!80!black,
+        fill=white,
+        inner sep=2pt
+    }
 ]
-\node[box] (user) {User};
-\node[box, right=of user] (getuser) {\texttt{get\_user\_choice()}};
-\node[box, below=of getuser] (main) {\texttt{main()}\\Game loop};
-\node[box, left=of main] (random) {Random\\system};
-\node[box, right=of main] (getcomputer) {\texttt{get\_computer\_choice()}};
-\node[box, below=of main] (winner) {\texttt{determine\_winner()}};
-\node[box, below=of winner] (result) {Win / loss / draw\\counts};
-\node[box, right=of winner, xshift=1.0cm] (print) {\texttt{print\_choice()}};
-\node[box, right=of print] (screen) {Screen};
 
-\draw[line] (user) -- node[above, font=\tiny] {keyboard input} (getuser);
-\draw[line] (getuser) -- (main);
-\draw[line] (random) -- (getcomputer);
-\draw[line] (getcomputer) -- (main);
-\draw[line] (main) -- (winner);
-\draw[line] (winner) -- (result);
-\draw[line] (main.east) -| (print.north);
-\draw[line] (print) -- (screen);
+% Main process
+\node[main] (main) at (0,0) {
+    \texttt{main()}\\
+    \footnotesize Manage the game loop and scores
+};
+
+% Choice generation
+\node[process] (userchoice) at (-2.2,2.5) {
+    \texttt{get\_user\_choice()}\\
+    \footnotesize Get the user's choice
+};
+
+\node[process] (computer) at (2.2,2.5) {
+    \texttt{get\_computer\_choice()}\\
+    \footnotesize Generate a random choice
+};
+
+% External input
+\node[entity] (user) at (-7.0,2.5) {
+    \textbf{User}
+};
+
+% Processing
+\node[process] (winner) at (-2.2,-2.5) {
+    \texttt{determine\_winner()}\\
+    \footnotesize Compare the two choices
+};
+
+\node[process] (print) at (2.2,-2.5) {
+    \texttt{print\_choice()}\\
+    \footnotesize Render the selected choice
+};
+
+% Output
+\node[output] (screen) at (7.0,-2.5) {
+    \textbf{Screen}
+};
+
+\coordinate (main-in-left)  at ($(main.north west)!0.30!(main.north east)$);
+\coordinate (main-in-right) at ($(main.north west)!0.70!(main.north east)$);
+
+% User -> get_user_choice
+\draw[flow]
+    (user) --
+    node[flowlabel, above=16pt] {keyboard input}
+    (userchoice);
+
+% get_user_choice -> main
+\draw[flow]
+    (userchoice.south) -- ++(0,-0.5) -|
+    node[flowlabel, near end, left, yshift=4pt] {user\_choice}
+    (main-in-left);
+
+% get_computer_choice -> main
+\draw[flow]
+    (computer.south) -- ++(0,-0.5) -|
+    node[flowlabel, near end, right, yshift=4pt] {computer\_choice}
+    (main-in-right);
+
+% main -> determine_winner
+\draw[flow]
+    (main.south) -- ++(0,-0.5) -|
+    node[flowlabel, near end, above]
+        {user\_choice, computer\_choice}
+    (winner.north);
+
+% determine_winner -> main
+% Route from the LEFT side of determine_winner back to main
+\draw[flow]
+    (winner.west) -- ++(-0.7,0) |-
+    node[flowlabel, near end, left] {result}
+    (main.west);
+
+% main -> print_choice
+\draw[flow]
+    (main.south) -- ++(0,-0.5) -|
+    node[flowlabel, near end, above] {choice}
+    (print.north);
+
+% print_choice -> screen
+\draw[flow]
+    (print) --
+    node[flowlabel, above=5pt] {ASCII art}
+    (screen);
+
+% Final result
+\draw[flow]
+    (main.east) -|
+    node[flowlabel, near start, above]
+        {final wins, losses, draws}
+    (screen.north);
+
 \end{tikzpicture}
 \end{center}
 ```
 
-The game loop obtains the user's choice and the computer's random
-choice, determines the winner, updates the win/loss/draw counts, and
-uses `print_choice()` to display each choice.
+A data flow diagram (DFD) shows how data moves through a system, including
+where the data comes from, how it is processed, and where it goes.
 
 ------------------------------------------------------------------------
 
-# Rock-Paper-Scissors Game Structure
+# Program Structure of RPS Game {.shrink}
 
 ``` text
 main(): manage the main game logic
@@ -370,47 +484,43 @@ main(): manage the main game logic
 |
 +-- repeated game loop
 |   |
-|   +-- get_user_choice(): get the user's choice
-|   +-- get_computer_choice(): get the computer's choice
-|   +-- print_choice(): graphically print the selected option
-|   +-- determine_winner(): determine the winner
+|   +-- get_user_choice(choice)
+|   +-- get_computer_choice()
+|   +-- print_choice()
+|   +-- determine_winner(user_choice, computer_choice)
 |
 +-- print the final results
 
-print_choice(choice): graphically print the selected option
-get_user_choice(): receive and return the user's choice
-get_computer_choice(): return a random number from 1 to 3 as the computer's choice
-determine_winner(user_choice, computer_choice): compare the choices and determine the winner
 ```
 
 ------------------------------------------------------------------------
 
-# Rock-Paper-Scissors Game: Algorithm
+# Algorithm of RPS Game
 
 ### Function Definitions
 
-`print_choice(choice)`:
-
--   If `choice` is 1, print the scissors graphic.
--   If `choice` is 2, print the rock graphic.
--   Otherwise, print the paper graphic.
-
 `get_user_choice()`:
 
--   Ask the user to choose scissors, rock, or paper.
--   Return the user's choice.
+- Ask the user to choose rock, scissors, or paper.
+- Encode the choice as an integer: rock = 1, scissors = 2, paper = 3.
+- Return the encoded choice.
+
+`print_choice(choice)`:
+
+- If `choice` is 1, print the rock graphic.
+- If `choice` is 2, print the scissors graphic.
+- Otherwise, print the paper graphic.
 
 `get_computer_choice()`:
 
--   Select a random number from 1 to 3, representing scissors, rock, or
-    paper.
--   Return the selected number.
+- Generate a random integer from 1 to 3: rock = 1, scissors = 2, paper = 3.
+- Return the generated choice.
 
 `determine_winner(user_choice, computer_choice)`:
 
--   If the choices are the same, return `0` (draw).
--   If the user has a winning combination, return `1` (user wins).
--   Otherwise, return `-1` (computer wins).
+- If the choices are the same, return `0` (draw).
+- If the user has a winning combination, return `1` (user wins).
+- Otherwise, return `-1` (computer wins).
 
 ------------------------------------------------------------------------
 
@@ -433,54 +543,84 @@ determine_winner(user_choice, computer_choice): compare the choices and determin
 
 ------------------------------------------------------------------------
 
-# Rock-Paper-Scissors Game: `print_choice()`
+## Implementation Example
 
-``` python
-import random
+---
 
-def print_choice(choice):
-    if choice == 1:  # scissors
-        # Print the scissors ASCII graphic.
-        ...
-    elif choice == 2:  # rock
-        # Print the rock ASCII graphic.
-        ...
-```
+# Helper Functions {.shrink}
 
-The function prints an ASCII-art representation of the selected choice.
-
-------------------------------------------------------------------------
-
-# Rock-Paper-Scissors Game: Helper Functions
-
-``` python
-    else:  # paper
-        # Print the paper ASCII graphic.
-        ...
-
+```python
 def get_user_choice():
     print("Rock-Paper-Scissors Game")
-    print("1: Scissors, 2: Rock, 3: Paper")
+    print("1: Rock, 2: Scissors, 3: Paper")
     choice = int(input("Your choice: "))
     return choice
 
 def get_computer_choice():
+    # 1: Rock, 2: Scissors, 3: Paper
     return random.randint(1, 3)
 
 def determine_winner(user_choice, computer_choice):
     if user_choice == computer_choice:
         return 0  # draw
-    elif ((user_choice == 1 and computer_choice == 3) or
-          (user_choice == 2 and computer_choice == 1) or
-          (user_choice == 3 and computer_choice == 2)):
+    elif ((user_choice == 1 and computer_choice == 2) or
+          (user_choice == 2 and computer_choice == 3) or
+          (user_choice == 3 and computer_choice == 1)):
         return 1  # user wins
     else:
         return -1  # computer wins
 ```
 
+---
+
+# `print_choice`
+
+``` python
+import random
+
+def print_choice(choice):
+    if choice == 1:
+        # Print the rock ASCII graphic.
+
+    elif choice == 2:
+        # Print the scissors ASCII graphic.
+
+    elif choice == 3:
+        # Print the paper ASCII graphic.
+
+```
+
 ------------------------------------------------------------------------
 
-# Rock-Paper-Scissors Game: `main()`
+# RPS ASCII art {.shrink}
+
+```python
+print("   ______        ")
+print("--'   ___)       ")
+print("     (____)      ")
+print("     (____)      ")
+print("     (___)       ")
+print("--.__(__)        ")
+
+print("   _________     ")
+print("--'   ______)__  ")
+print("         ______) ")
+print("         _______)")
+print("         _______)")
+print("--.___________)  ")
+
+print("   ______        ")
+print("--'   ___)_____  ")
+print("         ______) ")
+print("       _________)")
+print("     (____)      ")
+print("--.__(___)       ")
+```
+
+
+------------------------------------------------------------------------
+
+# `main()` {.shrink}
 
 ``` python
 def main():
@@ -490,10 +630,8 @@ def main():
         user_choice = get_user_choice()
         computer_choice = get_computer_choice()
 
-        print("\nYour choice:")
-        print_choice(user_choice)
-        print("\nComputer's choice:")
-        print_choice(computer_choice)
+        print("\nYour choice:", print_choice(user_choice))
+        print("\nComputer's choice:", print_choice(computer_choice))
 
         result = determine_winner(user_choice, computer_choice)
         if result == 0:
@@ -506,12 +644,12 @@ def main():
             print("The computer won!")
             losses += 1
 
-        print(f"Current score - Wins: {wins}, Losses: {losses}, Draws: {draws}")
+        print(f"Current Wins/Losses/Draws: {wins}/{losses}/{draws}")
         continue_game = input("Continue? (Y/N): ").lower()
         if continue_game != 'y':
             break
 
-    print(f"Game over. Final score - Wins: {wins}, Losses: {losses}, Draws: {draws}")
+    print(f"Game over. Final Wins/Losses/Draws: {wins}/{losses}/{draws}")
 
 if __name__ == "__main__":
     main()
@@ -519,60 +657,29 @@ if __name__ == "__main__":
 
 ------------------------------------------------------------------------
 
-# Rock-Paper-Scissors Game: Execution Example
-
-The original slide shows three stages of an execution:
-
-1.  The user selects **scissors** and the computer also selects
-    **scissors** -\> draw.
-2.  The user selects **rock** and the computer selects **scissors** -\>
-    user wins.
-3.  The user selects **paper** and the computer selects **rock** -\>
-    user wins.
-
-The final score shown is:
-
-``` text
-Wins: 2, Losses: 0, Draws: 1
-```
-
-------------------------------------------------------------------------
-
-# `if __name__ == "__main__":`
+# Note: `if __name__ == "__main__":`
 
 ### The `__name__` Variable
 
--   In Python, every module internally has a built-in variable named
-    `__name__`.
--   When a Python file (module) is executed directly, `__name__` is set
-    to `"__main__"`.
--   When a Python file is imported by another file, `__name__` is set to
-    the module's name.
--   `if __name__ == "__main__":` is a conditional statement that
-    executes particular code only when the file is run directly.
+- Every Python module has a special variable named `__name__`.
+- When a file is **run directly**, Python sets `__name__` to `"__main__"`.
+- When a file is **imported**, Python sets `__name__` to the module's name.
+- Therefore, the following condition is `True` only when the file is run
+  directly:
 
-------------------------------------------------------------------------
+```python
+if __name__ == "__main__":
+    main()
+```
 
-# `if __name__ == "__main__":`
-
-### 1. Use as Both a Script and a Module
-
--   A Python file can be executed directly as a script or imported into
-    another script as a module.
--   With `if __name__ == "__main__":`, particular code executes only
-    when the file is run directly. That code does not execute when the
-    file is imported by another script.
-
-### 2. Code Organization and Readability
-
-This pattern makes the starting point of a script clear and improves
-code organization and readability.
+This allows `main()` to run when the file is executed, but **not when the
+file is imported**.
 
 ------------------------------------------------------------------------
 
 # `if __name__ == "__main__":` Example
 
-``` python
+```python
 # example.py
 
 def function_a():
@@ -586,10 +693,29 @@ if __name__ == "__main__":
     function_b()
 ```
 
-1.  If `example.py` is executed directly, `__name__` becomes
-    `"__main__"`, so both `function_a()` and `function_b()` are
-    executed.
-2.  If another script imports it with `import example`, the two
-    functions are not automatically executed. They can instead be called
-    explicitly, for example with `example.function_a()`.
+------------------------------------------------------------------------
+
+### Running `example.py` Directly
+
+```text
+$ python example.py
+Function A
+Function B
+```
+
+`__name__` is `"__main__"`, so the two functions are called.
+
+### Importing `example.py`
+
+```python
+import example
+example.function_a()
+```
+
+```text
+Function A
+```
+
+Importing the module **does not automatically call the functions**.
+They can still be called explicitly through the module.
 
