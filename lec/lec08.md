@@ -1,122 +1,48 @@
 ---
-subtitle: "- Lec 08: Repetition Structures (1)"
+subtitle: "- Lec 09: Repetition Structures (1)"
 ---
 
-# Repetition Structures (1)
+# `while` Statement
 
-Today we will cover:
-
--   Why programs need repetition
--   The `while` statement
--   Loop conditions and state updates
--   Counter and accumulator patterns
--   Sentinel-controlled loops
--   Infinite loops
--   Exit conditions and `break`
--   `continue` and `while`--`else`
--   Common loop bugs
-
-------------------------------------------------------------------------
-
-# Why Repetition?
-
-Suppose we want to print:
-
-``` text
-1
-2
-3
-4
-5
-```
-
-We could write five `print()` calls.
-
-But what about 100 numbers? Or repeating until the user enters `exit`?
-
-A **loop** executes a block of code repeatedly.
-
-The key question is:
-
-> **What determines when the repetition stops?**
-
-------------------------------------------------------------------------
-
-# `for` vs. `while`
-
-A `for` loop is convenient when we iterate over a known sequence or
-range.
-
-``` python
-for i in range(1, 6):
-    print(i)
-```
-
-A `while` loop repeats **as long as a condition remains true**.
-
-``` python
-i = 1
-
-while i <= 5:
-    print(i)
-    i += 1
-```
-
-Use `while` when the stopping point is naturally expressed as a
-condition.
-
-------------------------------------------------------------------------
-
-# The `while` Statement
+A `while` loop repeats as long as a condition is true.
 
 ``` python
 while condition:
     statements
 ```
 
-Execution works like this:
-
-1.  evaluate `condition`;
-2.  if `False`, skip the loop;
-3.  if `True`, execute the loop body;
-4.  return to step 1.
-
-The condition is checked **before every iteration**.
-
-A `while` loop can therefore execute **zero times**.
+-   The condition is checked before each iteration.
+-   If the condition is `True`, the loop body executes.
+-   After each iteration, the condition is checked again.
+-   The loop stops when the condition becomes `False`.
 
 ------------------------------------------------------------------------
 
-# Control Flow of a `while` Loop
+# Sum from 1 to 10 Using `while`
 
-```{=tex}
-\begin{center}
-\begin{tikzpicture}[
-  >=Latex,
-  node distance=8mm,
-  decision/.style={draw,rounded corners,minimum width=30mm,minimum height=10mm,align=center},
-  action/.style={draw,rounded corners,minimum width=37mm,minimum height=9mm,align=center}
-]
-\node[decision] (cond) {condition?};
-\node[action,below=of cond] (body) {execute loop body};
-\node[action,right=35mm of cond] (next) {continue after loop};
+``` python
+sum_ = 0
 
-\draw[->,thick] (cond) -- node[right]{True} (body);
-\draw[->,thick] (body.west) -- ++(-20mm,0) |- (cond.west);
-\draw[->,thick] (cond) -- node[above]{False} (next);
-\end{tikzpicture}
-\end{center}
+i = 1
+while i < 11:
+    sum_ = sum_ + i
+    i = i + 1
+
+print("Sum from 1 to 10: %d" % sum_)
 ```
-For the loop to terminate normally, something must eventually make the
-condition false.
+
+``` text
+Sum from 1 to 10: 55
+```
 
 ------------------------------------------------------------------------
 
-# A Basic Counter Loop
+# Basic `while` Example
+
+Print the numbers from 1 to 5.
 
 ``` python
 i = 1
-
 while i <= 5:
     print(i)
     i += 1
@@ -130,200 +56,45 @@ while i <= 5:
 5
 ```
 
-Three pieces matter:
-
--   **initialize**: `i = 1`
--   **test**: `i <= 5`
--   **update**: `i += 1`
-
-Together, they define the loop's progress.
+1.  Set `i = 1`.
+2.  Check whether `i <= 5` is `True`.
+3.  Execute `print(i)`, then increment `i` by 1.
+4.  The loop ends when the condition becomes `False`.
 
 ------------------------------------------------------------------------
 
-# Trace the Loop
+# Repeat Until User Input is "exit"
 
-For:
-
-``` python
-i = 1
-
-while i <= 5:
-    print(i)
-    i += 1
-```
-
-    Iteration   `i` before test `i <= 5`     Printed   `i` after update
-  ----------- ----------------- ---------- --------- ------------------
-            1                 1 `True`             1                  2
-            2                 2 `True`             2                  3
-            3                 3 `True`             3                  4
-            4                 4 `True`             4                  5
-            5                 5 `True`             5                  6
-           --                 6 `False`           --                 --
-
-Tracing variables is one of the best ways to debug loops.
-
-------------------------------------------------------------------------
-
-# Accumulator Pattern: Sum from 1 to 10
-
-The original slides compute the sum from 1 through 10.
+Repeat until the user enters `exit`.
 
 ``` python
-i = 1
-total = 0
-
-while i <= 10:
-    total += i
-    i += 1
-
-print("Sum:", total)
+command = ""
+while command != "exit":
+    command = input("Enter command: ")
+    print(f"You entered: {command}")
 ```
 
 ``` text
-Sum: 55
+Enter command: hello
+You entered: hello
+Enter command: exit
+You entered: exit
 ```
 
-`total` is an **accumulator**: it stores a running result across
-iterations.
+-   The loop terminates when the user enters `exit`.
 
 ------------------------------------------------------------------------
 
-# Counter vs. Accumulator
+# Infinite Loop (`while True`) {.shrink}
 
-These variables play different roles:
-
-``` python
-i = 1
-total = 0
-
-while i <= 10:
-    total += i
-    i += 1
-```
-
--   `i` controls **which iteration** we are on
--   `total` remembers **what we have accumulated so far**
-
-A loop often needs both.
-
-------------------------------------------------------------------------
-
-# Exit Conditions
-
-Every terminating loop needs an **exit condition**.
-
-For this loop:
-
-``` python
-i = 1
-
-while i <= 5:
-    print(i)
-    i += 1
-```
-
-the loop exits when:
-
-``` python
-i <= 5
-```
-
-becomes `False`, i.e., when `i` becomes `6`.
-
-Ask these questions when writing a `while` loop:
-
-1.  What makes the loop continue?
-2.  What must eventually change?
-3.  Exactly when does the loop stop?
-
-------------------------------------------------------------------------
-
-# Common Bug: Forgetting the Update
-
-``` python
-i = 1
-
-while i <= 5:
-    print(i)
-```
-
-`i` never changes.
-
-Therefore:
-
-``` python
-i <= 5
-```
-
-remains `True` forever.
-
-The program repeatedly prints `1` and never reaches the statement after
-the loop.
-
-This is an **infinite loop**.
-
-------------------------------------------------------------------------
-
-# Infinite Loops
-
-An infinite loop is a loop whose condition never becomes false.
-
-Sometimes it is accidental:
-
-``` python
-x = 10
-
-while x > 0:
-    print(x)
-```
-
-Sometimes it is intentional:
-
-``` python
-while True:
-    ...
-```
-
-Intentional infinite loops are common when the exit condition is easier
-to express **inside** the loop.
-
-------------------------------------------------------------------------
-
-# `while True`
-
-`True` never changes:
-
-``` python
-while True:
-    print("This repeats forever")
-```
-
-So the loop needs another way to exit.
-
-Python's `break` statement immediately terminates the **innermost
-loop**:
-
-``` python
-while True:
-    ...
-    if exit_condition:
-        break
-```
-
-This pattern is useful for input loops, menus, and interactive programs.
-
-------------------------------------------------------------------------
-
-# Infinite Loop with an Exit Condition
+`while True` creates an infinite loop because its condition is always
+`True`. Use `break` to terminate the loop when needed.
 
 ``` python
 count = 0
-
 while True:
     print(f"Count: {count}")
     count += 1
-
     if count == 5:
         break
 ```
@@ -336,25 +107,21 @@ Count: 3
 Count: 4
 ```
 
-`while True` says **repeat indefinitely**.
-
-`if count == 5: break` says **stop at this specific condition**.
+-   `while True` is always true.
+-   When `count == 5`, `break` terminates the loop.
 
 ------------------------------------------------------------------------
 
-# `break`
+# Using `break`
 
-`break` exits the loop immediately.
+Use `break` to terminate a loop immediately.
 
 ``` python
 i = 0
-
 while i < 10:
     print(i)
-
     if i == 5:
         break
-
     i += 1
 ```
 
@@ -367,123 +134,44 @@ while i < 10:
 5
 ```
 
-When `i == 5`, execution jumps directly to the first statement after the
-loop.
+-   When `i == 5`, `break` terminates the loop.
 
 ------------------------------------------------------------------------
 
-# Condition in `while` vs. `break`
+# Practice: `break`
 
-These two styles can express similar logic.
-
-**Condition in the loop header:**
-
-``` python
-i = 0
-
-while i < 5:
-    print(i)
-    i += 1
-```
-
-**Explicit exit condition:**
+Add consecutive integers starting from 1, and find the first integer at
+which the cumulative sum (`sum_`) reaches or exceeds 1000.
 
 ``` python
-i = 0
+sum_ = 0
 
-while True:
-    if i >= 5:
+for i in range(1, 101):
+    sum_ += i
+
+    if sum_ >= 1000:
         break
 
-    print(i)
-    i += 1
-```
-
-Prefer the first when the continuation condition is simple.
-
-Use `while True` when the exit logic naturally occurs inside the loop.
-
-------------------------------------------------------------------------
-
-# Sentinel-Controlled Loops
-
-A **sentinel** is a special input value that signals the end.
-
-Example: keep reading commands until the user enters `exit`.
-
-``` python
-command = ""
-
-while command != "exit":
-    command = input("Enter command: ")
-    print(f"You entered: {command}")
-```
-
-Here, `"exit"` is the sentinel.
-
-One subtlety: this version still prints `You entered: exit`.
-
-------------------------------------------------------------------------
-
-# Cleaner Sentinel Loop with `break`
-
-``` python
-while True:
-    command = input("Enter command: ")
-
-    if command == "exit":
-        break
-
-    print(f"You entered: {command}")
-
-print("Goodbye!")
+print("First position where the sum from 1 exceeds 1000: %d" % i)
 ```
 
 ``` text
-Enter command: hello
-You entered: hello
-Enter command: exit
-Goodbye!
+First position where the sum from 1 exceeds 1000: 45
 ```
-
-The exit condition is checked immediately after reading the input.
 
 ------------------------------------------------------------------------
 
-# Input Validation with `while`
+# Using `continue`
 
-Loops are useful when input must satisfy a condition.
-
-``` python
-number = int(input("Enter a positive integer: "))
-
-while number <= 0:
-    print("That is not positive.")
-    number = int(input("Try again: "))
-
-print("Accepted:", number)
-```
-
-The loop repeats only while the input is invalid.
-
-This is a common **validation loop** pattern.
-
-------------------------------------------------------------------------
-
-# `continue`
-
-`continue` skips the rest of the current iteration and starts the next
-one.
+When `continue`is encountered, the rest of the current iteration is skipped
+and execution proceeds to the next iteration.
 
 ``` python
 i = 0
-
 while i < 5:
     i += 1
-
     if i == 3:
         continue
-
     print(i)
 ```
 
@@ -494,41 +182,39 @@ while i < 5:
 5
 ```
 
-Unlike `break`, `continue` does **not** terminate the loop.
+-   When `i == 3`, `continue` skips to the next iteration.
 
 ------------------------------------------------------------------------
 
-# Be Careful with `continue`
+# Practice `continue`
 
-This version has a bug:
+Compute the sum from 1 to 100 while skipping multiples of 3: `1 + 2 + 4 + 5 + 7 + 8 + 10 + ...`.
 
 ``` python
-i = 0
+sum_ = 0
 
-while i < 5:
-    if i == 3:
+for i in range(1, 101):
+    if i % 3 == 0:
         continue
 
-    print(i)
-    i += 1
+    sum_ += i
+
+print("Sum from 1 to 100 excluding multiples of 3: %d" % sum_)
 ```
 
-Once `i` becomes `3`, `continue` skips `i += 1`.
-
-So `i` remains `3` forever.
-
-With `while`, make sure `continue` cannot accidentally skip the update
-needed for progress.
+``` text
+Sum from 1 to 100 excluding multiples of 3: 3367
+```
 
 ------------------------------------------------------------------------
 
-# `while`--`else`
+# Using `else` with `while`
 
-Python allows an `else` block after a loop:
+Use an `else` block to execute code after the loop terminates normally,
+without encountering `break`.
 
 ``` python
 i = 1
-
 while i <= 3:
     print(i)
     i += 1
@@ -543,159 +229,493 @@ else:
 Loop finished!
 ```
 
-The `else` block runs when the loop ends **normally** because its
-condition became false.
+-   If the loop finishes without `break`, the `else` block is executed.
 
 ------------------------------------------------------------------------
 
-# `break` Skips the Loop `else`
-
-``` python
-i = 1
-
-while i <= 3:
-    print(i)
-
-    if i == 2:
-        break
-
-    i += 1
-else:
-    print("Loop finished!")
-```
-
-``` text
-1
-2
-```
-
-Because the loop ended with `break`, the `else` block does not run.
-
-This construct is less common, but it is useful when distinguishing:
-
--   "searched everything and found nothing"
--   "stopped early because we found it"
+## Example: Rock-Paper-Scissors
 
 ------------------------------------------------------------------------
 
-# Choosing the Right Exit Strategy
+# Rock-Paper-Scissors Game
 
-```{=tex}
+### 1. Game Overview
+
+Implement a Rock-Paper-Scissors game in which the user plays against the
+computer.
+
+### 2. Main Components
+
+-   **User's choice:** The user selects rock, paper, or scissors.
+-   **Computer's choice:** The computer randomly selects rock, paper, or
+    scissors.
+-   **Result display:** Compare the two choices, determine whether the
+    user wins, loses, or draws, and display the result.
+
+### 3. Starting the Game
+
+At the start of each round, prompt the user to choose rock, paper, or
+scissors.
+
+------------------------------------------------------------------------
+
+# Rock-Paper-Scissors Game
+
+### 4. Functions to Implement
+
+-   `get_user_choice()` receives the user's input.
+-   `get_computer_choice()` randomly generates a number from 1 to 3 for
+    the computer's choice.
+-   `determine_winner()` compares the user's and computer's choices to
+    determine the winner.
+-   `print_choice()` displays each choice graphically on the screen (using
+    ASCII art)
+
+### 5. Repeating the Game
+
+After each round, ask whether the user wants to continue. Repeat the
+game until the user chooses to stop.
+
+### 6. Ending the Game
+
+When the game ends, display the total numbers of wins, losses, and
+draws.
+
+------------------------------------------------------------------------
+
+# Structure Chart for RPS Game
+
+```{=latex}
 \begin{center}
 \begin{tikzpicture}[
-  >=Latex,
-  box/.style={draw,rounded corners,minimum width=44mm,minimum height=13mm,align=center},
-  every node/.style={font=\small}
+  node distance=0.7cm and 0.1cm,
+  every node/.style={font=\scriptsize, align=center},
+  box/.style={draw, rounded corners, inner sep=4pt, minimum height=0.7cm},
+  main/.style={box, minimum width=4.2cm},
+  func/.style={box, text width=3.3cm},
+  line/.style={draw, -latex}
 ]
-\node[box] (known) at (-3,1) {Simple continuation condition};
-\node[box] (inside) at (3,1) {Exit discovered inside body};
-\node[box] (wcond) at (-3,-1) {\texttt{while condition:}};
-\node[box] (wtrue) at (3,-1) {\texttt{while True:}\\\texttt{if ...: break}};
-\draw[->,thick] (known) -- (wcond);
-\draw[->,thick] (inside) -- (wtrue);
+\node[main] (main) {\texttt{main()}\\Manage game loop and scores};
+
+\node[func, below left=of main, xshift=0.0cm] (user)
+  {\texttt{get\_user\_choice()}\\Get user input};
+\node[func, right=of user, xshift=0.0cm] (computer)
+  {\texttt{get\_computer\_choice()}\\Generate random choice};
+\node[func, right=of computer, xshift=0.0cm] (print)
+  {\texttt{print\_choice()}\\Print ASCII art};
+\node[func, right=of print, xshift=0.0cm] (winner)
+  {\texttt{determine\_winner()}\\Determine winner};
+
+\draw[line] (main) -- (user);
+\draw[line] (main) -- (computer);
+\draw[line] (main) -- (print);
+\draw[line] (main) -- (winner);
 \end{tikzpicture}
 \end{center}
 ```
-Both are valid. Choose the structure that makes the stopping rule
-easiest to understand.
+
+- `main()` manages the game loop and the win/loss/draw counts.
+- `get_user_choice()` gets user input.
+- `get_computer_choice()` generates a random choice from 1 to 3.
+- `print_choice(choice)` prints ASCII graphics for the selected
+  choice.
+- `determine_winner()` decides and returns the winner.
 
 ------------------------------------------------------------------------
 
-# Common `while` Loop Bugs
+# Data Flow Diagram for RPS Game {.shrink}
 
-Watch for:
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[
+    font=\small,
+    >=Stealth,
+    process/.style={
+        draw=blue!70!black,
+        fill=blue!10,
+        very thick,
+        minimum width=4.2cm,
+        minimum height=1.05cm,
+        align=center
+    },
+    main/.style={
+        process,
+        minimum width=4.8cm,
+        minimum height=1.3cm
+    },
+    entity/.style={
+        draw=teal!70!black,
+        fill=teal!8,
+        very thick,
+        double,
+        minimum width=2.2cm,
+        minimum height=1.0cm,
+        align=center
+    },
+    output/.style={
+        draw=violet!80!black,
+        fill=violet!8,
+        very thick,
+        double,
+        minimum width=2.2cm,
+        minimum height=1.0cm,
+        align=center
+    },
+    flow/.style={
+        ->,
+        very thick,
+        draw=orange!80!black
+    },
+    flowlabel/.style={
+        font=\scriptsize\itshape,
+        text=orange!80!black,
+        fill=white,
+        inner sep=2pt
+    }
+]
 
--   **missing initialization**
--   **wrong condition**: `<` vs. `<=`
--   **missing update**
--   **update in the wrong direction**
--   **off-by-one errors**
--   `continue` skipping the update
--   exit condition that can never become true
+% Main process
+\node[main] (main) at (0,0) {
+    \texttt{main()}\\
+    \footnotesize Manage the game loop and scores
+};
 
-When debugging, trace the variables that affect the condition.
+% Choice generation
+\node[process] (userchoice) at (-2.2,2.5) {
+    \texttt{get\_user\_choice()}\\
+    \footnotesize Get the user's choice
+};
 
-------------------------------------------------------------------------
+\node[process] (computer) at (2.2,2.5) {
+    \texttt{get\_computer\_choice()}\\
+    \footnotesize Generate a random choice
+};
 
-# Code It Yourself: Countdown
+% External input
+\node[entity] (user) at (-7.0,2.5) {
+    \textbf{User}
+};
 
-Ask the user for a positive integer and count down to zero.
+% Processing
+\node[process] (winner) at (-2.2,-2.5) {
+    \texttt{determine\_winner()}\\
+    \footnotesize Compare the two choices
+};
 
-Example:
+\node[process] (print) at (2.2,-2.5) {
+    \texttt{print\_choice()}\\
+    \footnotesize Render the selected choice
+};
 
-``` text
-Start: 5
-5
-4
-3
-2
-1
-0
-Liftoff!
+% Output
+\node[output] (screen) at (7.0,-2.5) {
+    \textbf{Screen}
+};
+
+\coordinate (main-in-left)  at ($(main.north west)!0.30!(main.north east)$);
+\coordinate (main-in-right) at ($(main.north west)!0.70!(main.north east)$);
+
+% User -> get_user_choice
+\draw[flow]
+    (user) --
+    node[flowlabel, above=16pt] {keyboard input}
+    (userchoice);
+
+% get_user_choice -> main
+\draw[flow]
+    (userchoice.south) -- ++(0,-0.5) -|
+    node[flowlabel, near end, left, yshift=4pt] {user\_choice}
+    (main-in-left);
+
+% get_computer_choice -> main
+\draw[flow]
+    (computer.south) -- ++(0,-0.5) -|
+    node[flowlabel, near end, right, yshift=4pt] {computer\_choice}
+    (main-in-right);
+
+% main -> determine_winner
+\draw[flow]
+    (main.south) -- ++(0,-0.5) -|
+    node[flowlabel, near end, above]
+        {user\_choice, computer\_choice}
+    (winner.north);
+
+% determine_winner -> main
+% Route from the LEFT side of determine_winner back to main
+\draw[flow]
+    (winner.west) -- ++(-0.7,0) |-
+    node[flowlabel, near end, left] {result}
+    (main.west);
+
+% main -> print_choice
+\draw[flow]
+    (main.south) -- ++(0,-0.5) -|
+    node[flowlabel, near end, above] {choice}
+    (print.north);
+
+% print_choice -> screen
+\draw[flow]
+    (print) --
+    node[flowlabel, above=5pt] {ASCII art}
+    (screen);
+
+% Final result
+\draw[flow]
+    (main.east) -|
+    node[flowlabel, near start, above]
+        {final wins, losses, draws}
+    (screen.north);
+
+\end{tikzpicture}
+\end{center}
 ```
 
-Use a `while` loop.
-
-What are the initialization, condition, and update?
+A data flow diagram (DFD) shows how data moves through a system, including
+where the data comes from, how it is processed, and where it goes.
 
 ------------------------------------------------------------------------
 
-# Code It Yourself: Password Attempts
-
-Keep asking for a password until either:
-
--   the user enters `"python"`, or
--   three incorrect attempts have been made.
-
-Example:
+# Program Structure of RPS Game {.shrink}
 
 ``` text
-Password: hello
-Incorrect
-Password: test
-Incorrect
-Password: python
-Access granted
-```
+main(): manage the main game logic
+|
++-- initialize wins, losses, and draws
+|
++-- repeated game loop
+|   |
+|   +-- get_user_choice(choice)
+|   +-- get_computer_choice()
+|   +-- print_choice()
+|   +-- determine_winner(user_choice, computer_choice)
+|
++-- print the final results
 
-Think carefully about the **two exit conditions**.
+```
 
 ------------------------------------------------------------------------
 
-# Code It Yourself: Running Total
+# Algorithm of RPS Game
 
-Repeatedly ask the user for a number.
+### Function Definitions
 
--   add each number to a running total;
--   stop when the user enters `0`;
--   do **not** add the sentinel `0`;
--   print the final total.
+`get_user_choice()`:
 
-Example:
+- Ask the user to choose rock, scissors, or paper.
+- Encode the choice as an integer: rock = 1, scissors = 2, paper = 3.
+- Return the encoded choice.
 
-``` text
-Number: 10
-Number: 5
-Number: -2
-Number: 0
-Total: 13
-```
+`print_choice(choice)`:
 
-This combines a sentinel, an accumulator, and an exit condition.
+- If `choice` is 1, print the rock graphic.
+- If `choice` is 2, print the scissors graphic.
+- Otherwise, print the paper graphic.
+
+`get_computer_choice()`:
+
+- Generate a random integer from 1 to 3: rock = 1, scissors = 2, paper = 3.
+- Return the generated choice.
+
+`determine_winner(user_choice, computer_choice)`:
+
+- If the choices are the same, return `0` (draw).
+- If the user has a winning combination, return `1` (user wins).
+- Otherwise, return `-1` (computer wins).
 
 ------------------------------------------------------------------------
 
-# Today
+# Rock-Paper-Scissors Game: Algorithm
 
-We learned:
+### Main Function
 
--   `while` repeats while a condition is true
--   a loop usually needs initialization, a condition, and an update
--   counters track iterations; accumulators track running results
--   every terminating loop needs a reachable exit condition
--   `while True` intentionally creates an infinite loop
--   `break` provides an explicit exit
--   `continue` skips to the next iteration
--   loop `else` runs only after normal termination
+-   Initialize the numbers of wins, losses, and draws to 0.
+-   Infinite loop:
+    -   Get the user's choice.
+    -   Randomly determine the computer's choice.
+    -   Display both choices graphically.
+    -   Use the winner-determination function to decide the winner.
+    -   Update the numbers of wins, losses, and draws.
+    -   Ask the user whether to continue.
+    -   If the user decides not to continue, terminate the loop.
+-   Print the game-ending message, including the final numbers of wins,
+    losses, and draws.
+-   Execute the main function.
 
-**Next: more repetition patterns and `for` loops.**
+------------------------------------------------------------------------
+
+## Implementation Example
+
+---
+
+# Helper Functions {.shrink}
+
+```python
+def get_user_choice():
+    print("Rock-Paper-Scissors Game")
+    print("1: Rock, 2: Scissors, 3: Paper")
+    choice = int(input("Your choice: "))
+    return choice
+
+def get_computer_choice():
+    # 1: Rock, 2: Scissors, 3: Paper
+    return random.randint(1, 3)
+
+def determine_winner(user_choice, computer_choice):
+    if user_choice == computer_choice:
+        return 0  # draw
+    elif ((user_choice == 1 and computer_choice == 2) or
+          (user_choice == 2 and computer_choice == 3) or
+          (user_choice == 3 and computer_choice == 1)):
+        return 1  # user wins
+    else:
+        return -1  # computer wins
+```
+
+---
+
+# `print_choice`
+
+``` python
+import random
+
+def print_choice(choice):
+    if choice == 1:
+        # Print the rock ASCII graphic.
+
+    elif choice == 2:
+        # Print the scissors ASCII graphic.
+
+    elif choice == 3:
+        # Print the paper ASCII graphic.
+
+```
+
+------------------------------------------------------------------------
+
+# RPS ASCII art {.shrink}
+
+```python
+print("   ______        ")
+print("--'   ___)       ")
+print("     (____)      ")
+print("     (____)      ")
+print("     (___)       ")
+print("--.__(__)        ")
+
+print("   _________     ")
+print("--'   ______)__  ")
+print("         ______) ")
+print("         _______)")
+print("         _______)")
+print("--.___________)  ")
+
+print("   ______        ")
+print("--'   ___)_____  ")
+print("         ______) ")
+print("       _________)")
+print("     (____)      ")
+print("--.__(___)       ")
+```
+
+
+------------------------------------------------------------------------
+
+# `main()` {.shrink}
+
+``` python
+def main():
+    wins, losses, draws = 0, 0, 0
+
+    while True:
+        user_choice = get_user_choice()
+        computer_choice = get_computer_choice()
+
+        print("\nYour choice:", print_choice(user_choice))
+        print("\nComputer's choice:", print_choice(computer_choice))
+
+        result = determine_winner(user_choice, computer_choice)
+        if result == 0:
+            print("It's a draw!")
+            draws += 1
+        elif result == 1:
+            print("You won!")
+            wins += 1
+        else:
+            print("The computer won!")
+            losses += 1
+
+        print(f"Current Wins/Losses/Draws: {wins}/{losses}/{draws}")
+        continue_game = input("Continue? (Y/N): ").lower()
+        if continue_game != 'y':
+            break
+
+    print(f"Game over. Final Wins/Losses/Draws: {wins}/{losses}/{draws}")
+
+if __name__ == "__main__":
+    main()
+```
+
+------------------------------------------------------------------------
+
+# Note: `if __name__ == "__main__":`
+
+### The `__name__` Variable
+
+- Every Python module has a special variable named `__name__`.
+- When a file is **run directly**, Python sets `__name__` to `"__main__"`.
+- When a file is **imported**, Python sets `__name__` to the module's name.
+- Therefore, the following condition is `True` only when the file is run
+  directly:
+
+```python
+if __name__ == "__main__":
+    main()
+```
+
+This allows `main()` to run when the file is executed, but **not when the
+file is imported**.
+
+------------------------------------------------------------------------
+
+# `if __name__ == "__main__":` Example
+
+```python
+# example.py
+
+def function_a():
+    print("Function A")
+
+def function_b():
+    print("Function B")
+
+if __name__ == "__main__":
+    function_a()
+    function_b()
+```
+
+------------------------------------------------------------------------
+
+### Running `example.py` Directly
+
+```text
+$ python example.py
+Function A
+Function B
+```
+
+`__name__` is `"__main__"`, so the two functions are called.
+
+### Importing `example.py`
+
+```python
+import example
+example.function_a()
+```
+
+```text
+Function A
+```
+
+Importing the module **does not automatically call the functions**.
+They can still be called explicitly through the module.
+
