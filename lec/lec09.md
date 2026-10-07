@@ -2,8 +2,7 @@
 subtitle: "- Lec 09: Repetition Structures (2)"
 ---
 
-# What Is a `for` Statement?
-
+# `for` statement
 
 A type of repetition statement that executes a block of code repeatedly while
 traversing the elements of a sequence object such as a list, tuple, or string.
@@ -191,7 +190,7 @@ city: New York
 
 ---
 
-# Printing with an Index
+# Iterating with an Index
 
 
 Use `enumerate()`.
@@ -209,15 +208,15 @@ for index, fruit in enumerate(fruits):
 2: cherry
 ```
 
-- `enumerate()` returns `(index, value)` pairs.
-- This is useful when an index is needed.
+- `enumerate()` produces `(index, value)` pairs.
+- This is useful when you need both the index and the value while iterating.
 
 ---
 
 # List Comprehension
 
 
-Create a list using a `for` statement.
+Create a new list by applying an expression to each item in an iterable.
 
 ```python
 squares = [x ** 2 for x in range(5)]
@@ -228,8 +227,16 @@ print(squares)
 [0, 1, 4, 9, 16]
 ```
 
-- Creates a list containing the squares of the values from `range(5)`.
+- `range(5)` produces the values `0, 1, 2, 3, 4`.
+- `x ** 2` is evaluated for each value of `x`.
+- Each result is added to the new list.
 
+Equivalent `for` loop:
+```python
+squares = []
+for x in range(5):
+    squares.append(x ** 2)
+```
 
 ---
 
@@ -260,6 +267,7 @@ Loop finished.
 
 # Example: Sum of Odd Numbers Between 500 and 1000
 
+Find the sum of all odd numbers between 500 and 1000 using a `for` loop.
 
 ```python
 sum_ = 0
@@ -276,10 +284,10 @@ Sum of odd numbers from 500 to 1000: 187500
 
 ---
 
-# Exapmple: Sum from 1 to an Input Value
+# Example: Sum from 1 to an Input Value
 
-
-Write a program that asks the user for a value and computes the sum from 1 to that value.
+Write a program that asks the user for a value and computes the sum from 1 to
+that value using a `for` loop.
 
 ```python
 sum_ = 0
@@ -470,9 +478,10 @@ for i in range(n):
 
 ---
 
-# Printing a Two-Dimensional List
+# Printing a Two-Dimensional List {.shrink}
 
-Print a two-dimensional list using nested `for` statements.
+Print the elements of a two-dimensional list row by row, with the elements of
+each row on the same line.
 
 ```python
 matrix = [
@@ -493,15 +502,14 @@ for row in matrix:
 7 8 9
 ```
 
-- The outer loop iterates over rows.
-- The inner loop iterates over values in each row.
+- The outer loop iterates over the rows.
+- The inner loop iterates over the values in each row.
 
 ---
 
-# Checkerboard Pattern Example
+# Checkerboard Pattern
 
-
-Create a checkerboard pattern using odd/even positions.
+Print an 8-by-8 checkerboard pattern by alternating `*` and `o`.
 
 ```python
 n = 8
@@ -514,28 +522,32 @@ for i in range(n):
     print()
 ```
 
-- `(i + j) % 2 == 0` selects even positions.
-- `(i + j) % 2 != 0` selects odd positions.
-- The two symbols alternate to create a checkerboard pattern.
+- `i` represents the row index, and `j` represents the column index.
+- When `i + j` is even, print `*`; otherwise, print `o`.
+- The two symbols alternate cross both rows and columns.
 
 ---
 
 # Comparing `for` and `while`
 
+Both `for` and `while` repeat a block of statements,
+but they are useful in different situations.
 
-A `for` statement has the form:
-
-```python
-for variable in range(start, stop, step):
-    statements
-```
-
-A `while` statement checks its condition. If the condition is true, it executes the statements. It continues repeating while the condition remains true.
+Use a `for` loop when iterating over a sequence or a known range of values:
 
 ```python
-variable = start
-while variable < stop:
-    statements
-    variable = variable + step
+for i in range(5):
+    print(i)
 ```
+
+Use a `while` loop when repetition depends on a condition:
+
+```python
+i = 0
+while i < 5:
+    print(i)
+    i = i + 1
+```
+
+Many loops can be written using either form, but one is often more natural.
 
