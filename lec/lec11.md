@@ -1,440 +1,822 @@
 ---
-subtitle: "- Lec 11: Aliasing, Mutability, and Cloning"
+subtitle: "- Lec 11: Strings and Dictionaries"
 ---
 
-# From Lecture 03 to Lecture 11
+# Strings and Dictionaries
 
-**Previously:** names refer to objects; assignment does not copy; mutable objects can change in place; shallow copies share nested objects.
+## Learning Objectives
 
-**Today:** predict *which* objects change, trace references through nested containers, and choose an appropriate copying strategy.
-
-- Distinguish rebinding, element replacement, and mutation.
-- Understand how nested containers share objects.
-- Compare shallow copies, deep copies, and explicit reconstruction.
-- Avoid accidental sharing when creating and passing data structures.
-
----
-
-# Three Operations That Look Similar
-
-Predict the final values of `a` and `b` in each case.
-
-```python
-# A: mutate the existing list
-a = [1, 2]
-b = a
-b.append(3)
-
-# B: rebind b to a new list
-a = [1, 2]
-b = a
-b = b + [3]
-
-# C: augmented assignment
-a = [1, 2]
-b = a
-b += [3]
-```
-
-**Question:** In which cases does `a` change?
+- Create strings and dictionaries and access their contents.
+- Apply indexing, slicing, and common string methods.
+- Explain string immutability and its implications for function calls.
+- Create, update, search, and remove dictionary entries.
+- Iterate over dictionary keys, values, and key–value pairs.
+- Build simple programs using strings and dictionaries.
 
 ---
 
-# Mutation vs. Rebinding: Answers
-
-| Operation | What happens to `b`? | Final `a` |
-|---|---|---|
-| `b.append(3)` | Mutates the shared list | `[1, 2, 3]` |
-| `b = b + [3]` | Rebinds `b` to a new list | `[1, 2]` |
-| `b += [3]` | Mutates the shared list | `[1, 2, 3]` |
-
-- For lists, `+=` extends the existing object in place.
-- `b = b + [3]` constructs a new list and changes only the binding of `b`.
-- Do not assume that `x += y` and `x = x + y` have the same effect on aliases.
+## Strings
 
 ---
 
-# Replacing an Element vs. Mutating an Element
+# What Is a String?
 
-Consider a list containing another list.
-
-```python
-original = [[10, 20], [30, 40]]
-backup = original.copy()   # shallow copy
-```
-
-Compare these two independent experiments (restart from the code above each time):
+- A **string** (`str`) is an ordered sequence of characters.
+- Enclose text in single (`'...'`) or double (`"..."`) quotation marks.
+- Triple quotes can delimit strings spanning multiple lines.
+- Like lists and tuples, strings support indexing, slicing, and iteration.
+- Unlike lists, strings are **immutable**: individual characters cannot be replaced.
 
 ```python
-# A: replace an element in backup
-backup[0] = [99, 99]
-
-# B: mutate a nested element through backup
-backup[0][0] = 99
+first = "Python"
+second = 'Programming'
+empty = ""
+multiline_message = """Hello,
+CSED101
+and Python!"""
 ```
-
-**Question:** Which experiment changes `original`?
 
 ---
 
-# Replacing vs. Mutating: Answers
+# String Indexing
 
-**A: Element replacement** changes only the outer list `backup`.
-
-```python
-original  # [[10, 20], [30, 40]]
-backup    # [[99, 99], [30, 40]]
-```
-
-**B: Nested mutation** changes the shared inner list.
+- The first character has index `0`.
+- Negative indices count backward from the end of the string.
+- An invalid index raises `IndexError`.
 
 ```python
-original  # [[99, 20], [30, 40]]
-backup    # [[99, 20], [30, 40]]
+word = "PYTHON"
+print(word[0])   # P
+print(word[2])   # T
+print(word[-1])  # N
+print(word[-2])  # O
 ```
-
-- `backup[0] = ...` replaces a reference stored in `backup`.
-- `backup[0][0] = ...` follows a reference and modifies the inner object.
 
 ---
 
-# Shallow Copy: Follow the References
-
-```python
-original = [[10, 20], [30, 40]]
-backup = original.copy()
-```
+# Visualizing String Indices
 
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[>=Latex, every node/.style={font=\small},
- namebox/.style={draw,rounded corners,fill=blue!15,minimum width=16mm,minimum height=7mm},
- outer/.style={draw,fill=teal!10,minimum width=28mm,minimum height=9mm},
- inner/.style={draw,fill=black!5,minimum width=26mm,minimum height=8mm}]
-\node[namebox] (a) at (0,1.1) {\texttt{original}};
-\node[namebox] (b) at (0,-1.1) {\texttt{backup}};
-\node[outer] (oa) at (3,1.1) {outer A};
-\node[outer] (ob) at (3,-1.1) {outer B};
-\node[inner] (i1) at (7,1.1) {\texttt{[10, 20]}};
-\node[inner] (i2) at (7,-1.1) {\texttt{[30, 40]}};
-\draw[->] (a)--(oa); \draw[->] (b)--(ob);
-\draw[->] (oa.east)--(i1.west); \draw[->] (oa.east)--(i2.west);
-\draw[->] (ob.east)--(i1.west); \draw[->] (ob.east)--(i2.west);
+\begin{tikzpicture}[x=1.05cm,y=.9cm,every node/.style={font=\small}]
+\foreach \i/\ch/\neg in {0/P/-6,1/Y/-5,2/T/-4,3/H/-3,4/O/-2,5/N/-1}{
+  \draw[thick,fill=blue!8] (\i,0) rectangle ++(1,.85);
+  \node at (\i+.5,.425) {\texttt{\ch}};
+  \node[above] at (\i+.5,.85) {\texttt{\i}};
+  \node[below] at (\i+.5,0) {\texttt{\neg}};
+}
+\node[left] at (0,1.2) {Index:};
+\node[left] at (0,-.33) {Negative index:};
 \end{tikzpicture}
 \end{center}
 ```
 
-A shallow copy creates a new **outer container**, but preserves references to its elements.
+- `word[0]` and `word[-6]` both return `'P'`.
+- `word[5]` and `word[-1]` both return `'N'`.
 
 ---
 
-# How Deep Does a Shallow Copy Go?
+# String Slicing
 
-A shallow copy duplicates **one container level**, regardless of nesting depth.
+- `text[start:stop]` returns a substring.
+- The character at `start` is included; the character at `stop` is excluded.
+- Omitting a boundary means the beginning or end of the string.
+- The optional third component specifies a step.
 
 ```python
-a = [[[1, 2]], [3, 4]]
-b = a.copy()
-
-print(a is b)          # False
-print(a[0] is b[0])    # True
-print(a[0][0] is b[0][0])  # True
+text = "Programming"
+print(text[0:4])  # Prog
+print(text[4:])   # ramming
+print(text[:3])   # Pro
+print(text[::2])  # Pormig
+print(text[::-1]) # gnimmargorP
 ```
-
-The term *shallow* describes the copying operation, not the depth of the original data structure.
 
 ---
 
-# Deep Copy: Copying Nested Mutable Objects
+# Visualizing String Slicing
 
-```python
-import copy
-
-a = [[10, 20], [30, 40]]
-b = copy.deepcopy(a)
-b[0][0] = 99
-
-print(a)             # [[10, 20], [30, 40]]
-print(b)             # [[99, 20], [30, 40]]
-print(a[0] is b[0])  # False
-```
-
-- `copy.deepcopy()` recursively copies the contained objects as needed.
-- Immutable objects may be reused rather than duplicated.
-- Deep copying does **not** guarantee that every object has a distinct identity; some objects are intentionally shared or use custom copying behavior.
-
----
-
-# Deep Copy: Reference Diagram
+The slice `text[1:4]` selects characters at indices `1`, `2`, and `3`.
 
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[>=Latex, every node/.style={font=\small},
- namebox/.style={draw,rounded corners,fill=blue!15,minimum width=14mm,minimum height=7mm},
- outer/.style={draw,fill=teal!10,minimum width=25mm,minimum height=9mm},
- inner/.style={draw,fill=black!5,minimum width=24mm,minimum height=8mm}]
-\node[namebox] (a) at (0,1.3) {\texttt{a}};
-\node[namebox] (b) at (0,-1.3) {\texttt{b}};
-\node[outer] (oa) at (2.6,1.3) {outer A};
-\node[outer] (ob) at (2.6,-1.3) {outer B};
-\node[inner] (a1) at (6,1.9) {\texttt{[10, 20]}};
-\node[inner] (a2) at (6,.7) {\texttt{[30, 40]}};
-\node[inner] (b1) at (6,-.7) {\texttt{[10, 20]}};
-\node[inner] (b2) at (6,-1.9) {\texttt{[30, 40]}};
-\draw[->] (a)--(oa); \draw[->] (b)--(ob);
-\draw[->] (oa.east)--(a1.west); \draw[->] (oa.east)--(a2.west);
-\draw[->] (ob.east)--(b1.west); \draw[->] (ob.east)--(b2.west);
+\begin{tikzpicture}[x=1.15cm,y=.9cm,every node/.style={font=\small}]
+\foreach \i/\ch in {0/P,1/Y,2/T,3/H,4/O,5/N}{
+  \draw[thick,fill=blue!7] (\i,0) rectangle ++(1,.85);
+  \node at (\i+.5,.425) {\texttt{\ch}};
+  \node[above] at (\i+.5,.85) {\texttt{\i}};
+}
+\draw[red!75!black,very thick] (1,-.03) rectangle (4,.88);
+\node[below] at (2.5,-.15) {\texttt{word[1:4] == "YTH"}};
 \end{tikzpicture}
 \end{center}
 ```
 
-For this nested-list example, the outer lists **and** their inner lists are distinct.
+- The slice returns a **new string**; it does not modify the original.
 
 ---
 
-# Deep Copy Preserves Internal Sharing
+# Strings and Lists: Similar Operations
 
-Deep copying does not blindly create a new object for *every reference*.
+Indexing and slicing work similarly for both types.
 
 ```python
-import copy
+numbers = [10, 20, 30, 40, 50]
+print(numbers[0])    # 10
+print(numbers[1:3])  # [20, 30]
 
-shared = [1, 2]
-a = [shared, shared]
-b = copy.deepcopy(a)
-
-print(a[0] is a[1])  # True
-print(b[0] is b[1])  # True
-print(a[0] is b[0])  # False
+text = "ABCDE"
+print(text[0])       # A
+print(text[1:3])     # BC
 ```
 
-- The original contains **two references to the same inner list**.
-- The copy contains **two references to one new inner list**.
-- `deepcopy()` remembers objects it has already copied, preserving this relationship.
+- Indexing a string returns a one-character string.
+- Slicing a string returns a string; slicing a list returns a list.
 
 ---
 
-# A Common Trap: Repeated Rows
+# Concatenation and Repetition
 
-We want a 3-by-4 grid initially filled with zeros.
+- `+` concatenates strings into a new string.
+- `*` repeats a string a specified number of times.
+- Neither operation modifies the original string.
 
 ```python
-grid = [[0] * 4] * 3
-
-grid[0][0] = 1
-print(grid)
+first = "Hello"
+second = " World"
+print(first + second)  # Hello World
+print("Hi! " * 3)      # Hi! Hi! Hi! 
+print(first)           # Hello
 ```
-
-**Predict the output.** Does only the first row change?
 
 ---
 
-# Repeated Rows: What Went Wrong?
+# String Length and Membership
+
+- `len(text)` returns the number of characters.
+- `in` checks whether a substring occurs in a string.
+- String membership tests are case-sensitive.
 
 ```python
-print(grid)
-# [[1, 0, 0, 0],
-#  [1, 0, 0, 0],
-#  [1, 0, 0, 0]]
+text = "Python Programming"
+print(len(text))              # 18
+print("Python" in text)       # True
+print("python" in text)       # False
+print("Java" not in text)     # True
 ```
-
-`[[0] * 4] * 3` repeats the **reference** to one inner list three times.
-
-Create each row separately:
-
-```python
-grid = [[0] * 4 for _ in range(3)]
-grid[0][0] = 1
-print(grid)
-# [[1, 0, 0, 0],
-#  [0, 0, 0, 0],
-#  [0, 0, 0, 0]]
-```
-
-A list comprehension evaluates `[0] * 4` separately for each row.
 
 ---
 
-# Copying a Two-Dimensional List
+# Iterating over a String
 
-For a matrix whose rows are lists, we can copy each row explicitly:
-
-```python
-matrix = [[1, 2], [3, 4]]
-clone = [row.copy() for row in matrix]
-
-clone[0][0] = 99
-print(matrix)  # [[1, 2], [3, 4]]
-```
-
-- This creates a new outer list and a new list for each row.
-- It is sufficient **when row elements are immutable or otherwise need not be copied**.
-- If rows contain additional mutable objects, those objects are still shared.
-
----
-
-# An Immutable Container Can Hold Mutable Objects
-
-A tuple cannot replace its elements, but its elements can reference mutable objects.
+A `for` loop visits the characters of a string in order.
 
 ```python
-t = ([1, 2], [3, 4])
-t[0].append(9)
-print(t)  # ([1, 2, 9], [3, 4])
+word = "CODE"
+for ch in word:
+    print(ch)
 ```
 
-Contrast these operations:
-
-```python
-t[0] = [5, 6]  # TypeError: tuple item assignment
-```
-
-- Tuple immutability protects the tuple's **stored references**.
-- It does not make referenced lists immutable.
-
----
-
-# Function Boundaries: Who Owns the List?
-
-```python
-def add_score(scores, score):
-    scores.append(score)
-
-results = [80, 90]
-add_score(results, 100)
-print(results)  # [80, 90, 100]
-```
-
-The function modifies the caller's list because its parameter refers to the same object.
-
-If the function should leave the input unchanged:
-
-```python
-def with_score(scores, score):
-    result = scores.copy()
-    result.append(score)
-    return result
-```
-
-**Design question:** Should a function modify its input or return a modified copy? Make that contract explicit.
-
----
-
-# A Copy at a Function Boundary May Be Insufficient
-
-```python
-def update_first_row(matrix):
-    result = matrix.copy()
-    result[0][0] = 99
-    return result
-
-original = [[1, 2], [3, 4]]
-updated = update_first_row(original)
-print(original)  # [[99, 2], [3, 4]]
-```
-
-Although the function returns a new outer list, it still mutates the caller's inner list.
-
-**Fix for a two-dimensional list of numbers:**
-
-```python
-result = [row.copy() for row in matrix]
-```
-
-Or use `copy.deepcopy(matrix)` when recursive copying is appropriate.
-
----
-
-# Choosing a Copying Strategy
-
-| Goal | Typical approach |
-|---|---|
-| Share one object intentionally | `b = a` |
-| Independent outer list | `b = a.copy()` |
-| Independent rows in a numeric matrix | `[row.copy() for row in a]` |
-| Recursively copy nested mutable data | `copy.deepcopy(a)` |
-
-- A deep copy can require more time and memory than a shallow copy.
-- Copy only the levels that must be independent.
-- Sometimes sharing is intentional and desirable.
-
----
-
-# Exercise: Predict the Output
-
-```python
-import copy
-
-a = [[1], [2]]
-b = a.copy()
-c = copy.deepcopy(a)
-
-b[0].append(9)
-b[1] = [8]
-c[0].append(7)
-
-print(a)
-print(b)
-print(c)
-```
-
-For each modification, identify the object that changes before predicting the output.
-
----
-
-# Exercise: Answer
+Output:
 
 ```text
-[[1, 9], [2]]
-[[1, 9], [8]]
-[[1, 7], [2]]
+C
+O
+D
+E
 ```
 
-- `b[0].append(9)` changes an inner list shared by `a` and `b`.
-- `b[1] = [8]` replaces an element only in `b`'s outer list.
-- `c[0].append(7)` changes an inner list created by `deepcopy()`.
+- Use `range(len(word))` when you also need character indices.
 
 ---
 
-# Exercise: Find and Fix the Bug
+# Example: Reversing a String
 
-A function is intended to return a new grid with one cell changed, leaving the input grid unchanged.
+Write a program that reads a string and prints its characters in reverse order.
 
 ```python
-def mark_cell(grid, row, col):
-    result = grid.copy()
-    result[row][col] = "X"
-    return result
+text = input("Enter a string: ")
+reversed_text = ""
+
+for i in range(len(text) - 1, -1, -1):
+    reversed_text += text[i]
+
+print("Reversed:", reversed_text)
 ```
 
-1. Explain why the function does not satisfy its requirement.
-2. Fix it for a two-dimensional list of strings.
-3. Would the same fix be sufficient if each cell contained a mutable list?
+- The loop starts at the last valid index and moves backward.
+- Alternatively, `text[::-1]` produces the reversed string.
 
 ---
 
-# Exercise: Solution
+# String Immutability
+
+A string's existing characters cannot be changed by index assignment.
 
 ```python
-def mark_cell(grid, row, col):
-    result = [line.copy() for line in grid]
-    result[row][col] = "X"
-    return result
+word = "hello"
+# word[0] = "H"  # TypeError
+word = "H" + word[1:]
+print(word)  # Hello
 ```
 
-- Each row is now a distinct list, so replacing a cell does not change the original grid.
-- If cells contain mutable lists, this still shares the cell objects; a deeper copy may be required **if the function mutates those cells**.
-- The required level of copying depends on the operations the program will perform.
+- `word[0] = "H"` attempts to modify the existing string.
+- Concatenation creates a new string, and assignment makes `word` refer to it.
 
 ---
 
-# Recap: Reason About Objects, Not Just Variables
+# Visualizing String Immutability
 
-When analyzing a program with mutable data:
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small},>=stealth]
+\node[draw,rounded corners,fill=gray!10,minimum width=1.5cm,minimum height=.65cm] (var) at (0,0) {\texttt{word}};
+\node[draw,fill=blue!8,minimum width=2.4cm,minimum height=.65cm] (old) at (4,1) {\texttt{"hello"}};
+\node[draw,fill=green!10,minimum width=2.4cm,minimum height=.65cm] (new) at (4,-1) {\texttt{"Hello"}};
+\draw[->,thick,gray,dashed] (var.east) -- (old.west);
+\draw[->,thick,blue!70!black] (var.east) -- (new.west);
+\node[right] at (5.4,1) {old object};
+\node[right] at (5.4,-1) {new object};
+\end{tikzpicture}
+\end{center}
+```
 
-1. Identify **which names refer to the same object**.
-2. Distinguish **rebinding**, **element replacement**, and **in-place mutation**.
-3. For nested containers, trace **references at each level**.
-4. Choose a copying strategy based on **which objects must remain independent**.
+- After `word = "H" + word[1:]`, `word` refers to a different string object.
+- The original string object is not modified.
 
-**Key principle:** A new outer container does not necessarily mean independent contents.
+---
+
+# String Methods: Changing Letter Case
+
+String methods return **new strings**; they do not modify the original.
+
+```python
+text = "Python Programming"
+print(text.upper())       # PYTHON PROGRAMMING
+print(text.lower())       # python programming
+print(text.capitalize())  # Python programming
+print(text.title())       # Python Programming
+print(text.swapcase())    # pYTHON pROGRAMMING
+print(text)               # Python Programming
+```
+
+---
+
+# String Methods: Checking Letter Case
+
+- `isupper()` returns `True` if the string contains at least one letter and
+  all its letters are uppercase.
+- `islower()` similarly checks for lowercase characters.
+- These methods return Boolean values.
+
+```python
+print("HELLO".isupper())  # True
+print("hello".isupper())  # False
+print("Hello".islower())  # False
+print("hello".islower())  # True
+```
+
+---
+
+# Splitting a String
+
+- `split(separator)` divides a string at all occurrences of the separator.
+- The result is a **list of strings**.
+- Without an argument, `split()` separates at whitespace characters 
+  (spaces, tabs, or newlines).
+
+```python
+date = "2026/10/13"
+parts = date.split("/")
+print(parts)     # ['2026', '10', '13']
+print(parts[0])  # 2026
+
+words = "Python is fun\nIsn't it?".split()
+print(words)     # ['Python', 'is', 'fun', "Isn't", 'it?']
+```
+
+---
+
+# Example: Formatting a Date {.shrink}
+
+Read a date in `YYYY/MM/DD` format and display it as `YYYY-MM-DD`.
+
+```python
+date = input("Enter a date (YYYY/MM/DD): ")
+parts = date.split("/")
+
+print(f"{parts[0]}-{parts[1]}-{parts[2]}")
+```
+
+Example interaction:
+
+```text
+Enter a date (YYYY/MM/DD): 2026/10/13
+2026-10-13
+```
+
+- This example assumes the user enters exactly three components.
+- `split("/")` returns a list, which can be accessed by index.
+
+---
+
+# Example: Converting Letter Case
+
+Write a function that converts uppercase letters to lowercase and vice versa.
+
+```python
+def convert_case(text):
+    converted = ""
+    for ch in text:
+        if ch.islower():
+            converted += ch.upper()
+        elif ch.isupper():
+            converted += ch.lower()
+        else:
+            converted += ch
+    return converted
+
+print(convert_case("Hello World!"))  # hELLO wORLD!
+```
+
+---
+
+# Passing Strings to Functions
+
+- A function parameter initially refers to the object passed by the caller.
+- Reassigning a parameter does not reassign the caller's variable.
+- Since strings are immutable, `+=` creates a new string instead of changing the existing one.
+
+```python
+def add_suffix(text):
+    text += " World"
+    print("Inside:", text)
+
+message = "Hello"
+add_suffix(message)          # Inside: Hello World
+print("Outside:", message)  # Outside: Hello
+```
+
+---
+
+# Comparing Mutable Lists and Immutable Strings {.shrink}
+
+```python
+def modify_list(values):
+    values.append(4)
+
+def modify_string(text):
+    text += " World"
+
+numbers = [1, 2, 3]
+message = "Hello"
+
+modify_list(numbers)
+modify_string(message)
+
+print(numbers)  # [1, 2, 3, 4]
+print(message)  # Hello
+```
+
+- `append()` mutates the list shared by the caller and function.
+- `+=` rebinds the local string parameter to a new string.
+
+---
+
+## Dictionaries
+
+---
+
+# What Is a Dictionary?
+
+- A **dictionary** (`dict`) stores associations between **keys** and **values**.
+- Each entry has the form `key: value`.
+- Enclose entries in braces (`{}`), separated by commas.
+- Dictionaries are **mutable**: entries can be added, updated, and removed.
+- Unlike list indices, dictionary keys identify values by meaning.
+
+```python
+student = {"id": 1000, "name": "Alice", "major": "CSE"}
+print(student["name"])  # Alice
+```
+
+---
+
+# Creating Dictionaries
+
+```python
+student = {
+    "id": 1000,
+    "name": "Alice",
+    "major": "Computer Science"
+}
+empty = {}
+
+print(student)
+print(empty)  # {}
+```
+
+- Keys can be immutable values (e.g., int, str, tuples of int or str).
+- Each key is unique; values need not be unique.
+- Python dictionaries preserve **insertion order** (Python 3.7+).
+
+---
+
+# Visualizing Key–Value Pairs
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small},>=stealth]
+\foreach \y/\k/\v in {2/id/1000,1/name/Alice,0/major/CSE}{
+  \node[draw,fill=blue!8,minimum width=2.2cm,minimum height=.65cm] (key\y) at (0,\y) {\texttt{\k}};
+  \node[draw,fill=green!8,minimum width=2.8cm,minimum height=.65cm] (val\y) at (5,\y) {\texttt{\v}};
+  \draw[->,thick] (key\y.east) -- (val\y.west);
+}
+\node[above] at (0,2.4) {Keys};
+\node[above] at (5,2.4) {Values};
+\end{tikzpicture}
+\end{center}
+```
+
+- Each key maps to exactly one value.
+- Access a value using its key, not its position.
+
+---
+
+# Accessing Dictionary Values
+
+Use square brackets with a key to retrieve the associated value.
+
+```python
+student = {"id": 1000, "name": "Alice", "major": "CSE"}
+
+print(student["id"])     # 1000
+print(student["name"])   # Alice
+print(student["major"])  # CSE
+print(student["age"])    # KeyError
+```
+
+- `student["name"]` looks up the key `"name"`.
+- Accessing a nonexistent key with `[]` raises `KeyError`.
+
+---
+
+# Adding and Updating Entries
+
+- Assignment to a **new key** adds an entry.
+- Assignment to an **existing key** replaces its value.
+
+```python
+student = {"id": 1000, "name": "Alice"}
+
+student["major"] = "CSE"  # Add a new entry
+student["name"] = "Bob"   # Update an existing entry
+
+print(student)
+# {'id': 1000, 'name': 'Bob', 'major': 'CSE'}
+```
+
+---
+
+# Removing Dictionary Entries
+
+- `del data[key]` removes the specified entry; a missing key raises `KeyError`.
+- `pop(key)` removes an entry **and returns its value**.
+- `clear()` removes all entries.
+
+```python
+scores = {"Alice": 90, "Bob": 85, "Cara": 95}
+
+del scores["Bob"]
+print(scores)  # {'Alice': 90, 'Cara': 95}
+
+removed = scores.pop("Alice")
+print(removed) # 90
+
+scores.clear()
+print(scores)  # {}
+```
+
+---
+
+# Safe Lookup with `get()`
+
+- `data.get(key)` returns the associated value if the key exists.
+- If the key is absent, it returns `None` by default.
+- `data.get(key, default)` returns the specified default instead.
+
+```python
+student = {"name": "Alice", "major": "CSE"}
+
+print(student.get("name"))           # Alice
+print(student.get("age"))            # None
+print(student.get("age", "Unknown")) # Unknown
+# print(student["age"])             # KeyError
+```
+
+---
+
+# Checking Whether a Key Exists
+
+- `key in dictionary` tests whether the `dictionary` contains the **key**.
+- It does not search the values.
+
+```python
+student = {"name": "Alice", "major": "CSE"}
+
+print("name" in student)    # True
+print("Alice" in student)   # False
+print("age" not in student) # True
+```
+
+- Good practice: Use membership tests before operations that require an existing key.
+
+---
+
+# Dictionary Views: `keys()`, `values()`, `items()`
+
+```python
+scores = {"Alice": 90, "Bob": 85}
+
+print(scores.keys())
+# dict_keys(['Alice', 'Bob'])
+
+print(scores.values())
+# dict_values([90, 85])
+
+print(scores.items())
+# dict_items([('Alice', 90), ('Bob', 85)])
+```
+
+- `keys()` provides a view of the keys.
+- `values()` provides a view of the values.
+- `items()` provides a view of `(key, value)` tuples.
+
+---
+
+# Dictionary Views Are Not Lists
+
+- A **view** reflects changes made to the dictionary.
+- It can be iterated over, but cannot be indexed like a list.
+- Use `list()` to convert a dictionary view into a list.
+
+```python
+scores = {"Alice": 90, "Bob": 85}
+names = scores.keys()
+print(list(names))  # ['Alice', 'Bob']
+
+scores["Cara"] = 95
+print(list(names))  # ['Alice', 'Bob', 'Cara']
+```
+
+---
+
+# Recap: Iterating over Dictionary Keys
+
+A `for` loop over a dictionary visits its keys in insertion order.
+
+```python
+scores = {"Alice": 90, "Bob": 85, "Cara": 95}
+
+for name in scores:
+    print(name, scores[name])
+```
+
+Output:
+
+```text
+Alice 90
+Bob 85
+Cara 95
+```
+
+---
+
+# Recap: Iterating over Key–Value Pairs
+
+Use `items()` when both the key and value are needed.
+
+```python
+scores = {"Alice": 90, "Bob": 85, "Cara": 95}
+
+for name, score in scores.items():
+    print(f"{name}: {score}")
+```
+
+- Each element produced by `items()` is a two-element tuple.
+- Tuple unpacking assigns its first element to `name` and second to `score`.
+
+---
+
+# Example: Student Records
+
+A list of dictionaries can represent multiple students.
+
+```python
+students = [
+    {"name": "Alice", "age": 20, "major": "CSE"},
+    {"name": "Bob", "age": 21, "major": "Math"}
+]
+
+for student in students:
+    print(student["name"], student["major"])
+```
+
+Output:
+
+```text
+Alice CSE
+Bob Math
+```
+
+---
+
+# Visualizing a List of Dictionaries
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\small},>=stealth]
+\node[draw,fill=gray!10,minimum width=1.7cm,minimum height=.65cm] (lst) at (0,0) {\texttt{students}};
+\node[draw,fill=blue!8,minimum width=2.1cm,minimum height=.8cm] (a) at (4,1) {\texttt{students[0]}};
+\node[draw,fill=blue!8,minimum width=2.1cm,minimum height=.8cm] (b) at (4,-1) {\texttt{students[1]}};
+\draw[->,thick] (lst.east) -- (a.west);
+\draw[->,thick] (lst.east) -- (b.west);
+\node[right] at (5.25,1) {\texttt{\{name: Alice, age: 20\}}};
+\node[right] at (5.25,-1) {\texttt{\{name: Bob, age: 21\}}};
+\end{tikzpicture}
+\end{center}
+```
+
+- The outer list stores student records.
+- Each dictionary associates field names with their values.
+
+---
+
+# Example: Adding and Removing Students {.shrink}
+
+```python
+students = []
+
+def add_student():
+    name = input("Name: ")
+    age = int(input("Age: "))
+    major = input("Major: ")
+    students.append({"name": name, "age": age,
+                     "major": major})
+
+def remove_student(name):
+    for student in students:
+        if student["name"] == name:
+            students.remove(student)
+            return True
+    return False
+```
+
+- `add_student()` creates a dictionary and appends it to the list.
+- `remove_student()` searches for a matching name and removes the record.
+- This example assumes names uniquely identify students.
+
+---
+
+# Example: Displaying Students
+
+```python
+def print_students(students):
+    if not students:
+        print("No students registered.")
+        return
+
+    for student in students:
+        print(f"Name: {student['name']}, "
+              f"Age: {student['age']}, "
+              f"Major: {student['major']}")
+```
+
+- The function receives a list of student dictionaries.
+- Each iteration accesses the fields of one student.
+
+---
+
+# Example: A Simple Dictionary-Based Glossary {.shrink}
+
+Build a glossary that lets users look up definitions and add new terms.
+
+```python
+glossary = {
+    "variable": "A name referring to a value",
+    "loop": "A statement that repeats code"
+}
+
+def search_term():
+    term = input("Term to search: ")
+    if term in glossary:
+        print(glossary[term])
+    else:
+        print("Term not found.")
+
+def add_term():
+    term = input("New term: ")
+    definition = input("Definition: ")
+    glossary[term] = definition
+```
+
+---
+
+# Example: Glossary Menu {.shrink}
+
+```python
+def main():
+    while True:
+        print("1. List  2. Add  3. Search  4. Delete  0. Exit")
+        choice = input("Choice: ")
+        if choice == "1":
+            for term, meaning in glossary.items():
+                print(f"{term}: {meaning}")
+        elif choice == "2":
+            add_term()
+        elif choice == "3":
+            search_term()
+        elif choice == "4":
+            term = input("Term to delete: ")
+            if term in glossary:
+                del glossary[term]
+            else:
+                print("Term not found.")
+        elif choice == "0":
+            break
+        else:
+            print("Invalid choice.")
+
+if __name__ == "__main__":
+    main()
+```
+
+---
+
+# Example: Managing Test Scores {.shrink}
+
+Use a dictionary to associate student names with their scores.
+
+```python
+scores = {}
+while True:
+    name = input("Student name (or 'exit'): ")
+    if name.lower() == "exit":
+        break
+    scores[name] = float(input("Score: "))
+
+if scores:
+    average = sum(scores.values()) / len(scores)
+    highest = max(scores.values())
+    lowest = min(scores.values())
+    print(f"Average: {average:.2f}")
+    print(f"Highest: {highest:.2f}")
+    print(f"Lowest: {lowest:.2f}")
+```
+
+- The dictionary provides direct access to a score using a student's name.
+- The example assumes each name uniquely identifies a student.
+
+---
+
+# Dictionary Methods: Summary
+
+| Operation | Purpose |
+|---|---|
+| `d[key]` | Access a value (raises `KeyError` if absent) |
+| `d.get(key, default)` | Access a value with a fallback |
+| `d[key] = value` | Add or update an entry |
+| `del d[key]` | Delete an entry |
+| `d.pop(key)` | Remove an entry and return its value |
+| `d.clear()` | Remove all entries |
+| `d.keys()` | View the keys |
+| `d.values()` | View the values |
+| `d.items()` | View key–value tuples |
+
+---
+
+# Comparing Strings, Lists, Tuples, and Dictionaries
+
+| Property | String | List | Tuple | Dictionary |
+|---|:---:|:---:|:---:|:---:|
+| Ordered | Yes | Yes | Yes | Yes* |
+| Mutable | No | Yes | No | Yes |
+| Access by integer index | Yes | Yes | Yes | No |
+| Access by key | No | No | No | Yes |
+| Supports iteration | Yes | Yes | Yes | Yes |
+
+*Dictionaries preserve insertion order only in Python 3.7 and later.*
+
+- Choose a **string** for text, a **list** for a mutable sequence, a **tuple**
+  for an immutable sequence, and a **dictionary** for key–value associations.
+
+---
+
+# Summary
+
+- Strings are immutable sequences of characters.
+- Indexing, slicing, concatenation, and methods allow strings to be processed without changing existing string objects.
+- Dictionaries are mutable collections of unique keys mapped to values.
+- Use `get()` for lookup with a fallback and `items()` to iterate over key–value pairs.
+- Lists of dictionaries provide a convenient way to represent collections of records.
+
