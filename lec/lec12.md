@@ -27,15 +27,8 @@ header-includes:
 
 - Variables store data while a program is running.
 - A **file** allows a program to save data for later use.
-- File input reads previously stored data into a program.
-- File output saves data produced by a program.
-
-```python
-name = input("Enter your name: ")  # console input
-print(name)                         # console output
-```
-
-- We will learn how to replace or supplement console I/O with file I/O.
+  - File input reads previously stored data from a file into a program.
+  - File output saves data produced by a program to a file.
 
 ---
 
@@ -92,51 +85,53 @@ A typical file operation has three steps:
 
 # Opening a File
 
-Use `open(filename, mode)` to obtain a **file object**.
+Use `open(filename, mode, encoding)` to obtain a **file object**.
 
 ```python
-file = open("notes.txt", "r", encoding="utf-8")
-content = file.read()
-file.close()
+file_ = open("notes.txt", "r", encoding="utf-8")
+content = file_.read()
+file_.close()
 ```
 
-- `"notes.txt"` identifies the file to open.
+- `"notes.txt"` is the filename of the file to open.
 - `"r"` requests **read mode**.
-- `encoding="utf-8"` specifies how text is decoded.
-- `file` refers to the opened file object.
+- `encoding="utf-8"` specifies how text is represented in the file.
+  - We will use UTF-8 encoding throughout this course.
+- Variable `file_` holds reference to the opened file object.
 - Reading a nonexistent file raises `FileNotFoundError`.
 
 ---
 
 # File Opening Modes
 
-| Mode | Purpose | Existing file | Missing file |
-|:---:|---|---|---|
-| `"r"` | Read text | Opens | Error |
-| `"w"` | Write text | **Erases old contents** | Creates |
-| `"a"` | Append text | Preserves old contents | Creates |
-| `"x"` | Create new file | Error | Creates |
-
-- The default mode is `"r"`.
-- Add `"b"` for binary data, e.g., `"rb"` or `"wb"`.
-- Add `"+"` for reading and writing, e.g., `"r+"`.
+| Mode | Description | If the file does not exist |
+|:-:|----------|------|
+| `"r"`  | **Read** an existing file. This is the default mode. | Raises `FileNotFoundError`. |
+| `"w"`  | **Write** to a file. If it already exists, its contents are erased when opened. | Creates a new file. |
+| `"r+"` | **Read and write** mode. | Raises `FileNotFoundError`. |
+| `"a"`  | **Append** data to the end of a file without erasing existing contents. | Creates a new file. |
+| `"x"`  | **Create** a new file, but refuse to overwrite an existing one. | Creates a new file. |
 
 ---
 
 # Caution: Write Mode Overwrites Files
 
 ```python
-file = open("notes.txt", "w", encoding="utf-8")
-file.write("First line\n")
-file.close()
+file_ = open("notes.txt", "w", encoding="utf-8")
+file_.write("First line\n")
+file_.close()
 ```
 
 Running this code a second time **replaces** the previous file contents.
 
+---
+
+# Caution: Write Mode Overwrites Files - Use Append Mode Instead
+
 ```python
-file = open("notes.txt", "a", encoding="utf-8")
-file.write("Another line\n")
-file.close()
+file_ = open("notes.txt", "a", encoding="utf-8")
+file_.write("Another line\n")
+file_.close()
 ```
 
 - Append mode adds text at the **end** of an existing file.
@@ -144,209 +139,62 @@ file.close()
 
 ---
 
-# Reading an Entire File: `read()`
-
-Suppose `message.txt` contains:
-
-```text
-Hello
-Python
-```
-
-Read the entire file into one string:
-
-```python
-with open("message.txt", "r", encoding="utf-8") as file:
-    content = file.read()
-
-print(repr(content))  # 'Hello\nPython\n'
-```
-
-- `read()` returns a string containing the remaining file contents.
-- Newline characters (`\n`) are included.
-- Reading the entire file may use substantial memory for large files.
-
----
-
-# Reading One Line: `readline()`
-
-```python
-with open("message.txt", "r", encoding="utf-8") as file:
-    first = file.readline()
-    second = file.readline()
-    third = file.readline()
-
-print(repr(first))   # 'Hello\n'
-print(repr(second))  # 'Python\n'
-print(repr(third))   # ''
-```
-
-- Each call reads the **next line**.
-- The newline character is retained if present.
-- At the end of the file, `readline()` returns the empty string `""`.
-
----
-
-# Reading Position and End of File
-
-The file object keeps track of the current reading position.
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=1.7cm,y=.9cm,every node/.style={font=\small}]
-\foreach \x/\s in {0/{Hello\textbackslash n},1/{Python\textbackslash n},2/{End of file}}{
- \draw[thick,fill=blue!7] (\x,0) rectangle ++(1.45,.9);
- \node at (\x+.725,.45) {\texttt{\s}};
-}
-\draw[->,red!70!black,thick] (1.73,1.6)--(1.73,1.02);
-\node[above,red!70!black] at (1.73,1.6) {After first \texttt{readline()}};
-\end{tikzpicture}
-\end{center}
-```
-
-- A second call to `readline()` continues where the first call stopped.
-- Once the end is reached, further reads return `""`.
-
----
-
-# Reading Every Line with `while`
-
-```python
-with open("message.txt", "r", encoding="utf-8") as file:
-    while True:
-        line = file.readline()
-        if line == "":
-            break
-        print(line, end="")
-```
-
-- The loop continues until `readline()` reaches the end of the file.
-- `end=""` avoids adding another newline when the line already contains one.
-- This works for files with any number of lines.
-
----
-
-# Reading Every Line with `for`
-
-A `for` loop provides a simpler way to read a text file line by line.
-
-```python
-with open("message.txt", "r", encoding="utf-8") as file:
-    for line in file:
-        print(line, end="")
-```
-
-- The file object is **iterable**.
-- Each iteration produces the next line.
-- The loop stops automatically at the end of the file.
-- This is usually preferable to repeatedly calling `readline()`.
-
----
-
-# Reading All Lines: `readlines()`
-
-```python
-with open("message.txt", "r", encoding="utf-8") as file:
-    lines = file.readlines()
-
-print(lines)  # ['Hello\n', 'Python\n']
-```
-
-- `readlines()` returns a **list of strings**.
-- Each element represents one line, including its newline if present.
-- The entire list is stored in memory.
-
-```python
-for line in lines:
-    print(line, end="")
-```
-
----
-
-# Comparing File Reading Methods
-
-| Method | Result | Typical use |
-|---|---|---|
-| `read()` | One string | Small files; whole text |
-| `readline()` | One line as a string | Manual line-by-line control |
-| `readlines()` | List of strings | Store all lines for later processing |
-| `for line in file` | One line per iteration | Process files incrementally |
-
-- All methods read from the **current position**.
-- Choose the method based on how the program will use the data.
-
----
-
-# Writing Text with `write()`
-
-```python
-with open("greeting.txt", "w", encoding="utf-8") as file:
-    file.write("Hello\n")
-    file.write("Python\n")
-```
-
-The file now contains:
-
-```text
-Hello
-Python
-```
-
-- `write()` writes a string to the file.
-- It **does not automatically add a newline**.
-- Use `\n` when you want to start a new line.
-
----
-
-# Writing Multiple Strings: `writelines()`
-
-```python
-lines = ["Alice\n", "Bob\n", "Charlie\n"]
-
-with open("names.txt", "w", encoding="utf-8") as file:
-    file.writelines(lines)
-```
-
-- `writelines()` writes the strings from an iterable in order.
-- It does **not** add newline characters automatically.
-
-```python
-with open("names.txt", "w", encoding="utf-8") as file:
-    file.writelines(["Alice", "Bob", "Charlie"])
-# File contents: AliceBobCharlie
-```
-
----
-
-# Closing Files with `close()`
-
-```python
-file = open("output.txt", "w", encoding="utf-8")
-file.write("Saved!\n")
-file.close()
-```
-
-- `close()` releases resources associated with the file.
-- Closing a writable file also flushes buffered output.
-- If an error occurs before `close()`, it may never execute.
-
-**Preferred approach:** use `with` to manage the file automatically.
-
----
-
 # The `with` Statement
 
-```python
-with open("output.txt", "w", encoding="utf-8") as file:
-    file.write("Saved!\n")
+The `with` statement manages a resource, such as an open file, for the duration of an indented block.
 
-print(file.closed)  # True
+```python
+with open("notes.txt", "r", encoding="utf-8") as file_:
+    content = file_.read()
+
+print(content)
 ```
 
-- `with` opens the file and assigns the file object to `file`.
-- The indented block performs the file operations.
-- The file is closed when execution leaves the block, **even if an exception occurs**.
-- `with` is the recommended way to work with files.
+- `open(...)` opens the file and returns a **file object**.
+- `as file_` assigns that object to the variable `file_`.
+- The indented statements use the open file.
+- When execution leaves the block, the file is **closed automatically**.
+
+---
+
+# Why Use `with`?
+
+Without `with`, we must explicitly close the file:
+
+```python
+file_ = open("notes.txt", "r", encoding="utf-8")
+content = file_.read()
+file_.close()
+```
+
+With `with`, Python takes care of closing it:
+
+```python
+with open("notes.txt", "r", encoding="utf-8") as file_:
+    content = file_.read()
+```
+
+- `with` automatically closes the file, even if an error or exception occurs.
+  - However, it does not handle the error itself. More on this later.
+- Prefer using `with` when working with files.
+
+Q) Why is closing file important? We will come back to this later.
+
+---
+
+# Scope of the `with` Block
+
+```python
+with open("notes.txt", "r", encoding="utf-8") as file_:
+    content = file_.read()  # File is open here.
+# closed here
+print(file_.closed)  # True: the block has ended.
+print(content)       # The string remains available.
+```
+
+- Indentation determines which statements belong to the `with` block.
+- The file object is closed after the block, but variables such as `content` remain accessible.
+- Calling `file_.read()` after the file is closed raises `ValueError`.
 
 ---
 
@@ -367,7 +215,203 @@ print(file.closed)  # True
 \end{center}
 ```
 
-- The file is still closed if an operation inside the block fails.
+- File cleanup occurs when leaving the block, whether normally or because of an exception.
+
+---
+
+# Reading an Entire File: `read()`
+
+Suppose `message.txt` contains:
+
+```text
+Hello
+Python
+```
+
+Read the entire file into one string:
+
+```python
+with open("message.txt", "r", encoding="utf-8") as file_:
+    content = file_.read()
+
+print(repr(content))  # 'Hello\nPython\n'
+```
+
+- `read()` returns a string containing the remaining file contents.
+- Newline characters (`\n`) are included.
+- [Note] `repr()` displays the string with quotes and escape sequences
+  (such as `\n`), making newline characters easier to identify.
+
+---
+
+# Reading One Line: `readline()`
+
+```python
+with open("message.txt", "r", encoding="utf-8") as file_:
+    first = file_.readline()
+    second = file_.readline()
+    third = file_.readline()
+
+print(repr(first))   # 'Hello\n'
+print(repr(second))  # 'Python\n'
+print(repr(third))   # ''
+```
+
+- Each call reads the **next line**.
+- The newline character is retained if present.
+- At the end of the file, `readline()` returns the empty string `""`.
+
+---
+
+# Reading Position and End of File (EOF)
+
+The file object keeps track of the current reading position.
+
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[x=2cm,y=.9cm,every node/.style={font=\small}]
+\foreach \x/\s in {0/{Hello\textbackslash n},1/{Python\textbackslash n},2/{EOF}}{
+ \draw[thick,fill=blue!7] (\x,0) rectangle ++(1.0,.9);
+ \node at (\x+.4,.45) {\texttt{\s}};
+}
+\draw[->,red!70!black,thick] (1.05,1.6)--(1.05,1.02);
+\node[above,red!70!black] at (1.73,1.6) {After first \texttt{readline()}};
+\end{tikzpicture}
+\end{center}
+```
+
+- A second call to `readline()` continues where the first call stopped.
+- Once the end is reached, further reads return `""`.
+
+---
+
+# Reading Every Line with `while`
+
+```python
+with open("message.txt", "r", encoding="utf-8") as file_:
+    while True:
+        line = file_.readline()
+        if line == "":
+            break
+        print(line, end="")
+```
+
+- The loop continues until `readline()` reaches the end of the file.
+- `end=""` avoids adding another newline when the line already contains one.
+- This works for files with any number of lines.
+
+---
+
+# Reading Every Line with `for`
+
+A `for` loop provides a simpler way to read a text file line by line.
+
+```python
+with open("message.txt", "r", encoding="utf-8") as file_:
+    for line in file_:
+        print(line, end="")
+```
+
+- The file object is **iterable**.
+- Each iteration produces the next line.
+- The loop stops automatically at the end of the file.
+- This is usually preferable to repeatedly calling `readline()`.
+
+---
+
+# Reading All Lines: `readlines()`
+
+```python
+with open("message.txt", "r", encoding="utf-8") as file_:
+    lines = file_.readlines()
+
+print(lines)  # ['Hello\n', 'Python\n']
+```
+
+- `readlines()` returns a **list of strings**.
+- Each element represents one line, including its newline if present.
+- Example code to pretty print the list:
+```python
+for line in lines:
+    print(line, end="")
+```
+
+---
+
+# Comparing File Reading Methods
+
+| Method | Result | Typical use |
+|---|---|---|
+| `read()` | One string | Small files; whole text |
+| `readline()` | One line as a string | Manual line-by-line control |
+| `readlines()` | List of strings | Store all lines for later processing |
+| `for line in file_` | One line per iteration | Process files incrementally |
+
+- All methods read from the **current position**.
+- Choose the method based on how the program will use the data.
+
+---
+
+# Writing Text with `write()`
+
+```python
+with open("greeting.txt", "w", encoding="utf-8") as file_:
+    file_.write("Hello\n")
+    file_.write("Python\n")
+```
+
+The file now contains:
+
+```text
+Hello
+Python
+```
+
+- `write()` writes a string to the file.
+- It **does not automatically add a newline**.
+- Use `\n` when you want to start a new line.
+
+---
+
+# Writing Multiple Strings: `writelines()`
+
+```python
+lines = ["Alice\n", "Bob\n", "Charlie\n"]
+
+with open("names.txt", "w", encoding="utf-8") as file_:
+    file_.writelines(lines)
+```
+
+- `writelines()` writes the strings from a list (or another iterable) in order.
+- It does **not** add newline characters automatically.
+
+```python
+with open("names.txt", "w", encoding="utf-8") as file_:
+    file_.writelines(["Alice", "Bob", "Charlie"])
+# File contents: AliceBobCharlie
+```
+
+---
+
+# Closing Files with `close()`
+
+```python
+file_ = open("output.txt", "w", encoding="utf-8")
+file_.write("Saved!\n")
+file_.close()
+```
+
+- `close()` releases resources associated with the file.
+- Closing a file ensures that any data waiting to be written is saved.
+- If an error occurs before `close()`, it may never execute.
+
+Why do we need to close files?
+
+- Save data properly: Closing a file ensures that any data waiting to be
+  written is saved.
+- Free up resources: Closing a file releases resources used (e.g., memory).
+
 
 ---
 
@@ -376,12 +420,12 @@ print(file.closed)  # True
 Write a program that repeatedly asks the user for a line of text, saves each nonempty line to `notes.txt`, and stops when the user presses Enter without typing anything.
 
 ```python
-with open("notes.txt", "w", encoding="utf-8") as file:
+with open("notes.txt", "w", encoding="utf-8") as file_:
     while True:
         line = input("Enter a line (blank to stop): ")
         if line == "":
             break
-        file.write(line + "\n")
+        file_.write(line + "\n")
 
 print("Notes saved.")
 ```
@@ -397,12 +441,12 @@ print("Notes saved.")
 Modify the previous program to preserve existing notes.
 
 ```python
-with open("notes.txt", "a", encoding="utf-8") as file:
+with open("notes.txt", "a", encoding="utf-8") as file_:
     while True:
         line = input("Enter a line (blank to stop): ")
         if line == "":
             break
-        file.write(line + "\n")
+        file_.write(line + "\n")
 ```
 
 - `"a"` writes new data at the end of the file.
@@ -469,7 +513,7 @@ except ZeroDivisionError:
 
 ---
 
-# Visualizing Exception Handling
+# Visualizing Exception Handling {.shrink}
 
 ```{=latex}
 \begin{center}
@@ -478,9 +522,9 @@ except ZeroDivisionError:
  decision/.style={draw,diamond,aspect=2.3,align=center,fill=yellow!12,inner sep=2pt}]
 \node[boxnode] (tryblock) {Execute \texttt{try} block};
 \node[decision,below=of tryblock] (question) {Exception?};
-\node[boxnode,below left=1cm and 1.45cm of question] (handler) {Matching \texttt{except} handler};
+\node[boxnode,below left=1cm and 1.45cm of question] (handler) {Run the matching \texttt{except} handler};
 \node[boxnode,below right=1cm and 1.45cm of question] (normal) {Skip \texttt{except}};
-\node[boxnode,below=3.2cm of question] (continue) {Continue execution};
+\node[boxnode,below=2.6cm of question] (continue) {Continue execution};
 \draw[->] (tryblock)--(question);
 \draw[->] (question)--node[above left]{Yes}(handler);
 \draw[->] (question)--node[above right]{No}(normal);
@@ -500,8 +544,8 @@ except ZeroDivisionError:
 filename = input("Filename: ")
 
 try:
-    with open(filename, "r", encoding="utf-8") as file:
-        print(file.read())
+    with open(filename, "r", encoding="utf-8") as file_:
+        print(file_.read())
 except FileNotFoundError:
     print("The requested file does not exist.")
 ```
@@ -516,8 +560,8 @@ except FileNotFoundError:
 
 ```python
 try:
-    with open("scores.txt", "r", encoding="utf-8") as file:
-        score = int(file.readline())
+    with open("scores.txt", "r", encoding="utf-8") as file_:
+        score = int(file_.readline())
     print(f"Score: {score}")
 except FileNotFoundError:
     print("scores.txt was not found.")
@@ -598,8 +642,8 @@ Write a program that counts the number of lines in `notes.txt`.
 ```python
 try:
     count = 0
-    with open("notes.txt", "r", encoding="utf-8") as file:
-        for line in file:
+    with open("notes.txt", "r", encoding="utf-8") as file_:
+        for line in file_:
             count += 1
     print(f"Number of lines: {count}")
 except FileNotFoundError:
@@ -611,7 +655,7 @@ except FileNotFoundError:
 
 ---
 
-# Example: Calculate an Average from a File
+# Example: Calculate an Average from a File {.shrink}
 
 Suppose `scores.txt` contains one integer per line:
 
@@ -624,8 +668,8 @@ Suppose `scores.txt` contains one integer per line:
 
 ```python
 scores = []
-with open("scores.txt", "r", encoding="utf-8") as file:
-    for line in file:
+with open("scores.txt", "r", encoding="utf-8") as file_:
+    for line in file_:
         scores.append(int(line.strip()))
 
 average = sum(scores) / len(scores)
@@ -644,8 +688,8 @@ Modify the program to handle missing files, invalid scores, and empty files.
 ```python
 try:
     scores = []
-    with open("scores.txt", "r", encoding="utf-8") as file:
-        for line in file:
+    with open("scores.txt", "r", encoding="utf-8") as file_:
+        for line in file_:
             scores.append(int(line.strip()))
     if scores:
         print(f"Average: {sum(scores) / len(scores):.2f}")
@@ -700,7 +744,7 @@ print(chr(90))    # Z
 
 ---
 
-# Example: A Simple Character Shift
+# Example: A Simple Character Shift {.shrink}
 
 ```python
 def shift_text(text, offset):
@@ -720,7 +764,6 @@ print(decoded)  # Hello
 - Encoding adds a fixed offset to each character code.
 - Decoding subtracts the same offset.
 - This is a **demonstration of character transformation**, not secure encryption.
-- The code assumes the shifted values remain valid Unicode code points.
 
 ---
 
@@ -745,8 +788,7 @@ except FileNotFoundError:
     print("Input file not found.")
 ```
 
-- The source program used `ord()`/`chr()` with an offset of 100; this version uses 1 for readability.
-- Shifting also changes newline characters, so the output may not retain the original line structure.
+- Shifting also changes `\n`, so the output may not retain the original line structure.
 
 ---
 
@@ -775,7 +817,8 @@ except FileNotFoundError:
 - Use `open()` with an appropriate mode to access a file.
 - `read()`, `readline()`, and `readlines()` retrieve file contents in different forms.
 - `write()` and `writelines()` save strings to files.
-- Prefer `with open(...) as file:` for automatic cleanup.
+- Prefer `with open(...) as file_:` for automatic cleanup.
 - Use `try` and specific `except` clauses to handle expected errors.
 - `else` runs when no exception occurs; `finally` runs during cleanup.
 - Combine file I/O, loops, and exception handling to build robust programs.
+
