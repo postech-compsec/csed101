@@ -740,7 +740,7 @@ print(chr(90))    # Z
 ```
 
 - Character codes can be used to transform text.
-- The following example adapts the character-shifting program from the original slides.
+- The following example shows a character-shifting program.
 
 ---
 
