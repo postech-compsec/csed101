@@ -12,7 +12,7 @@ subtitle: "- Lec 13: Midterm Exam Preparation"
 
 ---
 
-# Q1: Indexing and Slicing
+# Indexing and Slicing
 
 - Indices begin at `0`; negative indices count from the end.
 - A slice `seq[start:stop:step]` includes `start` but excludes `stop`.
@@ -27,7 +27,7 @@ print(s[::-2])   # GECA
 
 ---
 
-# Q1: Mutable and Immutable Sequences
+# Mutable and Immutable Sequences
 
 - Lists are **mutable**: elements can be replaced.
 - Tuples and strings are **immutable**: item assignment raises `TypeError`.
@@ -46,7 +46,7 @@ point = (1, 2)
 
 ---
 
-# Q1: Aliasing and Copying
+# Aliasing and Copying
 
 - `b = a` makes both names refer to the same list.
 - `a.copy()` makes a **shallow copy**: nested mutable objects may remain shared.
@@ -65,7 +65,7 @@ print(c)  # [[1], [2]]
 
 ---
 
-# Q1: Comparisons and Nested Lists
+# Comparisons and Nested Lists
 
 - `a < b < c` means `a < b and b < c` (the middle operand is evaluated once).
 - `and`, `or`, and `not` combine Boolean conditions.
@@ -88,7 +88,7 @@ print(table)  # [0, [30, 40]]
 
 ---
 
-# Q2: Arguments, Parameters, and Return Values
+# Arguments, Parameters, and Return Values
 
 - Positional arguments are matched to parameters **in order**.
 - A function can `print()` a value, `return` a value, or both.
@@ -104,7 +104,7 @@ print(combine(z, x, y))  # green-red-blue
 
 ---
 
-# Q2: Mutation vs. Reassignment
+# Mutation vs. Reassignment
 
 - A parameter initially refers to the argument's object.
 - Mutating a list through a parameter changes the caller's list.
@@ -124,7 +124,7 @@ print(nums)   # [1, 2, 4]
 
 ---
 
-# Q2: Local and Global Variables
+# Local and Global Variables
 
 - A variable assigned inside a function is local by default.
 - Use `return` to pass a computed result to the caller.
@@ -146,7 +146,7 @@ print(total)  # 10
 
 ---
 
-# Q3: `range()`, `break`, and `continue`
+# `range()`, `break`, and `continue`
 
 - `range(start, stop, step)` excludes `stop`; a negative step counts backward.
 - `continue` skips the remainder of the current iteration.
@@ -166,7 +166,7 @@ print(result, i)  # 15 3
 
 ---
 
-# Q3: Independent `if` vs. `elif`
+# Independent `if` vs. `elif`
 
 - Separate `if` statements can **both** execute.
 - In an `if`/`elif` chain, only the first matching branch executes.
@@ -190,7 +190,7 @@ print(count)  # 2
 
 ---
 
-# Q4: Building a `while` Loop
+# Building a `while` Loop
 
 - `while condition:` repeats while the condition is true.
 - `while True:` continues until a `break` (or other exit).
@@ -216,7 +216,7 @@ while True:
 
 ---
 
-# Q5: Understanding Nested Loops
+# Understanding Nested Loops
 
 - The **outer** loop controls rows or rounds.
 - The **inner** loop runs completely for each outer-loop iteration.
@@ -237,7 +237,7 @@ for row in range(1, 4):
 
 ---
 
-# Q5: Pattern Generation
+# Pattern Generation
 
 - Use the row number to determine the number of characters.
 - Use `(row + col) % 2` to alternate symbols in a checkerboard.
@@ -260,7 +260,7 @@ for row in range(n):
 
 ---
 
-# Q6: Random Numbers and Accumulated State
+# Random Numbers and Accumulated State
 
 - `random.randint(a, b)` returns an integer from `a` through `b`, inclusive.
 - A helper function can update a score and **return** the new value.
@@ -286,7 +286,7 @@ while score1 < 15 and score2 < 15:
 
 ---
 
-# Q7: Nested Conditions
+# Nested Conditions
 
 - Use `and` to require several conditions simultaneously.
 - Use `<=` and `<` carefully at interval boundaries.
@@ -305,7 +305,7 @@ else:
 
 ---
 
-# Q7: Dictionary Membership and Access
+# Dictionary Membership and Access
 
 - `key in dictionary` checks **keys**, not values.
 - Check membership before using `dictionary[key]` to avoid `KeyError`.
@@ -328,7 +328,7 @@ else:
 
 ---
 
-# Q8: Simulating Multiple Participants
+# Simulating Multiple Participants
 
 - Store each participant's state in a list.
 - Use `range(len(states))` to update elements by index.
@@ -348,7 +348,7 @@ print(first_finished(positions, 10))  # 1
 
 ---
 
-# Q8: Sentinel Values and Display Limits
+# Sentinel Values and Display Limits
 
 - A **sentinel** such as `-1` can mean "no winner yet."
 - Keep the actual state separate from a capped display value.
@@ -367,7 +367,7 @@ for i in range(len(positions)):
 
 ---
 
-# Q9: Generating Unique Values
+# Generating Unique Values
 
 - Keep track of previously used values.
 - Retry when a generated value already exists.
@@ -386,7 +386,7 @@ while len(used) < 4:
 
 ---
 
-# Q9: Constructing and Merging Dictionaries
+# Constructing and Merging Dictionaries
 
 - Start with `{}` and add entries using `result[key] = value`.
 - `for key, value in d.items():` traverses key–value pairs.
@@ -407,7 +407,7 @@ print(result)
 
 ---
 
-# Q10: Counting Occurrences
+# Counting Occurrences
 
 - A loop can unpack each `(name, choice)` tuple.
 - Use a dictionary to count occurrences of each choice.
@@ -425,7 +425,7 @@ print(counts)  # {'mint': 2, 'vanilla': 1}
 
 ---
 
-# Q10: Computing Totals and Missing Items
+# Computing Totals and Missing Items
 
 - Iterate over `orders.items()` to get both item and quantity.
 - Check membership in the price dictionary before accessing a price.
@@ -449,7 +449,7 @@ print(total, missing)  # 6000 ['peach']
 
 ---
 
-# Q11: Reading Structured Text
+# Reading Structured Text
 
 - `with open(filename, "r", encoding="utf-8") as f:` opens a text file and closes it automatically.
 - `for line in f:` processes one line at a time.
@@ -467,7 +467,7 @@ with open("scores.txt", "r", encoding="utf-8") as f:
 
 ---
 
-# Q11: Grading Rules and Precedence
+# Grading Rules and Precedence
 
 - Test exceptional rules **before** general grade thresholds.
 - Use `or` when either score can trigger a special case.
@@ -494,7 +494,7 @@ def grade(a, b):
 
 ---
 
-# Q12: Validation and File Operations
+# Validation and File Operations
 
 - Repeat a prompt until the user enters an accepted choice.
 - `os.path.exists(path)` checks whether a path exists; it does not guarantee it can be read.
@@ -511,7 +511,7 @@ while choice not in ("1", "2"):
 
 ---
 
-# Q12: Character Conversion and File Loops
+# Character Conversion and File Loops
 
 - `ord(ch)` converts a character to its Unicode code point.
 - `chr(n)` converts a valid code point to a character.
@@ -532,7 +532,7 @@ with open("input.txt", "r", encoding="utf-8") as f:
 
 ---
 
-# Q12: Recognizing Errors
+# Recognizing Errors
 
 - `FileNotFoundError`: opening a missing file for reading.
 - `ValueError`: invalid conversion, such as `int("abc")`.
@@ -549,10 +549,10 @@ with open("input.txt", "r", encoding="utf-8") as f:
 
 # Midterm Study Checklist
 
-- **Q1–Q3:** Can you trace expressions, references, function calls, and loop control by hand?
-- **Q4–Q6:** Can you build correct termination conditions and nested loops?
-- **Q7–Q10:** Can you manipulate nested data and accumulate results correctly?
-- **Q11–Q12:** Can you parse file contents, apply conditions, and write output?
+- Can you trace expressions, references, function calls, and loop control by hand?
+- Can you build correct termination conditions and nested loops?
+- Can you manipulate nested data and accumulate results correctly?
+- Can you parse file contents, apply conditions, and write output?
 - For every problem: check **types, indentation, boundaries, and return values**.
 
 **Practice:** Rework the 2025 exam without running the code first. Then verify your reasoning in Python.
