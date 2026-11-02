@@ -4,7 +4,8 @@ subtitle: "- Lec 14: Midterm Exam Review"
 
 # Statistics
 
-* Mean: 73.7, Median: 81.3, Max: 96.5, Min: 24
+* Mean: 73.7, Standard deviation: 18.59, Median: 78.75
+* Max: 96.5, Min: 24
 * Score Distribution:
 
 ```{=latex}
@@ -13,7 +14,7 @@ subtitle: "- Lec 14: Midterm Exam Review"
 \begin{axis}[
     ybar,
     width=11cm,
-    height=5cm,
+    height=4.5cm,
     scale only axis,
     xmin=0, xmax=100,
     ymin=0, ymax=5,
