@@ -98,6 +98,33 @@ This is the motivation for **object-oriented programming (OOP)**.
 
 ---
 
+# Procedural vs. Object-Oriented Programming
+
+- **Procedural programming:** Organize a program around functions that operate on data.
+- **Object-oriented programming:** Organize a program around objects that combine data and related operations.
+- Both approaches are useful; the choice depends on the problem.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[>=Stealth,thick,
+  every node/.style={font=\small},
+  data/.style={draw,rounded corners,fill=blue!8,minimum width=2.4cm,minimum height=.8cm},
+  func/.style={draw,rounded corners,fill=orange!12,minimum width=2.4cm,minimum height=.8cm}]
+\node at (-3,2.1) {\textbf{Procedural}};
+\node[data] (d) at (-3,1) {Data};
+\node[func] (f) at (-3,-.5) {Functions};
+\draw[<->] (d)--(f);
+\node at (2.5,2.1) {\textbf{Object-oriented}};
+\node[draw,rounded corners,fill=gray!7,minimum width=3.7cm,minimum height=3cm] (o) at (2.5,.2) {};
+\node[data] at (2.5,1) {Attributes};
+\node[func] at (2.5,-.5) {Methods};
+\node at (2.5,-1.65) {\small One object};
+\end{tikzpicture}
+\end{center}
+```
+
+---
+
 # What Is an Object?
 
 An **object** is a programming entity that combines related **data** and **operations**.
@@ -134,7 +161,7 @@ decrease_speed()           decrease_speed()
  every node/.style={font=\small,align=center},
  cls/.style={draw,rounded corners,fill=blue!10,minimum width=3.5cm,minimum height=1.25cm},
  obj/.style={draw,rounded corners,fill=green!10,minimum width=2.8cm,minimum height=1.1cm}]
-\node[cls] (car) at (0,1.8) {\textbf{Car class}\\color, speed, upSpeed()};
+\node[cls] (car) at (0,1.8) {\textbf{Car class}\\color, speed, speedUp()};
 \node[obj] (a) at (-3,-.6) {car1\\red, 20};
 \node[obj] (b) at (0,-.6) {car2\\blue, 50};
 \node[obj] (c) at (3,-.6) {car3\\white, 0};
@@ -166,7 +193,7 @@ A class is a definition, not an individual car. Next, we will create cars from i
 
 ---
 
-# Creating Car Objects
+# Creating Car Objects (Instances)
 
 We create an **object** (or **instance**) by calling the class name.
 
@@ -237,47 +264,20 @@ A **method** is a function defined inside a class.
 
 ```python
 class Car:
-    def upSpeed(self, amount):
+    def speedUp(self, amount):
         self.speed += amount
 
 car1 = Car()
 car1.speed = 0
-car1.upSpeed(20)
+car1.speedUp(20)
 print(car1.speed)  # 20
 ```
 
-- `car1.upSpeed(20)` calls the method on `car1`.
+- `car1.speedUp(20)` calls the method on `car1`.
 - `self` refers to the object receiving the method call (here, `car1`).
 - `self.speed += amount` updates **that object's** speed.
 
 We will examine `self` in more detail in the next lecture.
-
----
-
-# Procedural vs. Object-Oriented Programming
-
-- **Procedural programming:** Organize a program around functions that operate on data.
-- **Object-oriented programming:** Organize a program around objects that combine data and related operations.
-- Both approaches are useful; the choice depends on the problem.
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[>=Stealth,thick,
-  every node/.style={font=\small},
-  data/.style={draw,rounded corners,fill=blue!8,minimum width=2.4cm,minimum height=.8cm},
-  func/.style={draw,rounded corners,fill=orange!12,minimum width=2.4cm,minimum height=.8cm}]
-\node at (-3,2.1) {\textbf{Procedural}};
-\node[data] (d) at (-3,1) {Data};
-\node[func] (f) at (-3,-.5) {Functions};
-\draw[<->] (d)--(f);
-\node at (2.5,2.1) {\textbf{Object-oriented}};
-\node[draw,rounded corners,fill=gray!7,minimum width=3.7cm,minimum height=3cm] (o) at (2.5,.2) {};
-\node[data] at (2.5,1) {Attributes};
-\node[func] at (2.5,-.5) {Methods};
-\node at (2.5,-1.65) {\small One object};
-\end{tikzpicture}
-\end{center}
-```
 
 ---
 
@@ -290,7 +290,7 @@ car1.speed = 0
 car2 = Car()
 # Forgot to set car2.speed!
 
-car2.upSpeed(10)  # AttributeError
+car2.speedUp(10)  # AttributeError
 ```
 
 Every car should start with valid attributes.
@@ -355,10 +355,10 @@ class Car:
         self.name = name
         self.speed = speed
 
-    def upSpeed(self, amount):
+    def speedUp(self, amount):
         self.speed += amount
 
-    def downSpeed(self, amount):
+    def speedDown(self, amount):
         self.speed -= amount
 
     def getSpeed(self):
@@ -376,8 +376,8 @@ class Car:
 car1 = Car("Sedan")
 car2 = Car("Truck", 40)
 
-car1.upSpeed(30)
-car2.downSpeed(10)
+car1.speedUp(30)
+car2.speedDown(10)
 
 print(car1.name, car1.getSpeed())
 print(car2.name, car2.getSpeed())
@@ -390,7 +390,7 @@ Sedan 30
 Truck 30
 ```
 
-**Question:** What happens if we call `car1.upSpeed(5)` twice?
+**Question:** What happens if we call `car1.speedUp(5)` twice?
 
 ---
 
@@ -443,22 +443,137 @@ print(Car.count)  # 2
 
 # Visualizing Class and Instance Variables
 
+
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[>=Stealth,thick,
- every node/.style={font=\small,align=center},
- cls/.style={draw,rounded corners,fill=orange!13,minimum width=3cm,minimum height=1.1cm},
- obj/.style={draw,rounded corners,fill=blue!8,minimum width=3.2cm,minimum height=1.2cm}]
-\node[cls] (c) at (0,1.6) {\textbf{Car}\\count = 2};
-\node[obj] (a) at (-2.8,-.8) {\textbf{car1}\\name = "Sedan"};
-\node[obj] (b) at (2.8,-.8) {\textbf{car2}\\name = "Truck"};
-\draw[->] (a.north) -- (c.south west) node[midway,left]{class};
-\draw[->] (b.north) -- (c.south east);
+\begin{tikzpicture}[
+  >=Stealth,
+  every node/.style={font=\small},
+  cls/.style={
+    draw, rounded corners=3pt, fill=orange!12,
+    minimum width=4.5cm, minimum height=1.3cm,
+    align=center
+  },
+  obj/.style={
+    draw, rounded corners=3pt, fill=blue!8,
+    minimum width=3.8cm, minimum height=1.6cm,
+    align=center
+  }
+]
+% Shared class variable
+\node[cls] (car) at (0,1.7) {
+  \textbf{Car (class)}\\
+  \texttt{count = 2}
+};
+
+% Independent instance variables
+\node[obj] (car1) at (-3,-1) {
+  \textbf{car1 (instance)}\\
+  \texttt{name = "Sedan"}\\
+  \texttt{speed = 30}
+};
+
+\node[obj] (car2) at (3,-1) {
+  \textbf{car2 (instance)}\\
+  \texttt{name = "Truck"}\\
+  \texttt{speed = 50}
+};
+
+% Shared variable access
+\draw[->,dashed,orange!80!black]
+  (car1.north) -- (car.south west)
+  node[midway,left,align=center] {accesses\\shared variable};
+
+\draw[->,dashed,orange!80!black]
+  (car2.north) -- (car.south east);
+
+% Labels
+\node[font=\footnotesize,orange!70!black]
+  at (3.5,1.7) {Shared by all instances};
+
+\node[font=\footnotesize,blue!65!black]
+  at (0,-2.25) {Each instance stores its own data};
+
 \end{tikzpicture}
 \end{center}
 ```
 
-Prefer `Car.count` when accessing or updating the shared class variable.
+Instance variables store data specific to each object, while class variables store data shared by instances of the class.
+
+---
+
+# Example: Instance Variables Have Independent Values
+
+Each car has its own `speed`, so changing one car does not affect the other.
+
+```python
+class Car:
+    def __init__(self, color):
+        self.color = color
+        self.speed = 0
+
+car1 = Car("red")
+car2 = Car("blue")
+car1.speed = 30
+
+print(car1.speed)  # 30
+print(car2.speed)  # 0
+```
+
+- `self.speed` is an **instance variable**, initialized separately for each car.
+- The two objects can store different speeds.
+
+---
+
+# Example: Class Variables Share a Value {.shrink}
+
+Suppose every car must follow the same speed limit.
+
+```python
+class Car:
+    speed_limit = 60  # class variable
+
+    def __init__(self, color):
+        self.color = color
+
+car1 = Car("red")
+car2 = Car("blue")
+
+print(car1.speed_limit)  # 60
+print(car2.speed_limit)  # 60
+
+Car.speed_limit = 80
+print(car1.speed_limit)  # 80
+print(car2.speed_limit)  # 80
+```
+
+- `speed_limit` is defined in the class, not separately in each object.
+- Updating `Car.speed_limit` changes the value both objects find through the class.
+
+---
+
+# Example: Independent Speeds, Shared Speed Limit {.shrink}
+
+```python
+class Car:
+    speed_limit = 60
+
+    def __init__(self, color):
+        self.color = color
+        self.speed = 0
+
+car1 = Car("red")
+car2 = Car("blue")
+car1.speed = 40
+car2.speed = 55
+
+Car.speed_limit = 50
+print(car1.speed, car1.speed_limit)  # 40 50
+print(car2.speed, car2.speed_limit)  # 55 50
+```
+
+- **Instance variables:** `color` and `speed` describe each individual car.
+- **Class variable:** `speed_limit` is a common setting for all cars.
 
 ---
 
