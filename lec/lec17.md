@@ -2,6 +2,17 @@
 subtitle: "- Lec 17: Classes in Practice"
 ---
 
+# Announcements
+
+* Scores have been released for:
+    * Labs 1-6
+    * Assignment #1
+
+* Midterm exam scores have been updated following the review process.
+
+
+---
+
 # Classes in Practice
 
 ## Learning Objectives
@@ -19,39 +30,32 @@ subtitle: "- Lec 17: Classes in Practice"
 
 ---
 
-# From a Function to a Method
+# Recap: Methods {.shrink}
 
-You already know functions:
-
-```python
-def add_points(score, points):
-    return score + points
-
-score = add_points(0, 10)
-```
-
-An object can keep the score *inside itself*:
+A **method** is a function defined inside a class.
 
 ```python
-class Player:
-    def __init__(self):
-        self.score = 0
+class Student:
+    def __init__(self, name):
+        self.name = name
 
-    def add_points(self, points):
-        self.score += points
+    def introduce(self):
+        print("I am", self.name)
 
-player = Player()
-player.add_points(10)
-print(player.score)  # 10
+alice = Student("Alice")
+alice.introduce()  # I am Alice
 ```
 
-- `player` is an object; `score` is its stored data.
-- `add_points` is a method: a function associated with the class.
-- `self` lets the method access the object being used.
+- `__init__()` initializes the instance's attributes.
+- `introduce()` is an instance method that accesses `self.name`.
+- We call an instance method using `instance.method()`.
+
+**Question**: Why does `introduce()` have a `self` parameter
+even though we call it without an argument?
 
 ---
 
-# What Does `self` Mean?
+# What Does `self` Mean? {.shrink}
 
 ```python
 class Student:
@@ -127,7 +131,7 @@ print(c.count)  # 1
 
 ---
 
-# Why Not Change Every Attribute Directly?
+# Why Not Change Every Attribute Directly? {.shrink}
 
 Suppose a bank account must never have a negative balance.
 
