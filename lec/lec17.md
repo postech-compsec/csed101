@@ -1,5 +1,5 @@
 ---
-subtitle: "- Lec 17: Classes in Practice"
+subtitle: "- Lec 17: self, Encapsulation, Operator Overloading"
 ---
 
 # Announcements
@@ -13,16 +13,13 @@ subtitle: "- Lec 17: Classes in Practice"
 
 ---
 
-# Classes in Practice
-
 ## Learning Objectives
 
 - Explain what `self` refers to in an instance method.
 - Use methods to control access to an object's state.
-- Implement stack and queue classes.
-- Understand encapsulation and Python's name-mangling convention.
+- Implement a stack class to practice encapsulation.
+- Understand encapsulation and Python's attribute naming conventions.
 - Use special methods to overload operators.
-- Recognize how inheritance and method overriding extend classes.
 
 ---
 
@@ -79,51 +76,125 @@ bob.introduce()    # I am Bob
 
 ---
 
-# How Method Calls Work
+# How Python Passes `self`
 
 These calls have the same effect:
 
 ```python
-alice.introduce()
-Student.introduce(alice)
+alice.introduce()         # Python automatically sets self to alice
+Student.introduce(alice)  # alice is explicitly passed as self
 ```
 
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[>=Stealth,thick,
- every node/.style={font=\small,align=center},
- box/.style={draw,rounded corners,minimum width=3.4cm,minimum height=1cm}]
-\node[box,fill=blue!8] (call) at (-3,0) {\texttt{alice.introduce()}};
-\node[box,fill=green!9] (method) at (2.2,0) {\texttt{introduce(self)}};
-\node[box,fill=orange!10] (obj) at (2.2,-2) {\texttt{alice}\\name = "Alice"};
-\draw[->] (call)--(method) node[midway,above]{method call};
-\draw[->] (obj)--(method) node[midway,right]{\texttt{self}};
+\begin{tikzpicture}[
+  >=Stealth,
+  every node/.style={font=\small,align=center},
+  box/.style={
+    draw,rounded corners=3pt,
+    minimum width=4.4cm,
+    minimum height=1cm
+  }
+]
+\node[box,fill=blue!8] (a) at (-3.5,1)
+  {\texttt{alice.introduce()}};
+
+\node[box,fill=green!9] (b) at (3.5,1)
+  {\texttt{Student.introduce(alice)}};
+
+\draw[->] (a) -- (b)
+  node[midway,above] {\footnotesize Equivalent};
+
+\node[draw,rounded corners=3pt,fill=orange!12,
+      minimum width=5cm,minimum height=1cm] (method) at (0,-1)
+  {\texttt{def introduce(self):}};
+
+\draw[->,thick] (b.south) -- (method.north east)
+  node[midway,right] {\texttt{alice} becomes \texttt{self}};
+
 \end{tikzpicture}
 \end{center}
 ```
 
-`self` is a conventional name, not a Python keyword.
+---
+
+# Using `self` to Access Attributes {.shrink}
+
+The same method works for different instances because `self` refers to the object receiving the call.
+
+```python
+class Student:
+    def __init__(self, name):
+        self.name = name
+
+    def introduce(self):
+        print("I am", self.name)
+
+alice = Student("Alice")
+bob = Student("Bob")
+
+alice.introduce()  # I am Alice
+bob.introduce()    # I am Bob
+```
+
+- When `alice.introduce()` runs, `self.name` means `alice.name`.
+- When `bob.introduce()` runs, `self.name` means `bob.name`.
 
 ---
 
-# Local Variables vs. Instance Attributes
+# Using `self` to Modify Attributes {.shrink}
+
+An instance method can also change the state of the object receiving the call.
 
 ```python
-class Counter:
-    def __init__(self):
-        self.count = 0
+class Student:
+    def __init__(self, name):
+        self.name = name
 
-    def increase(self):
-        count = 100       # local variable
-        self.count += 1   # instance attribute
+    def change_name(self, new_name):
+        self.name = new_name
 
-c = Counter()
-c.increase()
-print(c.count)  # 1
+alice = Student("Alice")
+bob = Student("Bob")
+
+alice.change_name("Amy")
+print(alice.name)  # Amy
+print(bob.name)    # Bob
 ```
 
-- `count` exists only within the method call.
-- `self.count` belongs to the instance and persists between calls.
+- `self.name = new_name` changes the name of **that instance only**.
+- `new_name` is the argument supplied to the method; `self.name` is an instance attribute.
+
+---
+
+# Using `self` to Call Another Method {.shrink}
+
+A method can call another method on the **same object** using `self`.
+
+```python
+class Student:
+    def __init__(self, name):
+        self.name = name
+
+    def introduce(self):
+        print("I am", self.name)
+
+    def greet(self):
+        print("Hello!", end=" ")
+        self.introduce()
+
+alice = Student("Alice")
+alice.greet()
+```
+
+Output:
+
+```text
+Hello! I am Alice
+```
+
+- Inside `greet()`, `self.introduce()` calls `introduce()` on the same student.
+- Writing `introduce()` alone would not find the instance method as a local function.
 
 ---
 
@@ -131,13 +202,54 @@ print(c.count)  # 1
 
 ---
 
-# Why Not Change Every Attribute Directly? {.shrink}
+# What Is Encapsulation?
 
-Suppose a bank account must never have a negative balance.
+**Encapsulation** means grouping an object's data and the methods that operate on it into a class.
+
+Recall our `Student` class:
+
+```python
+class Student:
+    def __init__(self, name):
+        self.name = name
+
+    def change_name(self, new_name):
+        self.name = new_name
+```
+
+- `name` stores the student's state.
+- `change_name()` provides an operation for updating that state.
+- A class brings the data and its related operations together.
+
+---
+
+# Why Control Access to Attributes?
+
+In Python, attributes are **public by default**:
+
+```python
+alice = Student("Alice")
+alice.name = "Amy"  # Directly changes the attribute
+```
+
+But what if we need to enforce a rule, such as **a bank account balance must not become negative**?
+
+```python
+account.balance = -100  # No validation!
+```
+
+- Direct modification can bypass rules that the class is supposed to maintain.
+- Methods can provide a controlled way to update an object's state.
+
+---
+
+# Controlling Access Through Methods {.shrink}
 
 ```python
 class BankAccount:
     def __init__(self, balance):
+        if balance < 0:
+            raise ValueError("Balance cannot be negative")
         self._balance = balance
 
     def withdraw(self, amount):
@@ -147,107 +259,58 @@ class BankAccount:
         return False
 ```
 
-- `withdraw()` checks the rule before changing the balance.
-- `_balance` signals that callers should treat the attribute as internal; **one underscore does not enforce privacy**.
-- Encapsulation groups data with operations and gives callers a controlled way to use it.
-
-**Question:** Why is `account._balance = -100` still possible in Python?
+- `withdraw()` checks the rule before updating the balance.
+- Users should call `withdraw()` rather than modify `_balance` directly.
+- The leading underscore signals **internal use**; it does not prevent access.
 
 ---
 
-# What Is Encapsulation?
+# Python's Attribute Naming Conventions
 
-**Encapsulation** groups data and the operations that use it into one class.
+Python does not enforce private instance attributes in the same way as some other languages.
 
-- Methods provide a controlled interface for interacting with the object.
-- The implementation can change without changing how users call those methods.
-- Python attributes are **public by default**.
+- `name`: public attribute; can be accessed directly.
+- `_name`: convention indicating an internal attribute. Can still be accessed directly.
 
 ```python
 class Student:
-    def __init__(self, name, age):
-        self.name = name
-        self.age = age
+    def __init__(self, name):
+        self._name = name  # Not to be accessed directly
 
-student = Student("Alice", 20)
-print(student.name)  # Alice
+student = Student("Alice")
+print(student._name)  # This does not raise an exception
 ```
 
 ---
 
-# Public and Double-Underscore Attributes
-
-A name beginning with two underscores (and not ending with two) is **name-mangled** inside a class.
+# Accessing Internal State Through Methods
 
 ```python
 class Student:
-    def __init__(self, name, age):
-        self.__name = name
-        self.__age = age
+    def __init__(self, name):
+        self._name = name
 
-student = Student("Alice", 20)
-print(student.__name)  # AttributeError
+    def introduce(self):
+        print("I am", self._name)
+
+student = Student("Alice")
+student.introduce()  # I am Alice
 ```
 
-Python internally changes `__name` to a name such as `_Student__name`.
-
-This helps avoid accidental access or name collisions; **it is not strict access control**.
+- The public method `introduce()` accesses the name internally.
+- Callers need not know how the name is stored.
+- This allows the implementation to change without changing how callers use the object.
 
 ---
 
-# Accessing State Through Methods
-
-```python
-class Student:
-    def __init__(self, name, age):
-        self.__name = name
-        self.__age = age
-
-    def show_name(self):
-        print(self.__name)
-
-    def show_age(self):
-        print(self.__age)
-
-student = Student("Alice", 20)
-student.show_name()  # Alice
-student.show_age()   # 20
-```
-
-The methods are public, while the attributes use name mangling.
-
----
-
-# Why Encapsulation Helps
-
-Imagine we want to prevent negative ages.
-
-```python
-class Student:
-    def __init__(self, name, age):
-        self.__name = name
-        self.set_age(age)
-
-    def set_age(self, age):
-        if age < 0:
-            raise ValueError("Age cannot be negative")
-        self.__age = age
-
-    def get_age(self):
-        return self.__age
-```
-
-Clients use `set_age()` and `get_age()` instead of directly modifying the stored value.
-
----
-
-## Example: Stack
+## Practical Example: Implementing a Stack
 
 ---
 
 # What Is a Stack?
 
 A **stack** is a last-in, first-out (LIFO) data structure.
+Required operations are:
 
 - `push(item)`: add an item to the top.
 - `pop()`: remove and return the top item.
@@ -256,44 +319,50 @@ A **stack** is a last-in, first-out (LIFO) data structure.
 
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[>=Stealth,thick,every node/.style={font=\small},
- cell/.style={draw,minimum width=2.4cm,minimum height=.7cm,fill=blue!8}]
-\node[cell] at (0,0) {1};
-\node[cell] at (0,.7) {2};
-\node[cell,fill=orange!15] (top) at (0,1.4) {3};
-\draw[->] (2.5,1.4)--(top.east) node[pos=0,above]{top};
-\node at (0,-.8) {Last in, first out};
+\begin{tikzpicture}[>=Stealth,thick,
+  every node/.style={font=\small},
+  cell/.style={draw,minimum width=1.35cm,minimum height=.65cm,fill=blue!8}]
+% Three snapshots of the stack.
+\foreach \x/\label in {0/Initial,4/After push,8/After pop} {
+  \draw (\x-.8,1.45) -- (\x-.8,-.1) -- (\x+.8,-.1) -- (\x+.8,1.45);
+  \node at (\x,2.1) {\label};
+  \node[cell] at (\x,.25) {1};
+}
+\node[cell,fill=orange!15] at (4,.93) {2};
+\draw[->] (1.05,.8) -- (2.95,.8)
+  node[midway,above] {\texttt{push(2)}};
+\draw[->] (5.05,.8) -- (6.95,.8)
+  node[midway,above] {\texttt{pop()}}
+  node[midway,below] {returns 2};
 \end{tikzpicture}
 \end{center}
 ```
 
 ---
 
-# Implementing `Stack`
+# Implementing `Stack` {.shrink}
 
 ```python
 class Stack:
     def __init__(self):
-        self.items = []
+        self._items = [] # an internal list that stores the stack's elements
 
     def push(self, item):
-        self.items.append(item)
+        self._items.append(item)
 
     def pop(self):
         if self.is_empty():
             return None
-        return self.items.pop()
+        return self._items.pop()
 
     def peek(self):
         if self.is_empty():
             return None
-        return self.items[-1]
+        return self._items[-1]
 
     def is_empty(self):
-        return len(self.items) == 0
+        return len(self._items) == 0
 ```
-
-The list `items` stores the stack's elements.
 
 ---
 
@@ -305,127 +374,31 @@ stack.push(1)
 stack.push(2)
 stack.push(3)
 
-print(stack.peek())
-print(stack.pop())
-print(stack.pop())
-print(stack.pop())
-print(stack.pop())
-```
-
-Output:
-
-```text
-3
-3
-2
-1
-None
-```
-
-**Question:** Why does `peek()` return `3` without removing it?
-
----
-
-## Example: Queue
-
----
-
-# What Is a Queue?
-
-A **queue** is a first-in, first-out (FIFO) data structure.
-
-- `enqueue(item)`: add an item at the back.
-- `dequeue()`: remove and return the front item.
-- `peek()`: return the front item without removing it.
-- `is_empty()`: check whether the queue is empty.
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[>=Stealth,thick,every node/.style={font=\small},
- cell/.style={draw,minimum width=1.4cm,minimum height=.85cm,fill=blue!8}]
-\node[cell,fill=orange!15] (a) at (-1.5,0) {1};
-\node[cell] at (0,0) {2};
-\node[cell] (c) at (1.5,0) {3};
-\draw[->] (-3.5,0)--(a.west) node[pos=0,above]{dequeue};
-\draw[->] (3.5,0)--(c.east) node[pos=0,above]{enqueue};
-\node at (0,-1.1) {Front \hspace{3cm} Back};
-\end{tikzpicture}
-\end{center}
+print(stack.peek()) # 3
+print(stack.pop())  # 3
+print(stack.pop())  # 2
+print(stack.pop())  # 1
+print(stack.pop())  # None
 ```
 
 ---
 
-# Implementing `Queue`
+# How Does `Stack` Demonstrate Encapsulation?
+
+Our `Stack` class combines **state** and **methods** in one object.
+
+- **Internal state:** `self._items` stores the elements of each stack.
+- **Public interface:** `push()`, `pop()`, `peek()`, and `is_empty()` provide operations on that state.
+- **Controlled access:** Users work through these methods instead of modifying `_items` directly.
 
 ```python
-class Queue:
-    def __init__(self):
-        self.items = []
-
-    def enqueue(self, item):
-        self.items.append(item)
-
-    def dequeue(self):
-        if self.is_empty():
-            return None
-        return self.items.pop(0)
-
-    def peek(self):
-        if self.is_empty():
-            return None
-        return self.items[0]
-
-    def is_empty(self):
-        return len(self.items) == 0
+stack = Stack()
+stack.push(10)
+stack.push(20)
+print(stack.pop())  # 20
 ```
 
-`pop(0)` removes the first element of the list.
-
----
-
-# Testing `Queue`
-
-```python
-queue = Queue()
-queue.enqueue(1)
-queue.enqueue(2)
-queue.enqueue(3)
-
-print(queue.peek())
-print(queue.dequeue())
-print(queue.dequeue())
-print(queue.dequeue())
-print(queue.dequeue())
-```
-
-Output:
-
-```text
-1
-1
-2
-3
-None
-```
-
-For large queues, `collections.deque` is generally more efficient than `list.pop(0)`.
-
----
-
-# Stack vs. Queue
-
-| Operation | Stack | Queue |
-|---|---|---|
-| Add | `push()` | `enqueue()` |
-| Remove | `pop()` | `dequeue()` |
-| Removal order | LIFO | FIFO |
-| List operation | `pop()` | `pop(0)` |
-
-Both classes:
-
-- Maintain internal state using `self.items`.
-- Provide a small interface through methods.
-- Hide the details of how clients interact with the list.
+The caller does not need to know that the stack uses a Python list internally.
 
 ---
 
@@ -438,12 +411,12 @@ Both classes:
 Operators such as `+` have meanings for built-in types:
 
 ```python
-print(3 + 4)         # 7
-print("Hi" + "!")    # Hi!
-print([1] + [2])     # [1, 2]
+print(3 + 4)         # 7 (integer addition)
+print("Hi" + "!")    # Hi! (string concatenation)
+print([1] + [2])     # [1, 2] (list merging)
 ```
 
-We can define how operators work with our own classes.
+We can define how operators work with our own classes through overloading.
 
 Python uses **special methods**, such as:
 
@@ -461,11 +434,11 @@ class MyNumber:
     def __init__(self, value):
         self.value = value
 
-    def __repr__(self):
+    def __repr__(self): # overloaded
         return str(self.value)
 
-    def __add__(self, other):
-        if isinstance(other, MyNumber):
+    def __add__(self, other): #  overloaded
+        if isinstance(other, MyNumber): # see next slide
             return MyNumber(self.value + other.value)
         else:
             return MyNumber(self.value + other)
@@ -474,6 +447,40 @@ class MyNumber:
 `__add__()` returns a **new `MyNumber` object**.
 
 `__repr__()` determines the representation used when we print the object here.
+
+---
+
+# Checking an Object's Type: `isinstance()` {.shrink}
+
+The `isinstance()` function checks whether an object is an instance of a specified class.
+
+```python
+isinstance(object, class_or_type)
+```
+
+- Returns `True` if the object is an instance of the specified class (or its subclasses).
+- Returns `False` otherwise.
+
+For example:
+
+```python
+num = MyNumber(10)
+print(isinstance(num, MyNumber))  # True
+print(isinstance(10, MyNumber))   # False
+print(isinstance(10, int))        # True
+```
+
+In our `MyNumber` class:
+
+```python
+if isinstance(other, MyNumber):
+    return MyNumber(self.value + other.value)
+else:
+    return MyNumber(self.value + other)
+```
+
+- If `other` is a `MyNumber` object, we access its `value` attribute.
+- Otherwise, we assume `other` is a number and add it directly.
 
 ---
 
@@ -487,113 +494,71 @@ result = num1 + num2
 print(result)  # 30
 ```
 
-Conceptually:
+This is conceptually equivalent to:
 
 ```python
 result = num1.__add__(num2)
 ```
 
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[>=Stealth,thick,every node/.style={font=\small,align=center},
- box/.style={draw,rounded corners,minimum width=2.4cm,minimum height=1cm,fill=blue!8}]
-\node[box] (a) at (-3,0) {num1\\value = 10};
-\node[box] (b) at (0,0) {num2\\value = 20};
-\node[box,fill=green!10] (c) at (3,0) {result\\value = 30};
-\draw[->] (a.south) .. controls (-2,-1.5) and (2,-1.5) .. (c.south);
-\draw[->] (b.south) -- (0,-1.05) node[below]{\texttt{\_\_add\_\_}};
-\end{tikzpicture}
-\end{center}
+---
+
+# A Problem with Addition
+
+Our `MyNumber` class supports addition when a `MyNumber` object is on the left:
+
+```python
+num1 = MyNumber(10)
+num2 = MyNumber(20)
+
+print(num1 + num2)  # 30
+print(num1 + 5)     # 15
 ```
+
+But what happens if we reverse the operands?
+
+```python
+print(5 + num1)
+```
+
+Output:
+
+```text
+TypeError: unsupported operand type(s) for +: 'int' and 'MyNumber'
+```
+
+- `num1 + 5` invokes `num1.__add__(5)`.
+- `5 + num1` cannot be handled by our existing `__add__()` method.
 
 ---
 
-# Why Do We Need `__radd__()`?
+# Reflected Addition: `__radd__()`
 
-Our `__add__()` handles:
+Python provides `__radd__()` to handle addition from the **right-hand operand**.
 
-```python
-num1 + num2
-num1 + 5
-```
+When evaluating `5 + num1`:
 
-But what about:
+1. Python first tries the left operand's `__add__()` method.
+2. If the operation is unsupported, Python tries `num1.__radd__(5)`.
 
-```python
-5 + num1
-```
-
-For an ordinary integer on the left, Python can fall back to the right operand's `__radd__()` method.
+Add the following method to `MyNumber`:
 
 ```python
 def __radd__(self, other):
     return MyNumber(self.value + other)
 ```
 
-This method belongs **inside `MyNumber`**.
-
----
-
-# `__add__()` vs. `__radd__()`
+Now both expressions work:
 
 ```python
-class MyNumber:
-    def __init__(self, value):
-        self.value = value
-
-    def __repr__(self):
-        return str(self.value)
-
-    def __add__(self, other):
-        if isinstance(other, MyNumber):
-            return MyNumber(self.value + other.value)
-        return MyNumber(self.value + other)
-
-    def __radd__(self, other):
-        return MyNumber(self.value + other)
+print(num1 + 5)  # 15
+print(5 + num1)  # 15
 ```
-
-```python
-n = MyNumber(10)
-print(n + 100)  # 110
-print(100 + n)  # 110
-```
-
----
-
-# Augmented Assignment: `__iadd__()`
-
-`+=` can be customized with `__iadd__()`.
-
-Add this method to `MyNumber`:
-
-```python
-def __iadd__(self, other):
-    if isinstance(other, MyNumber):
-        self.value += other.value
-    else:
-        self.value += other
-    return self
-```
-
-```python
-num1 = MyNumber(10)
-num2 = MyNumber(20)
-
-num1 += num2
-print(num1)  # 30
-
-num1 += 5
-print(num1)  # 35
-```
-
-Unlike our `__add__()`, this `__iadd__()` **modifies the existing object**.
 
 ---
 
 # Predict the Output
 
-Assume `MyNumber` defines `__repr__()`, `__add__()`, `__radd__()`, and `__iadd__()` as shown.
+Assume `MyNumber` defines `__repr__()`, `__add__()`, and `__radd__()` as shown.
 
 ```python
 num1 = MyNumber(10)
@@ -615,23 +580,82 @@ Discuss the results before running the code.
 
 ---
 
-# Code It Yourself
+# Practice: Adding Two Stacks
 
-Extend the `Stack` class with:
+Suppose we want to combine two stacks using the `+` operator.
 
 ```python
-def size(self):
-    # Return the number of items.
-    ...
+s1 = Stack()
+s1.push(1)
+s1.push(2)
+s2 = Stack()
+s2.push(3)
+
+s3 = s1 + s2
 ```
 
-Then:
+**Expected behavior:**
 
-1. Create two separate stacks.
-2. Push three items onto the first stack.
-3. Push one item onto the second stack.
-4. Print the size of each stack.
-5. Check that popping from one stack does not affect the other.
+- `s3` contains `[1, 2, 3]` (bottom to top).
+- `s1` and `s2` remain unchanged.
+- `s3` is a new `Stack` object.
+
+We have to overload the `+` operator in our `Stack` class.
+
+---
+
+# Practice: Implementing `__add__()` {.shrink}
+
+Complete the `__add__()` method in our `Stack` class:
+
+```python
+class Stack:
+    def __init__(self):
+        self._items = []
+
+    # ...
+
+    def __add__(self, other):
+        # Create a new Stack, copy the items from self and other.
+        # Return the new Stack.
+        ...
+```
+
+**Requirements:**
+
+- `s1 + s2` combines the elements of both stacks.
+- The original stacks must remain unchanged.
+- The result must be a `Stack` instance.
+
+**Hint:** Use `isinstance(other, Stack)` to check the operand's type.
+
+---
+
+# Practice: Example Implementation {.shrink}
+
+```python
+def __add__(self, other):
+    if not isinstance(other, Stack):
+        return NotImplemented
+
+    result = Stack()
+    result._items = self._items + other._items
+    return result
+```
+
+Test the implementation:
+
+```python
+s3 = s1 + s2
+
+print(s3._items)  # [1, 2, 3]
+print(s1._items)  # [1, 2]
+print(s2._items)  # [3]
+```
+
+- `self`: `s1`, `other`: `s2`.
+- `__add__()` creates a new stack without modifying either operand.
+- `NotImplemented` tells Python that this operand type is unsupported.
 
 ---
 
@@ -639,9 +663,8 @@ Then:
 
 - `self` refers to the instance receiving a method call.
 - Encapsulation combines state and behavior behind a useful interface.
-- `__name` triggers name mangling, not absolute privacy.
-- Stack and queue classes demonstrate stateful objects.
-- `__add__()`, `__radd__()`, and `__iadd__()` customize operators.
 - Methods can provide controlled interfaces to object state.
+- A leading underscore indicates an attribute intended for internal use.
+- Overload existing operators to customize their behaviors.
 
 **Key idea:** A class is useful when data and the operations on that data naturally belong together.
