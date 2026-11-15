@@ -8,9 +8,9 @@ subtitle: "- Lec 18: Classes and Inheritance"
 
 - Explain inheritance and distinguish parent and child classes.
 - Create subclasses using `class Child(Parent)`.
-- Identify inherited attributes and methods.
-- Use `super()` to initialize the parent portion of an object.
-- Build a small hierarchy of related classes.
+- Explain how subclasses reuse inherited methods and initialize instance attributes.
+- Use `super().__init__()` to reuse a parent's initialization logic.
+- Recognize when inheritance represents a meaningful **is-a** relationship.
 
 ---
 
@@ -22,21 +22,43 @@ subtitle: "- Lec 18: Classes and Inheritance"
 
 Suppose a university manages undergraduate and graduate students.
 
-- All students have a **name** and **grade**.
+- All students have a **name** and can **introduce themselves**.
 - Undergraduate students additionally have a **major**.
 - Graduate students additionally have an **advisor**.
 
-We could write separate classes, but would repeat the code for common attributes.
-
-**Can one class reuse another class's implementation?**
+**Question:** How can we share the common code without writing it twice?
 
 ---
 
-# Reuse Before Inheritance
+# The Problem: Repeated Code {.shrink}
 
-Imagine two kinds of student, each with a name and an introduction method.
+Without inheritance, we might define two separate classes:
 
-Without inheritance, we might repeat the same code in both classes. With inheritance, we define shared behavior once in `Student` and reuse it.
+```python
+class Undergraduate:
+    def __init__(self, name):
+        self.name = name
+
+    def introduce(self):
+        print("I am", self.name)
+
+class Graduate:
+    def __init__(self, name):
+        self.name = name
+
+    def introduce(self):
+        print("I am", self.name)
+```
+
+Both classes repeat the same initialization and method.
+
+**Question:** What if we want to change how *all* students introduce themselves?
+
+---
+
+# The Solution: Inheritance {.shrink}
+
+Define the common behavior once in a parent class:
 
 ```python
 class Student:
@@ -46,16 +68,21 @@ class Student:
     def introduce(self):
         print("I am", self.name)
 
-class GraduateStudent(Student):
+class Undergraduate(Student):
     pass
 
-student = GraduateStudent("Alex")
-student.introduce()  # I am Alex
+class Graduate(Student):
+    pass
 ```
 
-- `GraduateStudent(Student)` means **GraduateStudent inherits from Student**.
-- `pass` means the child adds nothing yet; it can still use inherited methods.
-- A graduate student **is a** student, so this relationship makes sense.
+```python
+u = Undergraduate("Alice")
+g = Graduate("Bob")
+u.introduce()  # I am Alice
+g.introduce()  # I am Bob
+```
+
+Both subclasses reuse `Student.__init__()` and `Student.introduce()`.
 
 ---
 
@@ -63,42 +90,121 @@ student.introduce()  # I am Alex
 
 **Inheritance** lets a new class reuse and extend an existing class.
 
-- **Parent class** (base class / superclass): defines common behavior.
+- **Parent class** (base class / superclass): defines shared behavior.
 - **Child class** (derived class / subclass): inherits from the parent.
-- A child may add its own attributes and methods.
+- A child class can add its own attributes and methods.
 
 ```python
-class Student:
-    pass
-
 class Undergraduate(Student):
     pass
 ```
 
-`Undergraduate` is a subclass of `Student`.
+- `Undergraduate(Student)` declares `Undergraduate` as a subclass of `Student`.
+- `pass` means the class body has no additional definitions yet.
 
 ---
 
-# An Inheritance Hierarchy
+# A Child Class Inherits Methods
 
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[>=Stealth,thick,every node/.style={font=\small,align=center},
- cls/.style={draw,rounded corners,fill=blue!8,minimum width=3.3cm,minimum height=1.2cm}]
-\node[cls] (p) at (0,1.6) {\textbf{Student}\\name, grade};
-\node[cls] (u) at (-3,-.8) {\textbf{Undergraduate}\\major};
-\node[cls] (g) at (3,-.8) {\textbf{Graduate}\\advisor};
-\draw[->] (u.north)--(p.south west);
-\draw[->] (g.north)--(p.south east);
-\end{tikzpicture}
-\end{center}
+Using the `Student` class from the previous slides:
+
+```python
+class Undergraduate(Student):
+    pass
+
+u = Undergraduate("Alice")
+print(u.name)  # Alice
+u.introduce()  # I am Alice
 ```
 
-The arrows point toward the parent class.
+- `Undergraduate` does not define its own `__init__()` or `introduce()`.
+- Python uses the methods inherited from `Student`.
+- The inherited initializer creates the `name` attribute **on `u`**.
 
 ---
 
-# Start with a Parent Class
+# Practice: Inherited Methods
+
+Using the `Student` class from the previous slides, predict the output:
+
+```python
+class Graduate(Student):
+    pass
+
+g = Graduate("Carol")
+print(g.name)
+g.introduce()
+```
+
+**Questions:**
+
+- Which class provides `introduce()`?
+- Where is the `name` attribute created?
+
+---
+
+# Review: Inherited Methods
+
+```text
+Carol
+I am Carol
+```
+
+- `Graduate` inherits `Student.__init__()` and `Student.introduce()`.
+- The inherited initializer creates `name` on the new `Graduate` object.
+- `pass` does not prevent a subclass from using inherited methods.
+
+---
+
+# The Is-a Relationship
+
+Inheritance expresses an **is-a** relationship.
+
+- An `Undergraduate` **is a** `Student`.
+- A `Graduate` **is a** `Student`.
+- A `Student` is **not necessarily** an `Undergraduate`.
+
+```python
+u = Undergraduate("Alice")
+print(isinstance(u, Undergraduate))  # True
+print(isinstance(u, Student))        # True
+```
+
+Use inheritance when the child genuinely represents a specialized kind of parent.
+
+---
+
+# Practice: Is-a or Has-a?
+
+For each relationship, decide whether inheritance is appropriate.
+
+1. A `Dog` is an `Animal`.
+2. A `Library` contains `Book` objects.
+3. A `TeachingAssistant` is a `Student`.
+4. A `Computer` contains a `Processor`.
+
+**Question:** Which pairs could be modeled using inheritance?
+
+---
+
+# Review: Is-a or Has-a?
+
+- `Dog` → `Animal`: **is-a**; inheritance makes sense.
+- `Library` → `Book`: **has-a**; inheritance is not appropriate.
+- `TeachingAssistant` → `Student`: **is-a**, assuming teaching assistants are students.
+- `Computer` → `Processor`: **has-a**; inheritance is not appropriate.
+
+Use inheritance for specialization, not simply to connect related objects.
+
+---
+
+## Extending a Parent Class
+
+---
+
+# A Parent Class with Shared Attributes
+
+For the next example, students have both a name and a grade:
 
 ```python
 class Student:
@@ -113,51 +219,13 @@ s = Student("Alice", 90)
 print(s.get_info())  # Alice: 90
 ```
 
-The parent contains information common to all students.
-
----
-
-# A Child Class Inherits Methods
-
-```python
-class Undergraduate(Student):
-    pass
-
-u = Undergraduate("Bob", 85)
-print(u.name)        # Bob
-print(u.grade)       # 85
-print(u.get_info())  # Bob: 85
-```
-
-- `Undergraduate` has no `__init__()` of its own.
-- Python finds the inherited initializer in `Student`.
-- The inherited `get_info()` method also works.
-
----
-
-# Is-a Relationship
-
-Inheritance expresses an **is-a** relationship.
-
-- An `Undergraduate` **is a** `Student`.
-- A `Graduate` **is a** `Student`.
-- A `Student` is **not necessarily** an `Undergraduate`.
-
-```python
-u = Undergraduate("Bob", 85)
-print(isinstance(u, Undergraduate))  # True
-print(isinstance(u, Student))        # True
-```
-
-Use inheritance when the child genuinely represents a specialized kind of parent.
-
----
-
-## Extending a Parent Class
+The parent class handles information common to all students.
 
 ---
 
 # Adding a Child-Specific Attribute
+
+An undergraduate student also has a `major`:
 
 ```python
 class Undergraduate(Student):
@@ -167,38 +235,15 @@ class Undergraduate(Student):
         self.major = major
 ```
 
-This works, but repeats initialization of `name` and `grade`.
+This works, but repeats the parent's initialization of `name` and `grade`.
 
-**What if the parent later changes how students are initialized?**
-
----
-
-# Predict: Which Constructor Runs?
-
-```python
-class Student:
-    def __init__(self, name):
-        self.name = name
-
-class GraduateStudent(Student):
-    def __init__(self, name, lab):
-        super().__init__(name)
-        self.lab = lab
-
-s = GraduateStudent("Alex", "Security")
-print(s.name)  # Alex
-print(s.lab)   # Security
-```
-
-1. `GraduateStudent(...)` creates a new object.
-2. Its `__init__` calls `Student.__init__` via `super()` to initialize `name`.
-3. The child constructor then initializes `lab`.
-
-**Important:** When a child defines its own `__init__`, Python does not automatically invoke the parent's `__init__`.
+**Question:** Can the child reuse `Student.__init__()` instead?
 
 ---
 
 # Using `super()`
+
+Call the parent's initializer instead of repeating its code:
 
 ```python
 class Undergraduate(Student):
@@ -207,36 +252,72 @@ class Undergraduate(Student):
         self.major = major
 
 u = Undergraduate("Bob", 85, "Computer Science")
-print(u.name)   # Bob
-print(u.major)  # Computer Science
+print(u.get_info())  # Bob: 85
+print(u.major)       # Computer Science
 ```
 
-`super().__init__(...)` delegates initialization to the parent implementation in this simple hierarchy.
+- `super().__init__(name, grade)` reuses the parent initializer.
+- `self.major = major` initializes the additional attribute.
+- Both steps above initialize the **same `Undergraduate` object**; no separate `Student` object is created.
 
 ---
 
-# Constructor Chaining
+# What Happens Without `super()`?
 
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[>=Stealth,thick,every node/.style={font=\small,align=center},
- box/.style={draw,rounded corners,fill=blue!8,minimum width=3.4cm,minimum height=1cm}]
-\node[box] (call) at (-3,1) {Undergraduate(\dots)};
-\node[box] (child) at (2.2,1) {Undergraduate.\_\_init\_\_()};
-\node[box,fill=orange!12] (parent) at (2.2,-1) {Student.\_\_init\_\_()};
-\draw[->] (call)--(child);
-\draw[->] (child)--(parent) node[midway,right]{\texttt{super()}};
-\end{tikzpicture}
-\end{center}
+```python
+class Undergraduate(Student):
+    def __init__(self, name, grade, major):
+        self.major = major
+
+u = Undergraduate("Bob", 85, "CS")
+print(u.major)  # CS
+print(u.name)   # AttributeError
 ```
 
-1. The child's initializer runs.
-2. It calls the parent initializer through `super()`.
-3. The child initializes its additional attributes.
+- The child defines its own `__init__()`.
+- Python does **not** automatically call `Student.__init__()`.
+- `name` and `grade` are never initialized in this example.
+
+**Fix:** Add `super().__init__(name, grade)` to the child initializer.
 
 ---
 
-# Adding `Graduate`
+# Practice: Fix the Missing Attributes
+
+The following program raises an `AttributeError`:
+
+```python
+class Graduate(Student):
+    def __init__(self, name, grade, advisor):
+        self.advisor = advisor
+
+g = Graduate("Carol", 95, "Prof. Kim")
+print(g.get_info())
+```
+
+**Tasks:**
+
+1. Explain why `get_info()` fails even though it is inherited.
+2. Fix `Graduate.__init__()` without duplicating the parent's code.
+
+---
+
+# Review: Fix the Missing Attributes
+
+```python
+class Graduate(Student):
+    def __init__(self, name, grade, advisor):
+        super().__init__(name, grade)
+        self.advisor = advisor
+```
+
+- `get_info()` accesses `self.name` and `self.grade`.
+- Without the parent initializer, those attributes are missing.
+- `super().__init__(name, grade)` initializes them on the same object.
+
+---
+
+# Another Subclass: `Graduate`
 
 ```python
 class Graduate(Student):
@@ -252,141 +333,7 @@ print(g.get_info())  # Carol: 95
 print(g.advisor)     # Prof. Kim
 ```
 
-Both child classes reuse `Student.get_info()`.
-
----
-
-# When Is `super()` Necessary?
-
-```python
-class Graduate(Student):
-    def __init__(self, name, grade, advisor):
-        super().__init__(name, grade)
-        self.advisor = advisor
-```
-
-- When a child defines its own `__init__()`, the parent's `__init__()` is **not called automatically**.
-- Call `super().__init__(...)` when the parent's initialization is needed.
-- `super()` follows Python's method resolution order (MRO), which also supports multiple inheritance.
-
----
-
-# Inspecting the Class Hierarchy
-
-```python
-print(issubclass(Undergraduate, Student))  # True
-print(issubclass(Student, Undergraduate))  # False
-
-u = Undergraduate("Bob", 85, "CS")
-print(type(u).__name__)  # Undergraduate
-```
-
-- `issubclass(A, B)` checks whether class `A` derives from `B` (including itself).
-- `isinstance(obj, B)` checks whether an object is an instance of `B` or a subclass.
-
----
-
-## Worked Example: Fruit Classes
-
----
-
-# Identify Shared Attributes
-
-A fruit shop sells apples and bananas.
-
-All fruits have:
-
-- A **name**.
-- A **price**.
-- A method to retrieve their price.
-
-Each specific fruit can supply its own name and initial price.
-
-We will define `Fruit` as the parent of `Apple` and `Banana`.
-
----
-
-# The `Fruit` Parent Class
-
-```python
-class Fruit:
-    def __init__(self, name, price):
-        self._name = name
-        self._price = price
-
-    def get_price(self):
-        return self._price
-
-    def __str__(self):
-        return f"{self._name}: {self._price} won"
-```
-
-- A single leading underscore signals a **non-public attribute by convention**.
-- It does not prevent external access.
-- `__str__()` provides a human-readable string for `print()`.
-
----
-
-# Specialized Fruits
-
-```python
-class Apple(Fruit):
-    def __init__(self, price):
-        super().__init__("Apple", price)
-
-class Banana(Fruit):
-    def __init__(self, price):
-        super().__init__("Banana", price)
-
-apple = Apple(1000)
-banana = Banana(500)
-
-print(apple)   # Apple: 1000 won
-print(banana)  # Banana: 500 won
-```
-
-The child classes reuse `Fruit.__str__()` and `Fruit.get_price()`.
-
----
-
-# Adding Another Child Class
-
-```python
-class DiscountedFruit(Fruit):
-    def __init__(self, name, price, discount):
-        super().__init__(name, price)
-        self._discount = discount
-
-    def get_discounted_price(self):
-        return self._price * (1 - self._discount)
-
-fruit = DiscountedFruit("Apple", 1000, 0.2)
-print(fruit.get_price())             # 1000
-print(fruit.get_discounted_price())  # 800.0
-```
-
-A child can inherit existing methods and introduce new ones.
-
----
-
-# The Fruit Hierarchy
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[>=Stealth,thick,every node/.style={font=\small,align=center},
- cls/.style={draw,rounded corners,fill=blue!8,minimum width=2.7cm,minimum height=1.1cm}]
-\node[cls] (f) at (0,1.5) {\textbf{Fruit}\\name, price};
-\node[cls] (a) at (-3,-.8) {\textbf{Apple}};
-\node[cls] (b) at (0,-.8) {\textbf{Banana}};
-\node[cls] (d) at (3,-.8) {\textbf{DiscountedFruit}\\discount};
-\draw[->] (a)--(f);
-\draw[->] (b)--(f);
-\draw[->] (d)--(f);
-\end{tikzpicture}
-\end{center}
-```
-
-**Question:** Is every `DiscountedFruit` a `Fruit`?
+Both subclasses reuse `Student.get_info()` and the parent's initialization logic.
 
 ---
 
@@ -394,17 +341,24 @@ A child can inherit existing methods and introduce new ones.
 
 Use inheritance when:
 
-- Several classes share meaningful behavior.
-- The child is genuinely a specialized form of the parent.
-- Reusing the parent reduces duplication.
+- The child represents a specialized kind of parent (**is-a**).
+- Several related classes share meaningful behavior.
+- Reusing the parent reduces duplicated code.
 
-Avoid inheritance merely because two classes happen to have similarly named attributes.
+Do **not** use inheritance merely because classes have similarly named attributes.
 
-For example, a fruit shop **has fruits**; a fruit shop is not a fruit.
+For example:
+
+- A `Car` **is a** `Vehicle`.
+- A `Garage` **has** vehicles; a garage is **not** a vehicle.
 
 ---
 
-# Predict the Output
+## Practice and Review
+
+---
+
+# Predict the Output {.shrink}
 
 ```python
 class A:
@@ -424,31 +378,114 @@ b.show()
 print(b.y)
 ```
 
-What changes if `super().__init__(x)` is removed?
+1. What does the program print?
+2. What happens if `super().__init__(x)` is removed?
 
 ---
 
-# Code It Yourself
+# Practice: Vehicle Inheritance {.shrink}
 
-Create a `Vehicle` parent class with:
+Given the parent class:
 
-- `name` and `speed` attributes.
-- A `get_speed()` method.
+```python
+class Vehicle:
+    def __init__(self, name, speed):
+        self.name = name
+        self.speed = speed
 
-Then create `Car` and `Bicycle` subclasses:
+    def get_speed(self):
+        return self.speed
+```
 
-- Each subclass calls `super().__init__(...)`.
-- Each subclass adds one new attribute.
-- Create and print information about two instances.
+Create two subclasses using `super().__init__()`:
+
+- `Car` adds a `fuel_type` attribute.
+- `Bicycle` adds a `gear_count` attribute.
+
+**Goal:** Both subclasses should inherit `get_speed()`.
+
+---
+
+# Practice: Expected Behavior
+
+Your subclasses should support the following code:
+
+```python
+car = Car("Sedan", 100, "Gasoline")
+bike = Bicycle("Road Bike", 25, 18)
+
+print(car.get_speed())   # 100
+print(car.fuel_type)     # Gasoline
+print(bike.get_speed())  # 25
+print(bike.gear_count)   # 18
+```
+
+**Questions:**
+
+- Which attributes should the parent initializer set?
+- Which attributes should each child initializer set?
+
+---
+
+# Review: A Possible Solution {.shrink}
+
+```python
+class Car(Vehicle):
+    def __init__(self, name, speed, fuel_type):
+        super().__init__(name, speed)
+        self.fuel_type = fuel_type
+
+class Bicycle(Vehicle):
+    def __init__(self, name, speed, gear_count):
+        super().__init__(name, speed)
+        self.gear_count = gear_count
+```
+
+- Both child classes reuse `Vehicle.__init__()` and `get_speed()`.
+- Each child adds only the attribute specific to that kind of vehicle.
+- `Car` and `Bicycle` are both kinds of `Vehicle`.
+
+---
+
+# Additional Practice: Extend `Vehicle`
+
+Using the `Vehicle` and `Car` classes from the previous slides, add a method to `Car`:
+
+```python
+car = Car("Sedan", 100, "Gasoline")
+print(car.describe())
+# Sedan runs on Gasoline
+```
+
+**Requirements:**
+
+- Implement `describe()` in `Car` only.
+- Use attributes already initialized by `Vehicle` and `Car`.
+- Do not modify the `Vehicle` class.
+
+---
+
+# Review: Extend `Vehicle`
+
+Add this method inside `Car`:
+
+```python
+    def describe(self):
+        return f"{self.name} runs on {self.fuel_type}"
+```
+
+- `self.name` was initialized by `Vehicle.__init__()`.
+- `self.fuel_type` was initialized by `Car.__init__()`.
+- The child can use both attributes in its own methods.
 
 ---
 
 # Today
 
-- A **child class** inherits attributes and methods from a **parent class**.
-- Inheritance represents an **is-a** relationship.
-- Child classes can introduce additional state and behavior.
-- `super().__init__()` reuses initialization logic.
-- Inheritance can reduce duplication, but should reflect a meaningful relationship.
+- **Inheritance** lets a child class reuse and extend a parent class.
+- Inheritance should represent a meaningful **is-a** relationship.
+- Subclasses inherit methods, including `__init__()` when they do not define their own.
+- A subclass's own `__init__()` does not automatically run the parent's initializer.
+- `super().__init__()` reuses the parent's initialization logic on the same object.
 
-**Next:** changing inherited behavior, polymorphism, and class diagrams.
+**Next:** overriding inherited methods and polymorphism.
