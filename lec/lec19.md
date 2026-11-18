@@ -9,13 +9,32 @@ subtitle: "- Lec 19: Method Overriding and Design"
 - Override inherited methods in a child class.
 - Explain polymorphism through a common method interface.
 - Identify classes, attributes, and methods from requirements.
-- Read and draw UML class diagrams.
-- Distinguish inheritance, aggregation, and composition.
 - Design a small object-oriented program.
 
 ---
 
-## Method Overriding
+## Method Overriding and Polymorphism
+
+---
+
+# Why Method Overriding?
+
+In the previous lecture,
+we learned that child classes can **inherit methods** from a parent class.
+
+But what if different child classes need different behavior?
+
+Suppose we have an `Animal` class with a `speak()` method.
+
+- A `Dog` should say `"Woof!"`.
+- A `Cat` should say `"Meow!"`.
+- Both are animals, but they should not use the same `speak()` implementation.
+
+**Question:** Can child classes replace an inherited method with their own
+implementation?
+
+**Solution:** Method overriding allows each child class to define its own
+version of an inherited method.
 
 ---
 
@@ -29,15 +48,45 @@ class Animal:
         return "Unknown sound"
 
 class Dog(Animal):
-    def speak(self):
+    def speak(self): # overriding by replacement
         return "Woof!"
 
 class Cat(Animal):
-    def speak(self):
+    def speak(self): # overriding by replacement
         return "Meow!"
 ```
 
 Defining `speak()` again in a child class is **method overriding**.
+
+---
+
+# Overriding: Replacing vs. Extending Behavior {.shrink}
+
+A child class can **replace** a parent's method or **extend** its behavior.
+
+```python
+class Student:
+    def display(self):
+        print("Student information")
+
+class Graduate(Student):
+    def display(self): # overriding by extension
+        super().display()
+        print("Graduate information")
+
+Graduate().display()
+```
+
+Output:
+
+```text
+Student information
+Graduate information
+```
+
+- **Replacing:** `Dog.speak()` provides its own behavior instead of `Animal.speak()`.
+- **Extending:** `Graduate.display()` calls `Student.display()` using `super()`, then adds more behavior.
+- `super().__init__()` in Lec 18 is also one form of method overriding.
 
 ---
 
@@ -62,41 +111,69 @@ Python selects the method according to the actual object's class.
 
 ---
 
-# Overriding: Follow the Actual Object
+# Practice: Which Method Runs? {.shrink}
 
 ```python
 class Animal:
     def speak(self):
-        print("Some sound")
+        return "Unknown"
 
 class Dog(Animal):
     def speak(self):
-        print("Woof")
+        return "Woof"
 
-class Cat(Animal):
-    def speak(self):
-        print("Meow")
+class Puppy(Dog):
+    pass
 
-animals = [Dog(), Cat(), Animal()]
-for animal in animals:
-    animal.speak()
+for animal in [Animal(), Dog(), Puppy()]:
+    print(animal.speak())
 ```
 
-Output:
-
-```text
-Woof
-Meow
-Some sound
-```
-
-- Each object receives the **same method call**, `speak()`.
-- Python chooses the method using the object's actual class.
-- **Overriding** supplies a child-specific implementation; **polymorphism** lets the same calling code work with different object types.
+1. Predict the output.
+2. Which `speak()` method does `Puppy` use?
+3. What would change if `Puppy` defined its own `speak()`?
 
 ---
 
-# Polymorphism
+# Review: Which Method Runs?
+
+```text
+Unknown
+Woof
+Woof
+```
+
+- `Animal()` uses `Animal.speak()`.
+- `Dog()` uses the overridden `Dog.speak()`.
+- `Puppy()` inherits `Dog.speak()` because it does not override it.
+- If `Puppy` defines `speak()`, its own implementation runs.
+
+---
+
+# Why Polymorphism? {.shrink}
+
+Suppose we want to make different animals speak through a single function.
+
+Without a common method interface, we might write:
+
+```python
+def make_it_speak(animal):
+    if isinstance(animal, Dog):
+        print("Woof!")
+    elif isinstance(animal, Cat):
+        print("Meow!")
+    else:
+        print("Unknown sound")
+```
+
+- The function must know about each specific animal type.
+- Adding another animal type requires modifying the function.
+
+**Question:** Can one function work with different animal types without checking their types?
+
+---
+
+# Polymorphism: One Interface, Different Behaviors
 
 **Polymorphism** allows objects of different types to respond to the same operation.
 
@@ -104,43 +181,72 @@ Some sound
 def make_it_speak(animal):
     print(animal.speak())
 
-make_it_speak(Dog())
-make_it_speak(Cat())
+make_it_speak(Dog())     # Woof!
+make_it_speak(Cat())     # Meow!
+make_it_speak(Animal())  # Unknown sound
 ```
 
-The function does not need separate branches for dogs and cats.
+- The function calls `speak()` without checking the object's type.
+- Each object uses the appropriate implementation of `speak()`.
+- The same function works with all three classes.
 
-Python also supports this style through **duck typing**: objects need not share a parent class if they provide the expected method.
+**Key idea:** The same method call can produce different behavior depending on the object.
 
 ---
 
-# Extending Parent Behavior with `super()`
+# Overriding vs. Polymorphism
+
+These concepts are related, but they describe different things.
+
+**Method overriding:**
+
+- A child class defines its own implementation of an inherited method.
+- Example: `Dog` overrides `Animal.speak()`.
+
+**Polymorphism:**
+
+- The same calling code works with objects of different classes.
+- Example: `make_it_speak()` works with both `Dog` and `Cat`.
+
+**Overriding** provides different implementations;
+**polymorphism** lets us use them through a common interface.
+
+---
+
+# Practice: Adding Another Animal
+
+Suppose we introduce another subclass:
 
 ```python
-class Student:
-    def display(self):
-        print("Student information")
-
-class Graduate(Student):
-    def display(self):
-        super().display()
-        print("Graduate information")
-
-Graduate().display()
+class Cow(Animal):
+    def speak(self):
+        return "Moo!"
 ```
 
-Output:
+Recall the existing function:
 
-```text
-Student information
-Graduate information
+```python
+def make_it_speak(animal):
+    print(animal.speak())
 ```
 
-`super().display()` calls the next implementation in the method resolution order.
+1. What does `make_it_speak(Cow())` print?
+2. Do we need to modify `make_it_speak()`?
+3. What happens if `Cow` does not override `speak()`?
 
 ---
 
-# Worked Example: Shapes
+# Review: Adding Another Animal
+
+1. `make_it_speak(Cow())` prints `Moo!`.
+2. No change to `make_it_speak()` is needed: it calls `speak()` on the object it receives.
+3. Without an override, `Cow` inherits `Animal.speak()` and prints `Unknown sound`.
+
+**Benefit:** We can add new subclasses without changing code that uses the common method interface.
+
+---
+
+# Example: Shapes
 
 ```python
 class Shape:
@@ -156,11 +262,11 @@ class Rectangle(Shape):
         return self.width * self.height
 ```
 
-`Shape.area()` specifies an operation that subclasses are expected to implement.
+`NotImplementedError` indicates that the base method is intentionally unfinished; subclasses are expected to implement `area()`.
 
 ---
 
-# Another Shape
+# Example: Adding Another Shape
 
 ```python
 class Triangle(Shape):
@@ -185,65 +291,68 @@ Output:
 
 ---
 
-## From Requirements to Classes
+## Designing Object-Oriented Programs
 
 ---
 
-# From a Story to an Object Model
+# Why Object-Oriented Design?
 
-**Requirement:** A parking lot stores several cars. Each car has a color and speed. The lot can report the colors of all parked cars.
+So far, we have learned how to define classes, create objects, use inheritance, and override methods.
 
-Ask three questions:
+But in a programming problem, **the classes are not usually given to us**.
 
-1. **What are the things?** Cars and a parking lot → candidate classes `Car`, `ParkingLot`.
-2. **What do they remember?** `Car`: `color`, `speed`; `ParkingLot`: a list of cars.
-3. **What can they do?** `Car.accelerate()`; `ParkingLot.show_colors()`.
+We must decide:
 
-```python
-class ParkingLot:
-    def __init__(self):
-        self.cars = []
+- What classes are needed?
+- What data and behavior should each class contain?
+- How should the classes relate to one another?
 
-    def park(self, car):
-        self.cars.append(car)
-
-    def show_colors(self):
-        for car in self.cars:
-            print(car.color)
-```
-
-A parking lot **has cars**; it is not a kind of car. This is **composition/association**, not inheritance.
+**Object-oriented design** is the process of making these decisions.
 
 ---
 
-# How Do We Identify Classes?
+# From Requirements to Classes
 
 A practical design process:
 
-1. **Analyze requirements:** what must the system do?
-2. **Identify concepts:** which entities matter?
-3. **Define responsibilities:** what data and operations belong together?
-4. **Identify relationships:** inheritance or has-a?
-5. **Refine and validate:** remove unnecessary complexity and check requirements.
+1. **Understand requirements:** What should the program do?
+2. **Identify classes:** What are the important entities?
+3. **Assign responsibilities:** What does each class know and do?
+4. **Choose relationships:** Which classes inherit from or use others?
+5. **Check the design:** Does it satisfy the requirements?
 
-Class design is iterative; a first design rarely needs to be final.
+We will apply these steps to a Rock-Paper-Scissors game.
 
 ---
 
 # Example: Rock-Paper-Scissors
 
-Requirements:
+**Requirements:**
 
 - A human plays against a computer.
 - The game has multiple rounds.
 - Each round determines a winner and updates the score.
 - The final scores and winner are displayed.
 
-Potential concepts:
+**Question:** Which classes would help us organize this program?
 
-- `Player`: name, score, and choice-making behavior.
-- `HumanPlayer` and `ComputerPlayer`: different ways to choose.
-- `Game`: controls rounds and scoring.
+---
+
+# Identifying Classes and Responsibilities
+
+A possible design:
+
+- **`Player`:** Stores a player's name and score; provides a way to make a choice and add earned point.
+- **`HumanPlayer`:** Gets a choice from the user.
+- **`ComputerPlayer`:** Chooses randomly.
+- **`Game`:** Manages rounds, determines winners, and updates scores.
+
+**Relationships:**
+
+- `HumanPlayer` and `ComputerPlayer` **are** kinds of `Player` (inheritance).
+- `Game` **has** players (association).
+
+Next, we implement these responsibilities as classes.
 
 ---
 
@@ -289,7 +398,7 @@ Both subclasses provide `make_choice()`, but use different implementations.
 
 ---
 
-# A Game Uses Both Players
+# A Game Uses Both Players {.shrink}
 
 ```python
 class Game:
@@ -315,7 +424,7 @@ The game invokes the same method on two different player types.
 
 ---
 
-# Try the Game
+# Try the Game {.shrink}
 
 ```python
 human = HumanPlayer("Alice")
@@ -327,256 +436,85 @@ for _ in range(3):
 
 print(human.name, human.score)
 print(computer.name, computer.score)
+if human.score > computer.score:
+    print("Overall winner:", human.name)
+elif computer.score > human.score:
+    print("Overall winner:", computer.name)
+else:
+    print("Overall result: Tie")
 ```
 
 **Discussion:** Which parts of the code would change if we added a new type of player?
 
 ---
 
-## UML Class Diagrams
+## Practice and Review
 
 ---
 
-# What Is a Class Diagram?
-
-A **UML class diagram** describes:
-
-- Classes and their responsibilities.
-- Attributes and methods.
-- Relationships among classes.
-
-A typical class box has three compartments:
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[every node/.style={font=\small}]
-\draw[fill=blue!9] (0,1.1) rectangle (5,1.8);
-\draw (0,.1) rectangle (5,1.1);
-\draw (0,-1) rectangle (5,.1);
-\node at (2.5,1.45) {\textbf{Student}};
-\node[anchor=west] at (.2,.6) {- name: str};
-\node[anchor=west] at (.2,-.3) {+ display(): None};
-\end{tikzpicture}
-\end{center}
-```
-
-- `+` denotes public; `-` denotes private in UML notation.
-- These symbols describe the **design**, not automatic Python access enforcement.
-
----
-
-# Diagramming Inheritance
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[thick,every node/.style={font=\small,align=center},
- cls/.style={draw,rounded corners,fill=blue!8,minimum width=3cm,minimum height=1cm}]
-\node[cls] (p) at (0,1.5) {Player};
-\node[cls] (h) at (-3,-.8) {HumanPlayer};
-\node[cls] (c) at (3,-.8) {ComputerPlayer};
-\draw (h.north)--(p.south west);
-\draw (c.north)--(p.south east);
-\draw[fill=white] (p.south west) -- ++(-.2,-.35) -- ++(.45,.1) -- cycle;
-\end{tikzpicture}
-\end{center}
-```
-
-UML inheritance uses a solid line and a **hollow triangle pointing to the parent**.
-
----
-
-# Is-a vs. Has-a
-
-- `HumanPlayer` **is a** `Player` → inheritance.
-- `Game` **has** two players → association / aggregation, depending on ownership semantics.
-- `FruitShop` **has** fruits → aggregation is a possible model.
-
-**Do not use inheritance for every relationship.**
-
-The right relationship depends on the meaning and lifetime of the objects.
-
----
-
-# Aggregation and Composition
-
-- **Aggregation**: a whole groups parts that can exist independently.
-- **Composition**: a whole owns parts whose lifetime is conceptually tied to it.
-
-UML notation:
-
-- Aggregation: **hollow diamond** at the whole.
-- Composition: **filled diamond** at the whole.
-
-For example, a university may group classrooms, while a classroom design may own its desk records.
-
----
-
-# Draw the Two Relationships
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[thick,every node/.style={font=\small,align=center},
- cls/.style={draw,rounded corners,fill=blue!8,minimum width=3cm,minimum height=.85cm}]
-\node[cls] (u) at (0,2) {University};
-\node[cls] (c) at (0,0) {Classroom};
-\node[cls] (d) at (0,-2) {Desk};
-\draw (u.south)--(c.north);
-\draw[fill=white] (0,1.58)--(-.15,1.36)--(0,1.14)--(.15,1.36)--cycle;
-\draw (c.south)--(d.north);
-\draw[fill=black] (0,-.42)--(-.15,-.64)--(0,-.86)--(.15,-.64)--cycle;
-\node[right] at (.35,1) {Aggregation};
-\node[right] at (.35,-1) {Composition};
-\end{tikzpicture}
-\end{center}
-```
-
-The diamond is placed at the **whole** end of the relationship.
-
----
-
-# University and Classroom Example
+# Practice: Override `calculate_pay()`
 
 ```python
-class Desk:
-    def __init__(self, number):
-        self.number = number
-
-class Classroom:
-    def __init__(self, name):
+class Employee:
+    def __init__(self, name, salary):
         self.name = name
-        self.desks = [Desk(i) for i in range(1, 101)]
+        self.salary = salary
 
-class University:
-    def __init__(self, name):
-        self.name = name
-        self.classrooms = []
-
-    def add_classroom(self, classroom):
-        self.classrooms.append(classroom)
+    def calculate_pay(self):
+        return self.salary
 ```
 
-A university holds references to classrooms; each classroom creates its own desks.
+Create `PartTimeEmployee(Employee)` that:
+
+- Accepts `name`, `hourly_rate`, and `hours`.
+- Uses `super().__init__(name, 0)` to initialize the common attributes.
+- Overrides `calculate_pay()` to return `hourly_rate * hours`.
 
 ---
 
-# Run the University Example
+# Practice: Expected Behavior
 
 ```python
-university = University("POSTECH")
-room1 = Classroom("506")
-room2 = Classroom("502")
+employees = [
+    Employee("Alice", 3000),
+    PartTimeEmployee("Bob", 20, 30)
+]
 
-university.add_classroom(room1)
-university.add_classroom(room2)
-
-for room in university.classrooms:
-    print(room.name, len(room.desks))
+for employee in employees:
+    print(employee.name, employee.calculate_pay())
 ```
 
-Output:
+Expected output:
 
 ```text
-506 100
-502 100
+Alice 3000
+Bob 600
 ```
 
----
-
-## Worked Design: Fruit Shop
+**Question:** Why can the loop use the same method call for both objects?
 
 ---
 
-# Fruit Shop Requirements
-
-We want to:
-
-- Store fruits with names and prices.
-- Add and sell quantities of fruits.
-- Refuse sales when stock is insufficient.
-- Apply discounts to selected fruits.
-- Show current inventory.
-
-Candidate classes: `Fruit`, `Apple`, `Banana`, `DiscountedFruit`, `FruitShop`.
-
-**Question:** Which relationships are inheritance? Which are has-a?
-
----
-
-# Fruit Shop Class Diagram
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[thick,every node/.style={font=\scriptsize,align=center},
- cls/.style={draw,rounded corners,fill=blue!8,minimum width=2.65cm,minimum height=.9cm}]
-\node[cls] (shop) at (0,2.7) {\textbf{FruitShop}\\inventory};
-\node[cls] (fruit) at (0,.7) {\textbf{Fruit}\\name, price};
-\node[cls] (a) at (-3,-1.5) {\textbf{Apple}};
-\node[cls] (b) at (0,-1.5) {\textbf{Banana}};
-\node[cls] (d) at (3,-1.5) {\textbf{DiscountedFruit}\\discount};
-\draw (shop)--(fruit);
-\draw[fill=white] (0,2.25)--(-.15,2.03)--(0,1.81)--(.15,2.03)--cycle;
-\foreach \x in {a,b,d}{\draw[->] (\x.north)--(fruit.south);}
-\end{tikzpicture}
-\end{center}
-```
-
-The shop contains references to fruits, but is not itself a fruit.
-
----
-
-# Designing `FruitShop`
+# Review: A Possible Solution
 
 ```python
-class FruitShop:
-    def __init__(self):
-        self.inventory = {}
+class PartTimeEmployee(Employee):
+    def __init__(self, name, hourly_rate, hours):
+        super().__init__(name, 0)
+        self.hourly_rate = hourly_rate
+        self.hours = hours
 
-    def add_fruit(self, fruit, quantity):
-        name = fruit._name
-        if name in self.inventory:
-            self.inventory[name]["quantity"] += quantity
-        else:
-            self.inventory[name] = {
-                "fruit": fruit, "quantity": quantity
-            }
-
-    def sell_fruit(self, name, quantity):
-        if name not in self.inventory:
-            return False
-        entry = self.inventory[name]
-        if quantity < 0 or entry["quantity"] < quantity:
-            return False
-        entry["quantity"] -= quantity
-        return True
+    def calculate_pay(self):
+        return self.hourly_rate * self.hours
 ```
 
-This design tracks inventory by fruit name; a larger system may need product IDs.
+- The child reuses the parent's name initialization.
+- `calculate_pay()` is overridden for hourly pay.
+- The common loop demonstrates **polymorphism**.
 
 ---
 
-# Validate Against Requirements
-
-```python
-shop = FruitShop()
-shop.add_fruit(Apple(1000), 30)
-shop.add_fruit(Banana(500), 20)
-
-print(shop.sell_fruit("Apple", 5))   # True
-print(shop.sell_fruit("Banana", 25)) # False
-print(shop.inventory["Apple"]["quantity"]) # 25
-```
-
-Further design questions:
-
-- Where should discount information live?
-- Should the shop return `True`/`False` or raise an exception?
-- How should prices be displayed?
-
----
-
-# Design Exercise
-
-Design a simple **library lending system**.
+# Design Exercise: Library Lending System
 
 Requirements:
 
@@ -584,13 +522,27 @@ Requirements:
 - Members can borrow and return books.
 - The library tracks which books are available.
 
-Draw a class diagram showing:
+**Tasks:**
 
-1. At least three classes.
-2. Their important attributes and methods.
-3. At least one relationship.
+1. Identify three candidate classes.
+2. Propose their attributes and methods.
+3. Explain whether each relationship is **is-a** or **has-a**.
 
-Explain why you chose each relationship.
+---
+
+# Review: One Possible Library Design
+
+| Class | Attributes | Methods |
+|---|---|---|
+| `Book` | `title`, `author`, `available` | — |
+| `Member` | `name`, `borrowed_books` | `borrow()`, `return_book()` |
+| `Library` | `books`, `members` | `add_book()`, `find_available()` |
+
+- A `Library` **has** books and members.
+- A `Member` **has** a collection of borrowed books.
+- None of these relationships requires inheritance.
+
+**Discussion:** Which class should update `Book.available` when a book is borrowed?
 
 ---
 
@@ -598,8 +550,7 @@ Explain why you chose each relationship.
 
 - **Method overriding** replaces inherited behavior in a child class.
 - **Polymorphism** allows one interface to work with multiple object types.
-- Class design starts with requirements and responsibilities.
-- UML class diagrams represent attributes, methods, and relationships.
-- **Inheritance** models is-a; **aggregation/composition** model has-a relationships.
+- Object-oriented design identifies classes, responsibilities, and relationships from requirements.
+- **Inheritance** models is-a; **associations** can model has-a relationships.
 
 **Good design makes responsibilities and relationships clear.**
