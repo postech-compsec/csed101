@@ -10,7 +10,7 @@ header-includes:
 ## Learning Objectives
 
 - Explain the purpose of sorting and searching algorithms.
-- Trace and implement **selection**, **bubble**, and **insertion** sort.
+- Trace and implement **selection sort** and **bubble sort**.
 - Distinguish `sort()` from `sorted()`, including descending order.
 - Implement **linear** and **binary** search and identify when each can be used.
 - Explain why binary search requires sorted input.
@@ -18,19 +18,53 @@ header-includes:
 
 ---
 
-# Why Sort and Search?
+# A Simple Challenge: Sort These Numbers
 
-Suppose we store test scores or student IDs in a list.
+Arrange the following numbers in **ascending order** (smallest to largest).
 
-```python
-scores = [85, 72, 99, 64, 90]
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[x=1.12cm,y=1cm,every node/.style={font=\large}]
+\foreach \i/\v in {0/8,1/3,2/6,3/1,4/9,5/4,6/2,7/7,8/5}{
+  \draw[thick,fill=blue!8,rounded corners=2pt] (\i,0) rectangle ++(.86,.95);
+  \node at (\i+.43,.475) {\texttt{\v}};
+}
+\end{tikzpicture}
+\end{center}
 ```
 
-- **Sorting:** arrange values in a specified order (e.g., lowest to highest).
-- **Searching:** find whether a value exists and, if so, where it occurs.
-- Different algorithms solve the same task but can require very different amounts of work.
+**Question:** What is the sorted sequence?
 
-**Question:** How would you find the score `64`? Does sorting the list first help?
+---
+
+# That Was Easy. But How Did You Do It?
+
+You probably found the answer almost immediately.
+
+**Now imagine explaining your process to a computer.**
+
+- Which two numbers should it compare first?
+- When should it move or swap a number?
+- How would it decide what to do next?
+- How does it know when to stop?
+
+**Can you describe a procedure that always works, even for 100 numbers?**
+
+---
+
+# Humans vs. Computers: Why Algorithms Matter
+
+Humans can use intuition and pattern recognition to organize a small set of numbers quickly.
+
+A computer, however, needs **explicit, unambiguous instructions** to perform the task.
+
+For example, one possible procedure is:
+
+1. Find the smallest number in the list.
+2. Move it to the first position.
+3. Repeat for the remaining numbers until the list is sorted.
+
+This step-by-step procedure is an **algorithm**.
 
 ---
 
@@ -90,18 +124,16 @@ scores = [85, 72, 99, 64, 90]
 
 ---
 
-# Sorting Algorithms: Overview {.shrink}
+# Two Ways to Sort a List
 
-Several algorithms can sort the same list:
+We will learn two simple sorting algorithms:
 
-- **Selection sort:** repeatedly select the smallest remaining element.
-- **Insertion sort:** take the next element and insert it into the correct position among earlier elements.
-- **Bubble sort:** repeatedly compare and swap adjacent elements.
-- **Quick sort:** partition around a pivot and recursively sort the partitions.
-- **Merge sort:** divide the list, sort the parts, then merge them.
-- **TimSort:** Python's practical, stable hybrid sorting algorithm, combining techniques from insertion sort and merge sort.
+- **Selection sort:** repeatedly find the smallest remaining value and place it in the next position.
+- **Bubble sort:** repeatedly compare neighboring values and swap them if they are in the wrong order.
 
-We will implement the first three and briefly discuss the others.
+Both produce a sorted list, but they follow **different step-by-step instructions**.
+
+Later, we will use Python's built-in `sort()` and `sorted()` to sort lists without writing these algorithms ourselves.
 
 ---
 
@@ -131,9 +163,9 @@ The sorted prefix grows by one element after each pass.
 \node at (4.445,0.410) {\texttt{1}};
 \draw[->,thick,gray] (2.000,-0.050) -- (2.000,-0.270);
 \node[anchor=east,font=\scriptsize] at (-.16,-0.730) {Pass 1};
-\draw[thick,fill=blue!7] (0,-1.160) rectangle (0.89,-0.340);
+\draw[thick,fill=green!14] (0,-1.160) rectangle (0.89,-0.340);
 \node at (0.445,-0.750) {\texttt{1}};
-\draw[thick,fill=blue!7] (1,-1.160) rectangle (1.8900000000000001,-0.340);
+\draw[thick,fill=orange!22] (1,-1.160) rectangle (1.8900000000000001,-0.340);
 \node at (1.445,-0.750) {\texttt{3}};
 \draw[thick,fill=blue!7] (2,-1.160) rectangle (2.89,-0.340);
 \node at (2.445,-0.750) {\texttt{8}};
@@ -143,27 +175,27 @@ The sorted prefix grows by one element after each pass.
 \node at (4.445,-0.750) {\texttt{5}};
 \draw[->,thick,gray] (2.000,-1.210) -- (2.000,-1.430);
 \node[anchor=east,font=\scriptsize] at (-.16,-1.890) {Pass 2};
-\draw[thick,fill=blue!7] (0,-2.320) rectangle (0.89,-1.500);
+\draw[thick,fill=green!14] (0,-2.320) rectangle (0.89,-1.500);
 \node at (0.445,-1.910) {\texttt{1}};
-\draw[thick,fill=blue!7] (1,-2.320) rectangle (1.8900000000000001,-1.500);
+\draw[thick,fill=green!14] (1,-2.320) rectangle (1.8900000000000001,-1.500);
 \node at (1.445,-1.910) {\texttt{3}};
 \draw[thick,fill=blue!7] (2,-2.320) rectangle (2.89,-1.500);
 \node at (2.445,-1.910) {\texttt{8}};
-\draw[thick,fill=blue!7] (3,-2.320) rectangle (3.89,-1.500);
+\draw[thick,fill=orange!22] (3,-2.320) rectangle (3.89,-1.500);
 \node at (3.445,-1.910) {\texttt{4}};
 \draw[thick,fill=blue!7] (4,-2.320) rectangle (4.89,-1.500);
 \node at (4.445,-1.910) {\texttt{5}};
 \draw[->,thick,gray] (2.000,-2.370) -- (2.000,-2.590);
 \node[anchor=east,font=\scriptsize] at (-.16,-3.050) {Pass 3};
-\draw[thick,fill=blue!7] (0,-3.480) rectangle (0.89,-2.660);
+\draw[thick,fill=green!14] (0,-3.480) rectangle (0.89,-2.660);
 \node at (0.445,-3.070) {\texttt{1}};
-\draw[thick,fill=blue!7] (1,-3.480) rectangle (1.8900000000000001,-2.660);
+\draw[thick,fill=green!14] (1,-3.480) rectangle (1.8900000000000001,-2.660);
 \node at (1.445,-3.070) {\texttt{3}};
-\draw[thick,fill=blue!7] (2,-3.480) rectangle (2.89,-2.660);
+\draw[thick,fill=green!14] (2,-3.480) rectangle (2.89,-2.660);
 \node at (2.445,-3.070) {\texttt{4}};
 \draw[thick,fill=blue!7] (3,-3.480) rectangle (3.89,-2.660);
 \node at (3.445,-3.070) {\texttt{8}};
-\draw[thick,fill=blue!7] (4,-3.480) rectangle (4.89,-2.660);
+\draw[thick,fill=orange!22] (4,-3.480) rectangle (4.89,-2.660);
 \node at (4.445,-3.070) {\texttt{5}};
 \draw[->,thick,gray] (2.000,-3.530) -- (2.000,-3.750);
 \node[anchor=east,font=\scriptsize] at (-.16,-4.210) {Pass 4};
@@ -212,129 +244,6 @@ At the end of pass `i`:
 - `arr[i]` is the smallest element that had remained unsorted.
 - The prefix `arr[0:i+1]` is therefore sorted.
 - Only the suffix still needs to be considered.
-
-**Observe:** Even if the list is already sorted, selection sort continues checking the remaining elements.
-
-For `n` elements, it makes roughly `n(n-1)/2` comparisons: **O(n²)**.
-
----
-
-# Insertion Sort: The Idea {.shrink}
-
-Build a sorted prefix one element at a time:
-
-1. Treat the first element as sorted.
-2. Take the next element (the **key**).
-3. Shift larger elements in the sorted prefix one position to the right.
-4. Insert the key in the newly opened position.
-
-This is similar to inserting a playing card into a sorted hand.
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[x=0.88cm,y=1.0cm,>=Stealth,every node/.style={font=\small}]
-\node[anchor=east,font=\scriptsize] at (-.16,0.430) {Start};
-\draw[thick,fill=blue!7] (0,-0.000) rectangle (0.89,0.820);
-\node at (0.445,0.410) {\texttt{5}};
-\draw[thick,fill=orange!22] (1,-0.000) rectangle (1.8900000000000001,0.820);
-\node at (1.445,0.410) {\texttt{3}};
-\draw[thick,fill=blue!7] (2,-0.000) rectangle (2.89,0.820);
-\node at (2.445,0.410) {\texttt{8}};
-\draw[thick,fill=blue!7] (3,-0.000) rectangle (3.89,0.820);
-\node at (3.445,0.410) {\texttt{4}};
-\draw[thick,fill=blue!7] (4,-0.000) rectangle (4.89,0.820);
-\node at (4.445,0.410) {\texttt{1}};
-\draw[->,thick,gray] (2.000,-0.050) -- (2.000,-0.270);
-\node[anchor=east,font=\scriptsize] at (-.16,-0.730) {Insert 3};
-\draw[thick,fill=orange!22] (0,-1.160) rectangle (0.89,-0.340);
-\node at (0.445,-0.750) {\texttt{3}};
-\draw[thick,fill=orange!22] (1,-1.160) rectangle (1.8900000000000001,-0.340);
-\node at (1.445,-0.750) {\texttt{5}};
-\draw[thick,fill=blue!7] (2,-1.160) rectangle (2.89,-0.340);
-\node at (2.445,-0.750) {\texttt{8}};
-\draw[thick,fill=blue!7] (3,-1.160) rectangle (3.89,-0.340);
-\node at (3.445,-0.750) {\texttt{4}};
-\draw[thick,fill=blue!7] (4,-1.160) rectangle (4.89,-0.340);
-\node at (4.445,-0.750) {\texttt{1}};
-\draw[->,thick,gray] (2.000,-1.210) -- (2.000,-1.430);
-\node[anchor=east,font=\scriptsize] at (-.16,-1.890) {Insert 8};
-\draw[thick,fill=blue!7] (0,-2.320) rectangle (0.89,-1.500);
-\node at (0.445,-1.910) {\texttt{3}};
-\draw[thick,fill=blue!7] (1,-2.320) rectangle (1.8900000000000001,-1.500);
-\node at (1.445,-1.910) {\texttt{5}};
-\draw[thick,fill=orange!22] (2,-2.320) rectangle (2.89,-1.500);
-\node at (2.445,-1.910) {\texttt{8}};
-\draw[thick,fill=blue!7] (3,-2.320) rectangle (3.89,-1.500);
-\node at (3.445,-1.910) {\texttt{4}};
-\draw[thick,fill=blue!7] (4,-2.320) rectangle (4.89,-1.500);
-\node at (4.445,-1.910) {\texttt{1}};
-\draw[->,thick,gray] (2.000,-2.370) -- (2.000,-2.590);
-\node[anchor=east,font=\scriptsize] at (-.16,-3.050) {Insert 4};
-\draw[thick,fill=blue!7] (0,-3.480) rectangle (0.89,-2.660);
-\node at (0.445,-3.070) {\texttt{3}};
-\draw[thick,fill=orange!22] (1,-3.480) rectangle (1.8900000000000001,-2.660);
-\node at (1.445,-3.070) {\texttt{4}};
-\draw[thick,fill=blue!7] (2,-3.480) rectangle (2.89,-2.660);
-\node at (2.445,-3.070) {\texttt{5}};
-\draw[thick,fill=blue!7] (3,-3.480) rectangle (3.89,-2.660);
-\node at (3.445,-3.070) {\texttt{8}};
-\draw[thick,fill=blue!7] (4,-3.480) rectangle (4.89,-2.660);
-\node at (4.445,-3.070) {\texttt{1}};
-\draw[->,thick,gray] (2.000,-3.530) -- (2.000,-3.750);
-\node[anchor=east,font=\scriptsize] at (-.16,-4.210) {Insert 1};
-\draw[thick,fill=green!14] (0,-4.640) rectangle (0.89,-3.820);
-\node at (0.445,-4.230) {\texttt{1}};
-\draw[thick,fill=green!14] (1,-4.640) rectangle (1.8900000000000001,-3.820);
-\node at (1.445,-4.230) {\texttt{3}};
-\draw[thick,fill=green!14] (2,-4.640) rectangle (2.89,-3.820);
-\node at (2.445,-4.230) {\texttt{4}};
-\draw[thick,fill=green!14] (3,-4.640) rectangle (3.89,-3.820);
-\node at (3.445,-4.230) {\texttt{5}};
-\draw[thick,fill=green!14] (4,-4.640) rectangle (4.89,-3.820);
-\node at (4.445,-4.230) {\texttt{8}};
-\end{tikzpicture}
-\end{center}
-```
-
----
-
-# Implementing Insertion Sort {.shrink}
-
-```python
-def insertion_sort(arr):
-    for i in range(1, len(arr)):
-        key = arr[i]
-        j = i - 1
-        while j >= 0 and arr[j] > key:
-            arr[j + 1] = arr[j]
-            j -= 1
-        arr[j + 1] = key
-    return arr
-
-numbers = [5, 3, 8, 4, 1]
-print(insertion_sort(numbers))  # [1, 3, 4, 5, 8]
-```
-
-- Elements **shift** right to create room for `key`.
-- `arr[j + 1] = key` inserts the key at its correct position.
-
----
-
-# Why Insertion Sort Can Be Fast
-
-Suppose the input is already sorted:
-
-```python
-numbers = [1, 2, 3, 4, 5]
-```
-
-- Each new key is already at the correct position.
-- The inner `while` loop makes no shifts.
-- Insertion sort needs only **O(n)** comparisons in this best case.
-
-For a reversed list, many elements must shift: the worst-case running time is **O(n²)**.
-
-Insertion sort is useful for **small or nearly sorted** lists.
 
 ---
 
@@ -609,7 +518,7 @@ class BubbleSort:
 
 ---
 
-# Class Example: `BubbleSort` (continued) {.shrink}
+# Class Example: `BubbleSort` (cont'd) {.shrink}
 
 Add a string representation to the same class:
 
@@ -647,74 +556,18 @@ Sorted Data: [11, 12, 22, 25, 34, 64, 90]
 
 ---
 
-# Comparing the Three Elementary Sorts
+# Comparing Selection and Bubble Sort
 
-| Algorithm | Main operation | Best case | Worst case |
-|:--|:--|:--|:--|
-| Selection | Find minimum, then swap | O(n²) | O(n²) |
-| Bubble (early stop) | Swap adjacent elements | O(n) | O(n²) |
-| Insertion | Shift elements and insert key | O(n) | O(n²) |
+| | Selection sort | Bubble sort |
+|:--|:--|:--|
+| How it works | Find the smallest remaining element | Compare neighboring elements |
+| What happens in each pass? | One more element is placed at the front | One more element reaches the back |
+| When is it finished? | After checking the remaining positions | After enough passes, or earlier if a pass makes no swaps |
 
-- Selection sort uses relatively few swaps.
-- Bubble sort is simple for learning but often inefficient.
-- Insertion sort works well on small or nearly sorted lists.
+- **Selection sort:** for 5 elements, it makes 4 + 3 + 2 + 1 = **10 comparisons**.
+- **Bubble sort:** for 5 elements, it makes **at most 10 comparisons** with the implementation shown earlier; it may stop earlier if no swaps occur.
 
-These are not generally the best choice for very large lists.
-
----
-
-# Other Important Sorting Algorithms
-
-**Quick sort** (divide and conquer):
-
-1. Choose a **pivot** element.
-2. Partition elements into smaller and larger groups around the pivot.
-3. Recursively sort each group.
-
-**Merge sort** (divide and conquer):
-
-1. Divide the list into two parts.
-2. Sort each part.
-3. Merge the sorted parts into one sorted list.
-
-Both are generally much more efficient than elementary O(n²) sorting on large datasets, but quick sort can degrade to O(n²) in its worst case.
-
----
-
-# How Merge Sort and Quick Sort Divide Work
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[>=Stealth,every node/.style={font=\small},box/.style={draw,rounded corners,fill=blue!7,minimum width=2.0cm,minimum height=.65cm}]
-\node[box] (a) at (0,2.25) {5, 2, 8, 1};
-\node[box] (b) at (-2.15,.9) {5, 2};
-\node[box] (c) at (2.15,.9) {8, 1};
-\node[box] (d) at (0,-.65) {1, 2, 5, 8};
-\draw[->] (a) -- (b) node[midway,left,font=\scriptsize]{split};
-\draw[->] (a) -- (c);
-\draw[->] (b) -- (d) node[midway,left,font=\scriptsize]{sort + merge};
-\draw[->] (c) -- (d);
-\node[above] at (0,2.72) {Merge sort (illustrative decomposition)};
-\end{tikzpicture}
-\end{center}
-```
-
-Quick sort partitions according to a **pivot** instead of merging sorted halves.
-
----
-
-# What Is TimSort?
-
-**TimSort**, the algorithm used by Python for list sorting, is a **stable hybrid** sorting method.
-
-- It can exploit runs (portions already ordered) in the input.
-- It sorts short portions with insertion-sort-like techniques.
-- It then merges sorted portions efficiently.
-- This makes it especially effective when data is already sorted or nearly sorted.
-
-**Stable** means items with equal sort keys retain their original relative order.
-
-For normal Python programs, prefer the built-in sorting operations rather than implementing an elementary sort.
+For large lists, both can require many comparisons, so Python's built-in sorting operations are usually preferable.
 
 ---
 
@@ -753,7 +606,7 @@ print(numbers)
 [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5]
 ```
 
-**Question:** Which operation would you use if you still need the original order?
+Use `sorted()` if you still need the original order.
 
 ---
 
@@ -866,7 +719,39 @@ If there is no match, the loop finishes and the function returns `-1`.
 4. If smaller, continue only in the **left half**.
 5. Repeat until found or no possible elements remain.
 
-By discarding about half of the candidates each time, binary search uses **O(log n)** comparisons in the worst case.
+Each comparison eliminates roughly half of the remaining candidates. For example, even with **1,000 sorted values**, binary search needs at most **10 comparisons** to find a value or determine that it is absent.
+
+---
+
+# Binary Search: Tracking the Search Range
+
+We use three indices to track **where the target might still be**:
+
+- `left`: index of the **first** possible element.
+- `right`: index of the **last** possible element.
+- `mid`: index of the **middle** element to compare with the target.
+
+Initially, the entire list is a candidate: `left = 0`, `right = 9`.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[x=.88cm,y=.85cm,>=Stealth,every node/.style={font=\small}]
+\foreach \i/\v in {0/2,1/4,2/6,3/8,4/10,5/12,6/14,7/16,8/18,9/20}{
+  \draw[thick,fill=blue!7] (\i,0) rectangle ++(.88,.78);
+  \node at (\i+.44,.39) {\texttt{\v}};
+  \node[below,font=\scriptsize] at (\i+.44,0) {\i};
+}
+\draw[->,thick,blue!70!black] (.44,1.57)--(.44,.83);
+\node[above,blue!70!black] at (.44,1.57) {\texttt{left}};
+\draw[->,thick,orange!80!black] (4.44,1.57)--(4.44,.83);
+\node[above,orange!80!black] at (4.44,1.57) {\texttt{mid}};
+\draw[->,thick,blue!70!black] (9.44,1.57)--(9.44,.83);
+\node[above,blue!70!black] at (9.44,1.57) {\texttt{right}};
+\end{tikzpicture}
+\end{center}
+```
+
+Calculate `mid = (left + right) // 2`. Here, `(0 + 9) // 2 = 4`.
 
 ---
 
@@ -945,9 +830,9 @@ Search the sorted list `[2, 4, 6, 8, 10, 12, 14, 16, 18, 20]`.
 \end{tikzpicture}
 \end{center}
 ```
-- Compare with 10: `12 > 10`, so set `left = 5`.
-- Compare with 16: `12 < 16`, so set `right = 6`.
-- Compare with 12: found at index **5**.
+- **First comparison:** `arr[4] = 10` is smaller than `12`. Discard index 4 and everything to its left. The new range is **indices 5–9** (`left = 5`).
+- **Second comparison:** `arr[7] = 16` is larger than `12`. Discard index 7 and everything to its right. The new range is **indices 5–6** (`right = 6`).
+- **Third comparison:** `arr[5] = 12` matches. Return **index 5**.
 
 The initial `left` and `right` are **0** and **9**.
 
@@ -1010,7 +895,7 @@ Now `left = 6` and `right = 5`: the search fails and returns `-1`.
 |:--|:--|:--|
 | Sorted list required? | No | **Yes** |
 | Strategy | Check elements one by one | Halve candidate range |
-| Worst-case comparisons | O(n) | O(log n) |
+| Comparisons | May check all `n` elements | Discards about half the remaining elements at each step |
 | Easy to implement? | Yes | Slightly more complex |
 
 **Trade-off:** Binary search is faster *once the data is sorted*, but sorting unsorted data first also takes time.
@@ -1127,19 +1012,8 @@ if 10 not in my_list:
 10 is not in my_list.
 ```
 
-`index()` returns the first matching position; unlike our search functions, it raises `ValueError` if the element is absent.
-
----
-
-# Practice: Which Algorithm?
-
-1. You need to find an ID in an **unsorted** list: linear or binary search?
-2. You repeatedly search a **large, sorted** list: linear or binary search?
-3. You need to arrange a list that is **almost sorted**: which of the three elementary sorts is promising?
-4. You need a sorted **copy** while preserving the input order: `sort()` or `sorted()`?
-5. You want to stop bubble sort as soon as no changes occur: what should you track?
-
-For `[4, 1, 3, 2]`, write the list after each pass of **selection sort**.
+`index()` returns the first matching position;
+unlike our search function implementations, it raises `ValueError` if the element is absent.
 
 ---
 
@@ -1147,9 +1021,7 @@ For `[4, 1, 3, 2]`, write the list after each pass of **selection sort**.
 
 - **Sorting** organizes values; **searching** locates values.
 - **Selection sort:** select the smallest remaining element and swap.
-- **Insertion sort:** shift larger elements to insert each key.
 - **Bubble sort:** compare adjacent elements; sorted values accumulate at the right.
 - Python's `sort()` changes the list; `sorted()` returns a new list.
 - **Linear search** works on unsorted data; **binary search** requires sorted data and halves the candidate range.
-- Search functions can return an index or `-1`; `list.index()` raises `ValueError` when no value is found.
 
