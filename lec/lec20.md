@@ -1,11 +1,11 @@
 ---
-subtitle: "- Lec 20: Sort and Search"
+subtitle: "- Lec 20: Sorting and Searching"
 header-includes:
   - \usepackage{tikz}
   - \usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
 ---
 
-# Sort and Search
+# Sorting and Searching
 
 ## Learning Objectives
 
@@ -1017,7 +1017,7 @@ unlike our search function implementations, it raises `ValueError` if the elemen
 
 ---
 
-# Review: Sort and Search
+# Review: Sorting and Searching
 
 - **Sorting** organizes values; **searching** locates values.
 - **Selection sort:** select the smallest remaining element and swap.
