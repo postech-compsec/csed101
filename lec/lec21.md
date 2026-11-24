@@ -1,8 +1,5 @@
 ---
 subtitle: "- Lec 21: Recursion"
-header-includes:
-  - \usepackage{tikz}
-  - \usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
 ---
 
 # Recursion
@@ -11,35 +8,13 @@ header-includes:
 
 - Explain how a function can call itself to solve a smaller problem.
 - Identify a **base case** and a **recursive case**.
-- Trace recursive calls, return values, and the call stack.
+- Trace recursive calls and the values they return.
 - Compare recursive and iterative implementations of sum, factorial, and Fibonacci numbers.
 - Derive the recursive solution to the **Towers of Hanoi** and count its moves.
 - Recognize the benefits and limitations of recursion.
 
 ---
 
-# Why Would a Function Call Itself?
-
-Consider computing the sum from 1 through 5:
-
-```python
-5 + 4 + 3 + 2 + 1
-```
-
-Notice the smaller problem hidden inside it:
-
-```text
-sum(5) = 5 + sum(4)
-sum(4) = 4 + sum(3)
-...
-sum(1) = 1
-```
-
-**Idea:** Solve a large problem by asking the *same function* to solve a smaller version of it.
-
-But what must happen to stop the calls?
-
----
 
 ## How Recursion Works
 
@@ -58,48 +33,23 @@ A correct recursive function needs **both** a stopping condition and progress to
 
 ---
 
-# Anatomy of a Recursive Function
-
-```python
-def countdown(n):
-    if n == 0:          # Base case
-        print("Done")
-        return
-    print(n)
-    countdown(n - 1)    # Recursive case
-
-countdown(3)
-```
-
-```text
-3
-2
-1
-Done
-```
-- **Base case:** handles the simplest input without calling itself again.
-- **Recursive case:** calls the function on a smaller input.
-- `n - 1` guarantees progress for nonnegative `n`.
-
----
-
-# Example: `message(times)` {.shrink}
-
-The function prints its current `times` value, then prints a message and makes another call if `times > 0`.
+# Anatomy of a Recursive Function: `message(times)` {.shrink}
 
 ```python
 def message(times):
     print("times : ", times)
     if times > 0:
         print("This is a recursive function.")
-        message(times - 1)
+        message(times - 1)  # Recursive call
 
-num = 5
-message(num)
+message(5)
 ```
-Starting at `times = 5` creates calls for **5, 4, 3, 2, 1, 0**.
 
-The call with `times = 0` prints the number, but does not print the message or call itself again.
+- **Recursive case:** When `times > 0`, the function calls itself with `times - 1`.
+- **Base case:** When `times == 0`, it makes no further recursive call.
+- Reducing `times` by 1 in each call ensures that the base case is eventually reached (for nonnegative inputs).
+
+The function is called with `times` values **5, 4, 3, 2, 1, 0**.
 
 ---
 
@@ -161,25 +111,6 @@ Every active call has its own local variables and execution position.
 
 ---
 
-# How the Call Stack Changes
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[every node/.style={font=\small}]
-\node[anchor=west] at (-4.1,4.1) {Calls are added (stack grows):};
-\foreach \i/\txt in {0/{message(5)},1/{message(4)},2/{message(3)},3/{message(2)},4/{message(1)},5/{message(0)}} {
-  \draw[thick,fill=blue!20] (-3.6,{.55*\i}) rectangle (.0,{.55*\i+.5});
-  \node at (-1.8,{.55*\i+.25}) {\texttt{\txt}};
-}
-\draw[->,very thick] (1.0,3.25)--(1.0,.2) node[below,align=center]{Returns unwind\\in reverse order};
-\node[anchor=west,font=\scriptsize] at (1.4,2.8) {Top: newest call};
-\node[anchor=west,font=\scriptsize] at (1.4,.35) {Bottom: first call};
-\end{tikzpicture}
-\end{center}
-```
-Active calls consume stack space; the stack shrinks as calls return.
-
----
 
 # Recursive Sum: From 1 to `n`
 
@@ -239,7 +170,7 @@ n :  1
 }
 \draw[->,thick] (n4.east) -- (m4.west);
 \node[above] at (-2,2.9) {Calls (deeper)};
-\node[above] at (2.4,2.9) {Return values (unwind)};
+\node[above] at (2.4,2.9) {Return values};
 \end{tikzpicture}
 \end{center}
 ```
@@ -345,7 +276,7 @@ factorial(3) -> 6
 factorial(4) -> 24
 ```
 
-This pattern is an example of **stack unwinding**.
+Each call returns its result to the function that called it.
 
 ---
 
@@ -399,11 +330,11 @@ For `n = 5`, `result` becomes `1`, `2`, `6`, `24`, and `120` as the loop execute
 |:--|:--|:--|
 | Main idea | `n * factorial(n-1)` | Multiply values in a loop |
 | Stopping condition | Base case | Loop termination |
-| Extra call stack | Grows with `n` | Constant number of calls |
+| Function calls | Makes a new call for each smaller problem | Repeats within one function call |
 | Readability | Mirrors mathematical definition | Explicit repeated operations |
 
 - Both perform a number of multiplications proportional to `n`.
-- Recursive calls add function-call overhead and increase stack memory usage.
+- Recursive calls have additional overhead and use more memory than a simple loop.
 - Python places a limit on recursion depth; iterative factorial is preferable for very large `n`.
 - Recursion can still be easier to express for some tree-structured problems.
 
@@ -1298,7 +1229,7 @@ But concise code does not necessarily mean faster code.
 
 # Limitations of Recursion
 
-- **Stack memory:** every active function call occupies additional memory.
+- **Memory usage:** each recursive call requires additional memory.
 - **Function-call overhead:** repeated calls can be slower than an equivalent loop.
 - **Recursion depth:** Python limits nesting depth, so extremely deep recursion can raise `RecursionError`.
 - **Repeated work:** naive Fibonacci recomputes many of the same results.
@@ -1353,10 +1284,10 @@ Challenge: Extend the program to return a list of moves instead of printing them
 
 - A recursive function **calls itself** on a smaller problem.
 - A **base case** stops recursion; the recursive case must make progress toward it.
-- Recursive calls maintain separate stack frames and return in reverse order.
+- Each recursive call has its own local variables and returns a value to its caller.
 - **Factorial** and **sum** have simple one-call recursive definitions.
 - **Fibonacci** makes two calls; the naive recursive program repeats work.
 - **Towers of Hanoi** moves `n - 1` disks, moves the largest disk, then moves `n - 1` disks again.
 - The minimum number of Hanoi moves is **`2**n - 1`**.
-- Recursion can improve clarity but costs stack space and call overhead.
+- Recursion can improve clarity but repeated function calls use additional memory and time.
 
