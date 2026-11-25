@@ -15,11 +15,6 @@ subtitle: "- Lec 21: Recursion"
 
 ---
 
-
-## How Recursion Works
-
----
-
 # What Is Recursion?
 
 A **recursive function** is a function that calls itself.
@@ -33,23 +28,34 @@ A correct recursive function needs **both** a stopping condition and progress to
 
 ---
 
-# Anatomy of a Recursive Function: `message(times)` {.shrink}
+# Repetition: With and Without Recursion {.shrink}
+
+**Without recursion:** Use a `while` loop to repeat the work.
+
+```python
+def message(times):
+    while times >= 0:
+        print("times : ", times)
+        if times > 0:
+            print("This is a recursive function.")
+        times -= 1
+
+message(5)
+```
+
+**With recursion:** Repeat the work by calling the same function again.
 
 ```python
 def message(times):
     print("times : ", times)
     if times > 0:
         print("This is a recursive function.")
-        message(times - 1)  # Recursive call
+        message(times - 1)
 
 message(5)
 ```
 
-- **Recursive case:** When `times > 0`, the function calls itself with `times - 1`.
-- **Base case:** When `times == 0`, it makes no further recursive call.
-- Reducing `times` by 1 in each call ensures that the base case is eventually reached (for nonnegative inputs).
-
-The function is called with `times` values **5, 4, 3, 2, 1, 0**.
+Both versions produce **exactly the same output**. The loop repeats within one function call; recursion creates a new call with a smaller value of `times` until the **base case** (`times == 0`) is reached.
 
 ---
 
