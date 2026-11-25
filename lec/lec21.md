@@ -20,15 +20,14 @@ subtitle: "- Lec 21: Recursion"
 A **recursive function** is a function that calls itself.
 
 - Recursion can express repeated operations concisely, much like a loop.
-- Many problems naturally break into smaller problems of the **same form**.
+- Useful to solve problems that naturally break into smaller problems of the **same form**.
 - Each recursive call must move toward a **base case**, which terminates the recursion.
-- Without a reachable base case, the calls continue until Python raises a recursion error.
-
-A correct recursive function needs **both** a stopping condition and progress toward it.
 
 ---
 
 # Repetition: With and Without Recursion {.shrink}
+
+Task: Write a function that prints a message `times` times.
 
 **Without recursion:** Use a `while` loop to repeat the work.
 
@@ -43,6 +42,12 @@ def message(times):
 message(5)
 ```
 
+---
+
+# Repetition: With and Without Recursion (cont'd) {.shrink}
+
+Task: Write a function that prints a message `times` times.
+
 **With recursion:** Repeat the work by calling the same function again.
 
 ```python
@@ -55,7 +60,9 @@ def message(times):
 message(5)
 ```
 
-Both versions produce **exactly the same output**. The loop repeats within one function call; recursion creates a new call with a smaller value of `times` until the **base case** (`times == 0`) is reached.
+Both versions produce **exactly the same output**.
+The loop repeats within one function call;
+recursion creates a new call with a smaller value of `times` until the **base case** (`times == 0`) is reached.
 
 ---
 
@@ -63,7 +70,7 @@ Both versions produce **exactly the same output**. The loop repeats within one f
 
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[>=Stealth,every node/.style={font=\small},c/.style={draw,rounded corners,fill=blue!7,minimum width=2.7cm,minimum height=.78cm}]
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\small},c/.style={draw,rounded corners,fill=blue!7,minimum width=2.7cm,minimum height=.6cm}]
 \foreach \i/\v in {0/5,1/4,2/3,3/2,4/1,5/0} {
   \node[c] (n\i) at ({1.2*\i},{-0.85*\i}) {\texttt{message(\v)}};
 }
@@ -333,7 +340,7 @@ For `n = 5`, `result` becomes `1`, `2`, `6`, `24`, and `120` as the loop execute
 # Recursive vs. Iterative Factorial
 
 | Aspect | Recursive | Iterative (`for`) |
-|:--|:--|:--|
+|:-|:--|:--|
 | Main idea | `n * factorial(n-1)` | Multiply values in a loop |
 | Stopping condition | Base case | Loop termination |
 | Function calls | Makes a new call for each smaller problem | Repeats within one function call |
@@ -422,58 +429,6 @@ The simple recursive implementation repeatedly solves the same subproblems, whic
 
 ---
 
-# Iterative Fibonacci {.shrink}
-
-```python
-def fibonacci(n):
-    if n <= 1:
-        return n
-    else:
-        a, b = 0, 1
-        for i in range(n - 1):
-            a, b = b, a + b
-        return b
-
-for i in range(10):
-    print(fibonacci(i))
-```
-
-```text
-0
-1
-1
-2
-3
-5
-8
-13
-21
-34
-```
-`a` and `b` keep the two most recent Fibonacci numbers; no recursive calls are needed.
-
----
-
-# Tracing Iterative Fibonacci
-
-For `fibonacci(5)`, start with `a = 0`, `b = 1`:
-
-| Loop iteration | `a` | `b` |
-|:--:|:--:|:--:|
-| Initial | 0 | 1 |
-| 1 | 1 | 1 |
-| 2 | 1 | 2 |
-| 3 | 2 | 3 |
-| 4 | 3 | 5 |
-
-The function returns `b = 5`.
-
-- Simple recursive Fibonacci uses exponentially many calls.
-- This iterative approach runs in **O(n)** time and uses **O(1)** additional variables.
-- Recursion is not automatically faster or more efficient than a loop.
-
----
-
 ## Towers of Hanoi
 
 ---
@@ -542,35 +497,6 @@ Three useful ways to understand the puzzle constraints:
 ```
 
 Only a single **top disk** can move onto an empty peg or a larger top disk.
-
----
-
-# Hanoi Demonstration: Interactive Game {.shrink}
-
-The example game shown during the lecture offers **VR and 2D views** of three pegs with disks.
-
-A simplified game-screen layout is reproduced below:
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[every node/.style={font=\small}]
-\draw[thick,rounded corners,fill=blue!5] (0,0) rectangle (10.4,4.3);
-\node[font=\large\bfseries] at (5.2,3.85) {Towers of Hanoi Challenge};
-\draw[gray,very thick] (1,1.25)--(9.3,1.25);
-\foreach \x/\p in {2/A,5.2/B,8.4/C}{
-  \draw[thick,gray] (\x,1.25)--(\x,3.35);
-  \node[below] at (\x,1.22) {\p};
-}
-\foreach \w/\h in {1.1/1.37,.8/1.73,.5/2.09}{
- \draw[thick,fill=orange!25] ({2-\w},\h) rectangle ({2+\w},{\h+.32});
-}
-\foreach \x/\label in {1.45/{Instructions},4/{Start game},6.6/{3 disks},9/{Exit}}{
-\draw[rounded corners,fill=gray!15] (\x-1,.27) rectangle (\x+1,.8);
-\node[font=\scriptsize] at (\x,.55) {\label};}
-\end{tikzpicture}
-\end{center}
-```
-**Activity:** Try the 3-disk game in the 2D view, then compare your moves with the recursive solution.
 
 ---
 
@@ -931,19 +857,27 @@ def hanoi_tower(n, from_peg, to_peg, aux_peg):
         print(f"Move disk 1 from {from_peg} to {to_peg}")
         return
 
-    # 1. Move the top n-1 disks to the auxiliary peg.
     hanoi_tower(n - 1, from_peg, aux_peg, to_peg)
-
-    # 2. Move the largest disk to the destination.
     print(f"Move disk {n} from {from_peg} to {to_peg}")
-
-    # 3. Move the n-1 disks onto the largest disk.
     hanoi_tower(n - 1, aux_peg, to_peg, from_peg)
 
 hanoi_tower(3, "A", "C", "B")
 ```
 
 This version assumes `n >= 1`.
+
+---
+
+# Hanoi: Understand Each Parameter and Step
+
+- **Base case:** If `n == 0`, nothing is moved and the function returns.
+- **Step 1:** Move the upper `n - 1` disks to `aux_peg`; `to_peg` serves as the spare peg.
+- **Step 2:** Print the movement of disk `n` from `from_peg` to `to_peg`.
+- **Step 3:** Move the upper `n - 1` disks from `aux_peg` to `to_peg`; `from_peg` serves as the spare peg.
+
+The key is to divide one Hanoi problem into **two smaller Hanoi problems and one direct disk movement**.
+
+Each recursive call reduces `n`, so the process eventually terminates.
 
 ---
 
@@ -965,8 +899,6 @@ The parameter order means:
 | Original | A | C | B |
 | First recursive call | A | B | C |
 | Second recursive call | B | C | A |
-
-A common mistake is to reuse the same peg order for both recursive calls.
 
 ---
 
@@ -1023,11 +955,11 @@ Check the fourth line: it is the one direct move of the **largest disk**.
 We can also define Hanoi so that moving **zero** disks does nothing.
 
 ```python
-def hanoi(n, source, target, auxiliary):
+def hanoi(n, from_peg, to_peg, aux_peg):
     if n > 0:
-        hanoi(n - 1, source, auxiliary, target)
-        print(f"Move disk {n} from {source} to {target}")
-        hanoi(n - 1, auxiliary, target, source)
+        hanoi(n - 1, from_peg, aux_peg, to_peg)
+        print(f"Move disk {n} from {from_peg} to {to_peg}")
+        hanoi(n - 1, aux_peg, to_peg, from_peg)
 
 hanoi(3, "A", "C", "B")
 ```
@@ -1081,26 +1013,7 @@ For each additional disk, the solution requires **more than twice** as many move
 
 ---
 
-# Parity Observation for Hanoi
-
-For the standard A-to-C puzzle:
-
-- If `n` is **odd**, move the smallest disk **A → C** first.
-- If `n` is **even**, move the smallest disk **A → B** first.
-
-For example:
-
-```text
-n = 1:  A -> C           (1 move)
-n = 2:  A -> B, A -> C, B -> C  (3 moves)
-n = 3:  A -> C, ...      (7 moves)
-```
-
-This is a useful pattern to notice in the move lists. The **recursive 3-step strategy**, rather than memorizing parity, is what generates the full solution.
-
----
-
-# Hanoi with Five Disks: Initial Setup
+# Extending Hanoi to Five Disks
 
 For the 5-disk example, all disks begin on A.
 
@@ -1128,7 +1041,28 @@ For the 5-disk example, all disks begin on A.
 \end{tikzpicture}
 \end{center}
 ```
-The following trace uses **zero-based move numbering** (`0` through `30`), matching the program's counter.
+
+---
+
+# Tracking Hanoi Moves with a Counter {.shrink}
+
+A counter can print the move number and verify `2^n - 1`.
+
+```python
+def hanoi_tower(n, from_peg, to_peg, aux_peg):
+    global move_count # added
+    if n > 0:
+        hanoi(n - 1, from_peg, aux_peg, to_peg)
+        print(f"{move_count}: Move disk {n} "
+              f"from {from_peg} to {to_peg}")
+        move_count += 1 # added
+        hanoi(n - 1, aux_peg, to_peg, from_peg)
+
+move_count = 0
+hanoi(5, "A", "C", "B")
+print(f"Total moves: {move_count}")
+```
+The printed trace matches the preceding two slides, with move numbers `0`–`30`.
 
 ---
 
@@ -1177,43 +1111,6 @@ After the first **15** moves, the four smaller disks are on B; move **15** trans
 Total moves: 31
 ```
 The final move puts disk 1 on top of the complete stack on peg C.
-
----
-
-# Tracking Hanoi Moves with a Counter {.shrink}
-
-A counter can print the move number and verify `2^n - 1`.
-
-```python
-def hanoi(n, source, target, auxiliary):
-    global move_count
-    if n > 0:
-        hanoi(n - 1, source, auxiliary, target)
-        print(f"{move_count}: Move disk {n} "
-              f"from {source} to {target}")
-        move_count += 1
-        hanoi(n - 1, auxiliary, target, source)
-
-move_count = 0
-hanoi(5, "A", "C", "B")
-print(f"Total moves: {move_count}")
-```
-The printed trace matches the preceding two slides, with move numbers `0`–`30`.
-
----
-
-# Hanoi: Understand Each Parameter and Step
-
-The function `hanoi(n, source, target, auxiliary)` represents a problem:
-
-- **Base case:** If `n == 0`, nothing is moved and the function returns.
-- **Step 1:** Move the upper `n - 1` disks to `auxiliary`; `target` serves as the spare peg.
-- **Step 2:** Print the movement of disk `n` from `source` to `target`.
-- **Step 3:** Move the upper `n - 1` disks from `auxiliary` to `target`; `source` serves as the spare peg.
-
-The key is to divide one Hanoi problem into **two smaller Hanoi problems and one direct disk movement**.
-
-Each recursive call reduces `n`, so the process eventually terminates.
 
 ---
 
