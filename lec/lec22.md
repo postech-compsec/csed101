@@ -41,7 +41,7 @@ print("Hello,", name)
 - Instead, `tkinter` delivers an event to the appropriate handler.
 
 ```text
-User action           Event              Handler
+User action           Event               Handler (example)
 Click a button   ->   Button click   ->   update_label()
 Press a key      ->   Key press      ->   on_key(event)
 Timer expires    ->   Timer event    ->   update_screen()
@@ -54,31 +54,15 @@ Timer expires    ->   Timer event    ->   update_screen()
 ```python
 import tkinter as tk
 
-root = tk.Tk()                   # Create the main window
-root.title("My First GUI")      # Set the window title
-root.mainloop()                 # Start the event loop
+root = tk.Tk()              # Create the main window
+root.title("My First GUI")  # Set the window title
+root.mainloop()             # Start the event loop
 ```
 
 - `tk.Tk()` creates the application's main window.
 - `title()` changes the text in its title bar.
 - `mainloop()` waits for events and keeps the GUI responsive.
-- Close the window to finish the program.
-
----
-
-# Understanding `mainloop()`
-
-```python
-root = tk.Tk()
-root.mainloop()
-print("Window closed")
-```
-
-- `mainloop()` processes button clicks, key presses, and drawing updates.
-- The `print()` statement executes **after** the event loop ends.
-- Most GUI code runs in **callbacks**, not in a sequence after `mainloop()`.
-
-**Important:** Do not put a long-running `while` loop in a callback. It can prevent the GUI from handling other events.
+- Code after `mainloop()` runs only after the event loop ends.
 
 ---
 
@@ -124,25 +108,28 @@ root.mainloop()
 # Widget Layout with `pack()`
 
 ```python
-left = tk.Label(root, text="Left")
-left.pack(side="left", padx=10, pady=10)
+# import ... (omitted)
+left = tk.Label(root, text="Left", relief="solid")
+left.pack(side="left", padx=(20, 20), pady=(10, 40))
 
-right = tk.Label(root, text="Right")
-right.pack(side="left", padx=10, pady=10)
+right = tk.Label(root, text="Right", relief="solid")
+right.pack(side="left", ipadx=20, ipady=20)
 ```
 
-- `side` controls which side the widget is placed against.
-- `padx` and `pady` add space **outside** the widget.
-- `ipadx` and `ipady` add space **inside** the widget.
+- `side` specifies which side of the available space the widget is placed against (`"top"`, `"bottom"`, `"left"`, or `"right"`).
+- `padx` and `pady` add horizontal and vertical space **outside** the widget.
+- `ipadx` and `ipady` add horizontal and vertical space **inside** the widget.
 - The order of `pack()` calls affects the layout.
 
-For a drawing area, `Canvas` places *graphics* using pixel coordinates instead of `pack()`.
+**Note:** `relief="solid"` draws a solid border around the widget, making the padding easier to see.
 
 ---
 
 # Button Clicks and Callbacks
 
 ```python
+# import ... (omitted)
+
 def say_hello():
     print("Hello!")
 
@@ -150,11 +137,10 @@ button = tk.Button(root, text="Say Hello", command=say_hello)
 button.pack()
 ```
 
-**Why `command=say_hello`, not `command=say_hello()`?**
+**Note:** Use `command=say_hello`, not `command=say_hello()`
 
 - `say_hello` refers to the function: `tkinter` calls it **later**.
-- `say_hello()` calls the function **immediately**, while creating the button.
-- The same distinction matters when scheduling animation callbacks.
+- `say_hello()` calls the function **immediately** while creating the button.
 
 ---
 
@@ -179,7 +165,25 @@ root.mainloop()
 
 ---
 
-# Putting GUI Code in a Class
+# Using Classes in GUI Programming
+
+- GUI programs may need to maintain data across multiple user interactions.
+- Without classes, sharing data among callbacks often leads to global variables:
+
+```python
+count = 0
+
+def click():
+    global count
+    count += 1
+    label.config(text=f"Clicks: {count}")
+```
+
+- With classes, widgets and application data can be stored as instance variables and accessed by callback methods.
+
+---
+
+# Putting GUI Code in a Class {.shrink}
 
 ```python
 import tkinter as tk
@@ -225,17 +229,17 @@ tk.Button(root, text="Show", command=show_input).pack()
 
 ---
 
-# Worked Example: A Stack GUI
+# Example: A Stack GUI
 
-Recall that a stack supports **push** and **pop**.
+Implement a GUI for a stack that supports **push** and **pop**.
 
 ```text
-Input: [  Apple  ]
+Input: [  Apple  ]   # (entry)
 
-       [ Push ]
-       [ Pop  ]
+       [ Push ]      # (button)
+       [ Pop  ]      # (button)
 
-Stack: Apple, Banana
+Stack: Apple, Banana # (label)
 ```
 
 - The data is stored in an ordinary Python list.
@@ -245,7 +249,7 @@ Stack: Apple, Banana
 
 ---
 
-# Stack GUI: Connecting Data and Widgets
+# Stack GUI: Connecting Data and Widgets {.shrink}
 
 ```python
 class StackGUI:
@@ -268,7 +272,7 @@ class StackGUI:
 
 ---
 
-# Stack GUI: Responding to Buttons
+# Stack GUI: Responding to Buttons {.shrink}
 
 ```python
     def push(self):
@@ -291,7 +295,7 @@ class StackGUI:
 
 ---
 
-# Why Do We Need `Canvas`?
+# `Canvas`
 
 `Label`, `Button`, and `Entry` are useful for forms. What about games?
 
@@ -486,7 +490,7 @@ canvas.coords(image_id, 80, 90)  # Put image center back at (80, 90)
 
 ---
 
-# Classes for Graphical Objects
+# Classes for Graphical Objects {.shrink}
 
 From our OOP lectures: inheritance lets related objects share data and behavior.
 
