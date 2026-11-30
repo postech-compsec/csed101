@@ -214,13 +214,16 @@ root.mainloop()
 ```python
 entry = tk.Entry(root)
 entry.pack()
+label = tk.Label(root)
+label.pack()
 
 def show_input():
     text = entry.get()           # Always returns a string
     label.config(text=text)
     entry.delete(0, tk.END)      # Clear the input field
 
-tk.Button(root, text="Show", command=show_input).pack()
+butto = tk.Button(root, text="Show", command=show_input)
+button.pack()
 ```
 
 - `get()` reads the current text.
@@ -234,18 +237,19 @@ tk.Button(root, text="Show", command=show_input).pack()
 Implement a GUI for a stack that supports **push** and **pop**.
 
 ```text
-Input: [  Apple  ]   # (entry)
+Input: [  Apple  ]   # (widget: Entry)
 
-       [ Push ]      # (button)
-       [ Pop  ]      # (button)
+       [ Push ]      # (widget: Button)
+       [ Pop  ]      # (widget: Button)
 
-Stack: Apple, Banana # (label)
+Stack: Apple, Banana # (widget: Label)
 ```
 
 - The data is stored in an ordinary Python list.
 - The **buttons** change the list.
 - A **label** displays the current list contents.
 - The GUI is just another way to interact with a data structure.
+- Tip: Implement the functionality first, then introduce the GUI.
 
 ---
 
@@ -262,13 +266,13 @@ class StackGUI:
         self.label = tk.Label(root, text="Stack:")
         self.label.pack()
 
-    def refresh(self):
+    def update(self):
         self.label.config(text="Stack: " + ", ".join(self.stack))
 ```
 
 - `self.stack` is program data, not a widget.
 - `self.label` is a widget, not the data itself.
-- An update method keeps the display consistent with the data.
+- `update()` method keeps the display consistent with the data.
 
 ---
 
@@ -280,17 +284,16 @@ class StackGUI:
         if value:
             self.stack.append(value)
             self.entry.delete(0, tk.END)
-            self.refresh()
+            self.update()
 
     def pop(self):
         if self.stack:
             self.stack.pop()
-            self.refresh()
+            self.update()
 ```
 
-- This continues the `StackGUI` class on the previous slide.
-- Notice that both callbacks reuse `refresh()`.
-- Run the example with `root = tk.Tk()`, `gui = StackGUI(root)`, and `root.mainloop()`.
+- Notice that both callbacks (`push` and `pop`) reuse `update()`.
+- Run the example with `root = tk.Tk()`, `app = StackGUI(root)`, and `root.mainloop()`.
 - **Practice:** What would happen if `pop()` did not check `if self.stack`?
 
 ---
@@ -301,7 +304,7 @@ class StackGUI:
 
 - A game needs objects at **specific pixel positions**.
 - Objects may need to **move** from frame to frame.
-- We may need to ask whether two objects **overlap**.
+- We may need to check whether two objects **overlap**.
 
 `tk.Canvas` provides a drawing area and methods to create, update, move, and delete graphical **items**.
 
@@ -336,6 +339,7 @@ root = tk.Tk()
 canvas = tk.Canvas(root, width=400, height=250,
                    bg="white")
 canvas.pack()
+# root.update_idletasks() # if the canvas doesn't appear immediately
 root.mainloop()
 ```
 
@@ -381,6 +385,7 @@ message_id = canvas.create_text(
 - `create_text()` draws **Canvas text**, not a `Label` widget.
 - Without an `anchor`, `(x, y)` is the text's **center**.
 - `anchor="ne"` places the **top-right** of the text at `(x, y)`.
+- Possible anchor values: nw, n, ne, e, se, s, sw, w, and center.
 - Both calls return an **item ID** for later updates.
 
 ---
@@ -393,7 +398,7 @@ square_id = canvas.create_rectangle(
 
 canvas.move(square_id, 30, 0)
 canvas.itemconfigure(square_id, fill="tomato")
-canvas.delete(square_id)
+# canvas.delete(square_id) # uncomment to delete the square
 ```
 
 - Each `create_...()` method returns an ID identifying one Canvas item.
