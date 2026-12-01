@@ -1,6 +1,5 @@
 ---
 subtitle: "- Lec 23: GUI Programming II"
-slide-level: 1
 ---
 
 # Interactive GUI Programming
@@ -18,19 +17,18 @@ Now we need to make the program respond to **time** and **keyboard input**.
 
 ---
 
-# Review: A Canvas Item Is Not a Python Object
+# Review: Canvas and Canvas Items
 
 ```python
-ball_id = canvas.create_oval(60, 50, 100, 90,
-                             fill="orange")
-canvas.move(ball_id, 5, 0)
+canvas = tk.Canvas(root, width=800, height=600, bg="white")
+ball_id = canvas.create_oval(60, 50, 100, 90, fill="orange")
+canvas.move(ball_id, 50, 0)
+canvas.pack()
 ```
 
 - `canvas` is a `tk.Canvas` widget (a Python object).
 - `ball_id` is an **integer ID** identifying one item drawn on that Canvas.
 - `canvas.move()` changes that item's graphical position.
-
-A class instance may *store* such an ID along with speed, direction, and other state.
 
 ---
 
@@ -48,9 +46,92 @@ root.bind("<KeyPress>", on_key)
 root.mainloop()
 ```
 
-- `bind(event_name, handler)` connects an event to a callback.
-- For keyboard events, `tkinter` supplies an **event object**.
-- `event.keysym` identifies the pressed key (such as `space` or `Left`).
+- `bind(event_pattern, handler)` registers a function to handle an event.
+- `"<KeyPress>"` matches any key press.
+- Tkinter automatically creates an **event object** and passes it to `on_key`.
+- The window must have keyboard focus to receive keyboard events.
+
+---
+
+# Keyboard Event Patterns
+
+An **event pattern** specifies which events trigger a handler.
+
+| Event pattern | When the handler is called |
+|:--|:--|
+| `"<KeyPress>"` | Any key is pressed |
+| `"<KeyRelease>"` | Any key is released |
+| `"<space>"` | Space bar is pressed |
+| `"<Left>"`, `"<Right>"` | Left or right arrow is pressed |
+| `"<Return>"` | Enter is pressed |
+| `"<Escape>"` | Escape is pressed |
+| `"<KeyPress-a>"` | The key produces the keysym `a` |
+| `"<Control-a>"` | Ctrl + A is pressed |
+
+- `"<space>"` is shorthand for `"<KeyPress-space>"`.
+- Key names are case-sensitive: use `Left`, not `left`.
+
+---
+
+# The Event Object
+
+The event object contains attributes describing what happened.
+
+| Attribute | Description |
+|:--|:--|
+| `event.keysym` | Symbolic name of the key (e.g., `Left`) |
+| `event.char` | Character produced by the key |
+| `event.keycode` | Numeric key code (platform-dependent) |
+| `event.widget` | Widget that received the event |
+| `event.state` | Modifier key and mouse button state |
+| `event.type` | Type of event (e.g., key press) |
+
+- Use `event.keysym` to identify keys for game controls.
+- Use `event.char` to process typed characters.
+
+---
+
+# Key Names vs. Characters
+
+Typical values when pressing different keys:
+
+| Key pressed | `event.keysym` | `event.char` |
+|:--|:--|:--|
+| A (without Shift) | `"a"` | `"a"` |
+| Shift + A | `"A"` | `"A"` |
+| Space | `"space"` | `" "` |
+| Left arrow | `"Left"` | `""` |
+| Enter | `"Return"` | `"\r"` |
+| Escape | `"Escape"` | `"\x1b"` |
+
+- Not every key produces a character.
+- `" "` contains one space; `""` is an empty string.
+- Some keys produce control characters rather than printable text.
+
+---
+
+# Exploring Event Attributes {.shrink}
+
+```python
+import tkinter as tk
+
+root = tk.Tk()
+
+def on_key(event):
+    print("keysym:", event.keysym)
+    print("char:", repr(event.char))
+    print("keycode:", event.keycode)
+    print("widget:", event.widget)
+    print()
+
+root.bind("<KeyPress>", on_key)
+root.mainloop()
+```
+
+**Try:** Press A, Shift + A, Space, and the arrow keys.
+
+- `repr()` helps distinguish spaces, empty strings, and control characters.
+- Numeric key codes may differ across operating systems.
 
 ---
 
@@ -63,16 +144,38 @@ def on_space(event):
 root.bind("<space>", on_space)
 ```
 
-Compare the two kinds of callbacks:
+- The handler runs only when the specified key is pressed.
+- Tkinter still passes the event object, even if the handler does not use it.
+
+We can register different handlers for different keys:
 
 ```python
-button = tk.Button(root, text="Go", command=on_click)
-root.bind("<space>", on_space)
+root.bind("<Left>", move_left)
+root.bind("<Right>", move_right)
 ```
 
-- `Button(command=...)`: callback normally takes **no event argument**.
-- `bind(...)`: callback receives an **event argument**.
-- A handler defined as `def on_key(self, event)` works for an instance method.
+---
+
+# Handling Multiple Key Events
+
+Alternatively, one handler can respond to several keys:
+
+```python
+def on_key(event):
+    if event.keysym == "Left":
+        canvas.move(ball_id, -10, 0)
+    elif event.keysym == "Right":
+        canvas.move(ball_id, 10, 0)
+    elif event.keysym == "Up":
+        canvas.move(ball_id, 0, -10)
+    elif event.keysym == "Down":
+        canvas.move(ball_id, 0, 10)
+
+root.bind("<KeyPress>", on_key)
+```
+
+- Use `event.keysym` to decide which action to perform.
+- Here, `canvas` and `ball_id` refer to the Canvas and item created earlier.
 
 ---
 
