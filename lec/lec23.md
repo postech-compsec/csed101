@@ -196,40 +196,41 @@ app.flash()                      # Direct call, no event needed
 
 ---
 
-# Common Callback Mistakes
+# Timers and Animation
 
-| Incorrect | Correct | Why? |
-|:--|:--|:--|
-| `command=go()` | `command=go` | Pass the function; do not call it yet |
-| `bind("<space>", go())` | `bind("<space>", go)` | Bind a function reference |
-| `after(30, step())` | `after(30, step)` | Schedule a future call |
+So far, our GUI responds to user input through event handlers.
 
-- `go` and `go()` mean different things in Python.
-- For a callback that needs arguments, a `lambda` can defer the call:
+But what if we want objects to move automatically, even without user input?
 
-```python
-canvas.after(30, lambda: move_by(5))
-```
+- How can we move an object continuously?
+- How can we control its movement speed?
+- How can we keep the GUI responsive while it is animating?
+
+To achieve this, we need timers.
 
 ---
 
-# Why `time.sleep()` Is Not Suitable
+# Wrong: Using `time.sleep()`
+
+One might think that animation can be achieved by repeatedly moving an object with a short delay.
 
 ```python
-# Avoid this pattern in GUI callbacks:
+import time
+
 while True:
     canvas.move(ball_id, 5, 0)
     time.sleep(0.03)
 ```
 
-- A blocking loop can stop the window from processing events and repainting.
-- The interface may appear frozen or stop responding to keyboard input.
+- `time.sleep(seconds)` pauses program execution for `seconds` s.
+- `time.sleep(0.03)` pauses execution for 30 milliseconds.
+- The loop attempts to move the ball by 5 pixels every 30 milliseconds.
 
-Instead, **schedule one future update**, then return control to `mainloop()`.
+**Problem:** The loop prevents Tkinter from processing other events, such as keyboard input and screen updates. As a result, the GUI becomes unresponsive.
 
 ---
 
-# Scheduling Work with `after()`
+# Correct: Scheduling Work with `after()`
 
 ```python
 canvas.after(1000, say_hello)
