@@ -156,7 +156,7 @@ root.bind("<Right>", move_right)
 
 ---
 
-# Handling Multiple Key Events
+# Handling Multiple Key Events in One Handler
 
 Alternatively, one handler can respond to several keys:
 
@@ -269,7 +269,7 @@ animate()  # Start the sequence once
 
 ---
 
-# Worked Example: A Moving Circle (1/2)
+# Example: A Moving Circle (1/2)
 
 ```python
 import tkinter as tk
@@ -291,7 +291,7 @@ class MovingCircle:
 
 ---
 
-# Worked Example: A Moving Circle (2/2)
+# Example: A Moving Circle (2/2)
 
 ```python
     def animate(self):
