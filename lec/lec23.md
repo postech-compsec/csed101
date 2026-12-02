@@ -179,23 +179,6 @@ root.bind("<KeyPress>", on_key)
 
 ---
 
-# Optional Event Arguments
-
-Sometimes we want a method to work **both** as a key handler and as a normal method call.
-
-```python
-def flash(self, event=None):
-    self.canvas.itemconfigure(self.circle, fill="yellow")
-
-root.bind("<space>", app.flash)  # Tkinter supplies event
-app.flash()                      # Direct call, no event needed
-```
-
-- `event=None` provides a default when no event is passed.
-- This is useful when the same action can be triggered by keyboard input or by another method.
-
----
-
 # Timers and Animation
 
 So far, our GUI responds to user input through event handlers.
@@ -237,8 +220,8 @@ canvas.after(1000, say_hello)
 ```
 
 - `after(delay_ms, callback)` schedules a callback after a delay.
-- `1000` milliseconds = `1` second.
-- `after()` does **not** pause the current function.
+- The unit is milliseconds (ms). `1000` milliseconds = `1` second.
+- IMPORTANT: `after()` does **not** pause the current function.
 - The callback runs when the event loop processes the scheduled event.
 
 ```text
@@ -269,10 +252,11 @@ animate()  # Start the sequence once
 
 ---
 
-# Example: A Moving Circle (1/2)
+# Example: A Moving Circle
 
 ```python
 import tkinter as tk
+root = tk.Tk()
 
 class MovingCircle:
     def __init__(self, root):
@@ -281,21 +265,21 @@ class MovingCircle:
         self.circle = self.canvas.create_oval(
             20, 60, 60, 100, fill="orange")
         self.dx = 4
-        self.running = True
+        self.is_moving = True
         self.animate()
 ```
 
 - `self.circle` stores the Canvas item's ID.
-- `self.dx` is the horizontal movement **per frame**.
-- `self.running` records whether the animation is active.
+- `self.dx` is the horizontal displacement **per frame**.
+- `self.is_moving` records whether the animation is active.
 
 ---
 
-# Example: A Moving Circle (2/2)
+# Example: A Moving Circle (cont'd)
 
 ```python
     def animate(self):
-        if not self.running:
+        if not self.is_moving:
             return
         self.canvas.move(self.circle, self.dx, 0)
         x1, y1, x2, y2 = self.canvas.bbox(self.circle)
@@ -308,7 +292,6 @@ app = MovingCircle(root)
 root.mainloop()
 ```
 
-- This continues the class on the previous slide.
 - `bbox()` finds the drawn circle's edges.
 - Negating `dx` reverses its direction when it reaches a boundary.
 
@@ -324,20 +307,21 @@ For each frame, an animated program generally:
 4. Updates any affected text or graphics.
 5. Schedules the **next** frame with `after()`.
 
-**Question:** What happens if we forget Step 5? What if we schedule the next frame *twice*?
+**Questions:** What happens if we forget Step 5? What if we schedule the next frame *twice*?
 
 ---
 
 # Time and Speed
 
-Suppose a shape moves `6` pixels every `30` milliseconds.
+The circle moves `4` pixels every `30` milliseconds.
 
-- Each callback moves the shape by `6` pixels.
+- Each callback moves the shape by `4` pixels.
 - About `1000 / 30 = 33` frames can occur in one second.
-- That is approximately `6 × 33 = 198` pixels per second **if** scheduling keeps up.
-- Actual timing may vary because `after()` is not an exact real-time clock.
+- That is approximately `4 × 33 = 132` pixels per second **if** scheduling keeps up.
+- Actual timing may vary because `after()` is not an exact real-time clock. If
+  the system is busy, scheduled callback may not fire on time.
 
-In our exercises, we use **pixels per frame** to keep the movement calculations simple.
+We can use **pixels per frame** for simple movement, or meters and seconds for a physics-based simulation.
 
 ---
 
@@ -362,59 +346,98 @@ canvas.move(item_id, dx, dy)
 
 # Simulating Vertical Motion
 
-Recall: **increasing `y` moves downward**.
+Imagine a ball thrown upward. Gravity accelerates it downward.
 
-Imagine a ball thrown upward:
+- Near Earth's surface, gravitational acceleration is approximately $g = 9.8\,\mathrm{m/s^2}$.
+- Recall that **increasing Canvas `y` moves downward**.
+- An upward initial velocity is therefore negative, while gravity is positive.
+- Let `vy` be the vertical velocity in meters per second (m/s).
+- Let `dt` be the time between frames in seconds (s).
 
-- Give it an initial vertical velocity `vy` that is **negative**.
-- Each frame, move the ball by `vy` pixels vertically.
-- Increase `vy` by a small positive amount (gravity).
+Over one frame, the velocity changes by `g * dt`.
+
+---
+
+# From Meters to Pixels
+
+The Canvas uses pixels, but our physical quantities use meters and seconds.
+
+```python
+g = 9.8          # m/s^2
+vy = -9.0        # m/s (initial upward velocity)
+dt = 0.03        # 30 ms = 0.03 s
+scale = 100      # Assume 1 meter corresponds to 100 pixels
+```
+
+- `vy * dt` is the displacement in meters if velocity is constant.
+- Gravity also changes the velocity during the frame.
+- Multiply the displacement in meters by `scale` to obtain pixels.
+- The scale is a choice we make for our simulation, not a physical constant.
+
+---
+
+# Vertical Motion: Updating One Frame
+
+For constant gravitational acceleration, the displacement and new velocity are:
+
+$$\Delta y = v_y \Delta t + \frac{1}{2}g(\Delta t)^2$$
+
+$$v_y^{\mathrm{new}} = v_y + g\Delta t$$
 
 ```python
 # Conceptual update for one frame
-canvas.move(ball_id, 0, vy)
-vy += gravity
+dy = vy * dt + 0.5 * g * dt ** 2  # meters
+canvas.move(ball_id, 0, dy * scale)
+vy += g * dt
 ```
 
-As `vy` changes from negative to positive, the ball rises, slows, and falls.
+Repeat this update using `after(30, ...)`. As `vy` changes from negative to positive, the ball rises, slows down, and falls.
 
 ---
 
-# Vertical Motion: A Trace
+# Vertical Motion: Full Code {.shrink}
 
-Example: initial `vy = -8`, gravity `= 2` per frame.
+```python
+import tkinter as tk
 
-| Frame | `vy` used to move | Direction |
-|--:|--:|:--|
-| 1 | -8 | Up |
-| 2 | -6 | Up |
-| 3 | -4 | Up |
-| 4 | -2 | Up |
-| 5 | 0 | No vertical movement |
-| 6 | 2 | Down |
-| 7 | 4 | Down |
+root = tk.Tk()
+canvas = tk.Canvas(root, width=400, height=600, bg="white")
+canvas.pack()
+canvas.create_line(0, 550, 400, 550)
+ball = canvas.create_oval(180, 510, 220, 550, fill="orange")
 
-- **Practice:** Predict the movement in frames 8 and 9.
-- A real animation also needs to stop the object from passing through the ground.
+g = 9.8       # Gravitational acceleration (m/s^2)
+vy = -9.0     # Initial vertical velocity (m/s)
+dt = 0.03     # Time step (s)
+scale = 100   # Assume 1 meter corresponds to 100 pixels
 
----
+def animate():
+    global vy
+    dy = vy * dt + 0.5 * g * dt ** 2
+    canvas.move(ball, 0, dy * scale)
+    vy += g * dt
 
-# Landing and Repeated Key Presses
+    canvas.after(dt * 1000, animate) # dt in milliseconds
 
-A controlled vertical movement needs more than velocity.
-
-- Keep an `is_moving` or `is_airborne` **Boolean**.
-- Ignore another start command while the object is already airborne.
-- When it reaches the ground, set its position to the **ground level**.
-- Reset its velocity and Boolean state so a future key press works.
-
-**Why explicitly place it on the ground?** Frame-by-frame movement may overshoot the exact landing position.
+animate()
+root.mainloop()
+```
 
 ---
 
-# Working with Multiple Moving Objects
+# Vertical Motion: Landing and Repeated Key Presses
 
-One Canvas can contain many separate items.
+DIY practice:
+
+1. Stop the motion when the ball reaches the ground.
+2. Trigger the movement when a key is pressed.
+3. Ignore key presses while the ball is airborne.
+
+---
+
+# Working with Multiple Moving Objects Using a List {.shrink}
+
+What if we want to animate multiple objects at the same time?
 
 ```python
 items = []
@@ -424,13 +447,18 @@ for x in (100, 200, 300):
         x, 50, x + 20, 80, fill="navy")
     items.append(item_id)
 
-for item_id in items:
-    canvas.move(item_id, -4, 0)
+def animate():
+    for item_id in items:
+        canvas.move(item_id, -4, 0)
+    canvas.after(30, animate)
+
+animate()
+root.mainloop()
 ```
 
-- A list allows us to update **all** items each frame.
-- In an object-oriented program, the list can hold **instances** instead of IDs.
-- Do not confuse an instance with the Canvas ID stored inside it.
+- Store the Canvas item IDs in a list.
+- In each frame, iterate over the list and move every object.
+- A single `after()` callback controls the movement of all objects.
 
 ---
 
@@ -454,22 +482,44 @@ for item_id in items[:]:
 
 # Creating Objects as the Animation Runs
 
-A program can add new items after it starts.
+Imagine a game in which obstacles continuously appear from the right side of the screen.
+
+- We do not know in advance how many obstacles will appear.
+- Creating all obstacles at the beginning is unnecessary.
+- Instead, we create new objects when needed and delete them when they leave the screen.
+
+```python
+# Create a new rectangle outside the right edge
+item_id = canvas.create_rectangle(
+    420, 40, 445, 65, fill="purple")
+
+items.append(item_id)
+```
+
+The newly created object will also move in subsequent animation frames because it is now in the list.
+
+**Question:** When should we create the next object?
+
+---
+
+# When to Create New Objects
+
+There are two ways to determine when a new object should appear.
+
+- **Time-based:** Create a new object every 2 seconds.
+- **Distance-based:** Create a new object after the previous object has traveled 100 pixels.
+
+What if we want the spacing between objects to be unpredictable?
 
 ```python
 import random
 
-next_gap = random.choice([60, 90, 120])
-new_id = canvas.create_rectangle(
-    420, 40, 445, 65, fill="purple")
-items.append(new_id)
+gap = random.choice([60, 90, 120])
 ```
 
-- `random.choice()` selects one element of a sequence.
-- A newly created item should be added to the list of active objects.
-- An item can start **outside** the visible Canvas and later move into view.
-
-**Question:** How could we prevent new objects from appearing too close together?
+- `random.choice()` randomly selects one element from a sequence.
+- The distance between consecutive objects can now vary.
+- Choose a new gap whenever a new object is created.
 
 ---
 
@@ -537,11 +587,20 @@ speed = min(8, 3 + points // 4)
 
 An **axis-aligned bounding box (AABB)** is the smallest rectangle aligned with the axes that surrounds a Canvas item.
 
-```text
-   (left, top) +---------------+
-               |     object    |
-               |               |
-               +---------------+ (right, bottom)
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[font=\small]
+    % Bounding box
+    \draw[thick] (0,0) rectangle (4,2.2);
+
+    % Object label
+    \node at (2,1.1) {object};
+
+    % Corner labels
+    \node[above left] at (0,2.2) {(left, top)};
+    \node[below right] at (4,0) {(right, bottom)};
+\end{tikzpicture}
+\end{center}
 ```
 
 ```python
@@ -605,11 +664,23 @@ A game may behave differently depending on its current **state**.
 | `playing` | Animation in progress | Perform an action |
 | `gameover` | Finished | Reset and restart |
 
-```text
-         start              collision
-  idle ----------> playing ----------> gameover
-                       ^                  |
-                       +----- restart ----+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[
+    font=\small,
+    >=Stealth,
+    node distance=2.8cm,
+    state/.style={draw, rounded corners, minimum width=2.2cm, minimum height=0.9cm, align=center}
+]
+    \node[state] (idle) {idle};
+    \node[state, right=of idle] (playing) {playing};
+    \node[state, right=of playing] (gameover) {gameover};
+
+    \draw[->, thick] (idle) -- node[above] {start} (playing);
+    \draw[->, thick] (playing) -- node[above] {collision} (gameover);
+    \draw[->, thick] (gameover.south) -- ++(0, -0.6) -| node[pos=0.25, below] {restart} (playing.south);
+\end{tikzpicture}
+\end{center}
 ```
 
 - Store the current state in one instance variable, such as `self.state`.
@@ -672,51 +743,120 @@ Think through all the pieces that may have changed:
 
 ---
 
-# Separating Responsibilities with Classes
 
-Consider an interactive program with several moving objects.
+# Practice: A Simple Target Shooting Game
 
-- A **base class** can hold information shared by graphical objects, such as a Canvas reference.
-- **Subclasses** can describe their own movement and behavior.
-- An **application/controller class** can manage input, active-object lists, score, and state.
+Create a game in which the player clicks randomly appearing targets.
 
-```text
-       Shared graphical-object class
-                  /      \
-         Moving shape   Stationary shape
+- Use a 600 x 400 Canvas with a score in the upper-right corner.
+- Display a red circular target (radius: 20 pixels) at a random position.
+- Only one target is visible at a time.
+- If the player clicks inside the target, remove it and increase the score by one.
+- If the target is not clicked within 2 seconds, remove it without increasing the score.
+- After either event, wait a random interval (500 to 1000 ms) before displaying the next target.
 
-       Application/controller
-         creates and manages objects
+The game continues until the window is closed.
+
+---
+
+# Mouse Events with `bind()`
+
+Just like keyboard events, mouse events can trigger callbacks.
+
+```python
+def on_click(event):
+    print(event.x, event.y)
+
+canvas.bind("<Button-1>", on_click)
 ```
 
-Use `super()` to initialize inherited attributes, and `self` to access each instance's own data.
+- `"<Button-1>"` matches a press of the left mouse button.
+- `event.x` and `event.y` give the mouse position relative to the Canvas widget (the Canvas in this exercise is not scrolled).
+- We can compare this position with the target's position to determine whether the player hit the target.
 
 ---
 
-# Practice 1: Keyboard-Controlled Square
+# Target Shooting Game: Implementation Hints
 
-Build a Canvas application with a single colored square.
+- Use `random.randint(a, b)` to choose integer coordinates and waiting times, including both endpoints.
+- Keep the entire target inside the Canvas and away from the score text.
+- Store the target's center, radius, Canvas item ID, and the current score as instance variables.
+- For a circle centered at `(cx, cy)` with radius `r`, a click at `(x, y)` is inside or on the circle if:
 
-1. Draw a square and save its Canvas item ID.
-2. Bind the Left and Right arrow keys.
-3. On each key press, move the square by `10` pixels.
-4. Prevent the square from moving completely outside the Canvas.
+```python
+(x - cx) ** 2 + (y - cy) ** 2 <= r ** 2
+```
 
-**Think:** Which method tells us the square's current boundaries?
+- Use `delete()` to remove the target and `itemconfigure()` to update the score text.
 
 ---
 
-# Practice 2: An Animated Obstacle Course
+# Target Shooting Game: Managing Timers
 
-Start with a circle that moves across the screen automatically.
+If a target is hit early, the previously scheduled disappearance callback should be cancelled.
 
-1. Use `after()` to update the circle periodically.
-2. Use a list to manage several moving circles.
-3. Add another circle when the previous one has traveled far enough.
-4. Count each circle once after it crosses a marked line.
-5. Stop the animation if a circle overlaps a stationary rectangle.
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[
+    node distance=0.8cm and 1.0cm,
+    every node/.style={font=\small, align=center},
+    box/.style={
+        draw, rounded corners,
+        minimum width=3cm, minimum height=0.8cm
+    },
+    arrow/.style={->, thick}
+]
+\node[box] (show) {Show target};
+\node[box, below=0.3cm of show] (timer)
+    {Schedule expiration after 2000 ms};
 
-This exercise combines **timers, coordinates, lists, scoring, and bounding boxes** without building the assignment game.
+\node[box, below left=0.3cm of timer] (click)
+    {Target clicked};
+\node[box, below right=0.3cm of timer] (expire)
+    {Timer expires};
+
+\node[box, below=0.3cm of click] (cancel)
+    {Cancel timer\\\texttt{after\_cancel()}};
+\node[box, below=0.3cm of cancel] (hit)
+    {Delete target\\Increase score};
+\node[box, below=0.3cm of expire] (miss)
+    {Delete target\\No score change};
+
+\node[box, right=of hit] (next)
+    {Schedule next target};
+
+\draw[arrow] (show) -- (timer);
+\draw[arrow] (timer) -- (click);
+\draw[arrow] (timer) -- (expire);
+\draw[arrow] (click) -- (cancel);
+\draw[arrow] (cancel) -- (hit);
+\draw[arrow] (expire) -- (miss);
+\draw[arrow] (hit) -- (next);
+\draw[arrow] (miss) |- (next);
+\end{tikzpicture}
+\end{center}
+```
+
+
+---
+
+# Target Shooting Game: Canceling a Timer
+
+`after()` returns an identifier for the scheduled callback.
+
+```python
+timer_id = canvas.after(2000, hide_target)
+
+# Cancel the callback before it runs, if no longer needed.
+canvas.after_cancel(timer_id)
+```
+
+- When the player hits a target, cancel its pending disappearance callback.
+- When the timeout occurs instead, the callback is already running and does not need to be canceled.
+- In either case, schedule the next target only once.
+- Ignore clicks outside the target or when no target is visible.
+
+**Practice:** Implement the game using a class, without global variables or `time.sleep()`.
 
 ---
 
