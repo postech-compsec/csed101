@@ -12,7 +12,6 @@ header-includes:
 
 So far, we have used lists to organize numbers. What if we want to do the **same calculation to thousands of numbers**?
 
-- Represent numbers as vectors and matrices.
 - Create and modify multi-dimensional arrays.
 - Perform element-wise arithmetic and statistical calculations.
 - Multiply matrices to solve a real data-processing problem.
@@ -29,13 +28,6 @@ So far, we have used lists to organize numbers. What if we want to do the **same
 - NumPy is used in scientific computing, data analysis, and machine learning.
 
 Website: <https://numpy.org/>
-
-```python
-import numpy as np
-```
-
-- `np` is a conventional short name for the `numpy` module.
-- If it is not installed, run `python -m pip install numpy` in a terminal.
 
 ---
 
@@ -67,55 +59,7 @@ Mean: 5.0
 
 - Unlike a list, NumPy prints the array without commas between elements.
 - The array above has **3 rows and 3 columns**.
-
----
-
-# Scalar, Vector, and Matrix
-
-- **Scalar:** one numerical value (e.g., `5`, `3.14`, or a complex number).
-- **Vector:** an ordered collection of numbers; in mathematics it can represent magnitude and direction.
-- **Matrix:** numbers arranged in **rows and columns**; each position contains a scalar.
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[every node/.style={font=\small},x=1cm,y=1cm]
-\node[font=\bfseries] at (1,2.0) {Scalar};
-\draw[thick,fill=blue!12] (.55,.75) rectangle (1.45,1.45);
-\node at (1,1.1) {5};
-\node[font=\bfseries] at (4.1,2.0) {Vector};
-\foreach \i/\v in {0/1,1/2,2/3}{\draw[thick,fill=teal!12] (3.0+\i*.78,.75) rectangle (3.78+\i*.78,1.45);\node at (3.39+\i*.78,1.1) {\v};}
-\node[font=\bfseries] at (8.8,2.0) {Matrix};
-\foreach \r in {0,1}{\foreach \c in {0,1,2}{\draw[thick,fill=orange!13] (7.55+\c*.80,.6+\r*.6) rectangle (8.35+\c*.80,1.2+\r*.6);}}
-\foreach \x/\y/\v in {7.95/1.50/1,8.75/1.50/2,9.55/1.50/3,7.95/.90/4,8.75/.90/5,9.55/.90/6}{\node at (\x,\y) {\v};}
-\end{tikzpicture}
-\end{center}
-```
-
----
-
-# Scalars, Vectors, and Matrices in Python {.shrink}
-
-```python
-import numpy as np
-
-# Scalar: an ordinary Python number
-x = 5
-y = 3.14
-
-# Vector: a one-dimensional NumPy array
-v = np.array([1, 2, 3])
-
-# Matrix: a two-dimensional NumPy array
-m = np.array([[1, 2],
-              [3, 4]])
-
-print(v.shape)  # (3,)
-print(m.shape)  # (2, 2)
-```
-
-- The arguments to `np.array()` can be ordinary **lists or tuples**.
-- Nested lists are a convenient way to specify a matrix.
-- `shape` tells us the size along each dimension.
+- `np.array()` accepts lists or tuples; `arr.shape` returns `(3, 3)`.
 
 ---
 
@@ -127,7 +71,7 @@ print(m.shape)  # (2, 2)
 - Can grow and shrink as elements are added or removed.
 - Support useful built-in methods such as `append()`, `pop()`, and `sort()`.
 
-**Limitations for numerical computing**
+**Limitations**
 
 - Arithmetic on every element often requires a Python loop or comprehension.
 - Lists store references to Python objects, which requires additional memory.
@@ -144,99 +88,137 @@ squares = [x * x for x in numbers]
 
 **Strengths**
 
-- Efficient numerical operations using optimized compiled code.
-- Typically compact storage for numerical values of the same type.
-- Multi-dimensional arrays and a rich set of mathematical functions.
-- **Vectorized operations:** process an entire array using one expression.
+- Can perform arithmetic on all elements of an array without loops.
 
-**Tradeoffs**
+```python
+numbers = np.array([1, 2, 3])
+squares = numbers ** 2
+```
 
-- Elements of a regular array share a common `dtype` (data type).
-- Array sizes are not dynamically extended as Python lists are; resizing commonly creates a new array.
-- NumPy prioritizes numerical and array operations rather than general-purpose list manipulation.
+- Can perform numerical calculations much faster than Python loops.
+- Store large collections of numbers using less memory than Python lists.
+- Easily work with two-dimensional or higher-dimensional arrays.
+- Provide ready-to-use functions for common mathematical operations,
+  such as calculating averages and multiplying matrices.
 
-**Rule of thumb:** lists are flexible containers; NumPy arrays are designed for numerical data.
+**Limitations**
+
+- All elements share the same data type.
+- Adding or removing elements is not as straightforward as with Python lists.
 
 ---
 
-# Behind the Scenes: Lists vs. NumPy Arrays {.shrink}
+# Behind the Scenes: Python Lists vs. NumPy Arrays {.shrink}
 
-A simplified picture of how each structure stores numbers (the list diagram shows its first four entries):
+Both structures below store the same four integers: `10`, `20`, `30`, `40`.
 
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[>=Stealth,every node/.style={font=\scriptsize}]
-\node[font=\small\bfseries] at (2.1,2.4) {NumPy array};
-\draw[thick,rounded corners,fill=blue!9] (.1,.45) rectangle (2.05,1.95);
-\node at (1.07,1.58) {metadata};\node at (1.07,1.15) {shape, dtype};\node at (1.07,.71) {data location};
-\foreach \i in {0,...,7}{\draw[fill=blue!18] (2.85+\i*.48,.92) rectangle (3.33+\i*.48,1.42);\pgfmathtruncatemacro{\v}{\i+1}\node at (3.09+\i*.48,1.17) {\v};}
-\draw[->,thick] (2.05,1.05)--(2.81,1.17);
-\node at (4.75,.55) {compact numerical values};
-\node[font=\small\bfseries] at (2.1,-.10) {Python list};
-\draw[thick,rounded corners,fill=orange!12] (.1,-2.0) rectangle (2.05,-.43);
-\node at (1.07,-.82) {length / metadata};\node at (1.07,-1.51) {references};
-\foreach \i in {0,...,3}{\draw[fill=orange!16] (2.65+\i*.89,-1.03) rectangle (3.37+\i*.89,-.63);\draw[fill=gray!10] (2.65+\i*.89,-1.94) rectangle (3.37+\i*.89,-1.44);\node at (3.01+\i*.89,-1.69) {\pgfmathparse{int(\i+1)}\pgfmathresult};\draw[->] (3.01+\i*.89,-1.03)--(3.01+\i*.89,-1.43);}
-\draw[->,thick] (2.05,-1.34)--(2.62,-.81);
-\node at (7.8,-1.3) {Each element refers};\node at (7.8,-1.72) {to a Python object};
+\begin{tikzpicture}[
+    x=1cm, y=1cm,
+    >=Stealth,
+    every node/.style={font=\scriptsize},
+    listbox/.style={draw, rounded corners, fill=orange!12, minimum width=2.7cm, minimum height=1.6cm, align=center},
+    npbox/.style={draw, rounded corners, fill=blue!10, minimum width=2.7cm, minimum height=1.6cm, align=center},
+    refbox/.style={draw, fill=orange!18, minimum width=.72cm, minimum height=.42cm},
+    valbox/.style={draw, fill=blue!16, minimum width=.62cm, minimum height=.48cm},
+    objbox/.style={draw, fill=gray!10, minimum width=.95cm, minimum height=.85cm, align=center}
+]
+
+% NumPy title
+\node[font=\bfseries\small] at (4.6,4.5) {NumPy array (\texttt{dtype=int64})};
+
+% NumPy metadata box
+\node[npbox] (npmeta) at (1.8,3.45) {array metadata\\shape: $(4,)$\\dtype: \texttt{int64}};
+
+% NumPy data cells
+\foreach \i/\v in {0/10,1/20,2/30,3/40}{
+    \node[valbox] (n\i) at (4.2+\i*0.75,3.45) {\v};
+}
+\draw[->, thick] (npmeta.east) -- (n0.west);
+\node[align=center] at (5.35,2.78) {values are stored directly\\in one compact block};
+
+% Python list title
+\node[font=\bfseries\small] at (4.8,1.65) {Python list};
+
+% Python list metadata box
+\node[listbox] (lstmeta) at (1.8,0.7) {list metadata\\length: 4};
+
+% Reference cells
+\foreach \i in {0,1,2,3}{
+    \node[refbox] (r\i) at (4.05+\i*0.85,1.0) {};
+}
+\draw[->, thick] (lstmeta.east) -- (r0.west);
+
+% Integer objects
+\node[objbox] (o0) at (4.0,-0.45) {int object\\10};
+\node[objbox] (o1) at (5.25,-1.00) {int object\\20};
+\node[objbox] (o2) at (6.05,-0.20) {int object\\30};
+\node[objbox] (o3) at (7.15,-0.80) {int object\\40};
+
+\foreach \i/\j in {0/0,1/1,2/2,3/3}{
+    \draw[->] (r\i.south) -- (o\j.north);
+}
+
+\node[align=left, anchor=west] at (7.0,1.0) {each list entry is a\\reference (pointer)};
+\node[align=left, anchor=west] at (8.0,-1.0) {each integer is a separate\\Python object in memory};
+
 \end{tikzpicture}
 \end{center}
 ```
 
-- Actual layouts are more complicated; NumPy arrays can also be **views** into existing data.
-- The key contrast is packed numerical values versus references to individual Python objects.
-
 ---
 
-# Example: BMI with Python Lists
+# Example: Average Speed with Python Lists
 
-Body mass index (BMI) is calculated as **weight / height squared**.
+Suppose four vehicles travel different distances in different amounts of time.
+
+Average speed = distance / time.
 
 ```python
-height = [1.65, 1.70, 1.75, 1.80]  # meters
-weight = [60.50, 65.75, 70.33, 75.50]  # kg
+distance = [120, 150, 240, 180]  # kilometers
+time = [2, 3, 4, 2]             # hours
 
-bmi_list = weight / height ** 2
-print(bmi_list)
+speed = distance / time
+print(speed)
 ```
 
 **This raises an error:**
 
 ```text
-TypeError: unsupported operand type(s) for ** or pow():
-'list' and 'int'
+TypeError: unsupported operand type(s) for /: 'list' and 'list'
 ```
 
-- Python lists do not perform element-wise exponentiation or division.
+- Python lists do not support element-wise division.
 - We could write a loop, but NumPy provides a more direct solution.
 
 ---
 
-# Example: BMI with NumPy Arrays
+# Example: Average Speed with NumPy Arrays
 
 ```python
 import numpy as np
 
-height = [1.65, 1.70, 1.75, 1.80]
-weight = [60.50, 65.75, 70.33, 75.50]
+distance = np.array([120, 150, 240, 180])
+time = np.array([2, 3, 4, 2])
 
-np_height = np.array(height)
-np_weight = np.array(weight)
-
-bmi = np_weight / np_height ** 2
-print(bmi)
+speed = distance / time
+print(speed)
 ```
 
 ```text
-[22.22222222 22.75086505 22.96489796 23.30246914]
+[60. 50. 60. 90.]
 ```
 
-- `np_height ** 2` squares **each element**.
 - `/` divides corresponding elements of the two arrays.
-- Both arrays have four elements, so each BMI has a matching height and weight.
+- Each result is the average speed of one vehicle in km/h.
+- No explicit Python loop is needed.
 
 ---
 
 # Common NumPy Functions: Array Preparation {.shrink}
+
+Creating or rearranging arrays:
 
 | Function | Purpose |
 |:--|:--|
@@ -248,8 +230,6 @@ print(bmi)
 | `np.reshape(a, shape)` | Return an array with a different shape |
 | `np.transpose(a)` | Rearrange axes; transpose a matrix |
 | `np.concatenate(arrays, axis=0)` | Join arrays along an axis |
-
-The functions above **create or rearrange arrays**; they do not require us to write loops.
 
 ---
 
@@ -276,8 +256,8 @@ The functions above **create or rearrange arrays**; they do not require us to wr
 ```python
 import numpy as np
 
-zeros_arr = np.zeros((3, 3))
-ones_arr = np.ones((2, 4))
+zeros_arr = np.zeros((3, 3)) # shape: three rows, three cols
+ones_arr = np.ones((2, 4))   # shape: two rows, four cols
 random_arr = np.random.randint(0, 10, size=(2, 3))
 
 print("zeros_arr:\n", zeros_arr)
@@ -314,8 +294,6 @@ print(np.linspace(0, 1, 5))
 - `linspace(start, stop, num)` specifies the **number of values**, not the step.
 - `np.arange(10)` creates `[0, 1, ..., 9]`.
 
-**Question:** What is different about the meaning of `2` in `arange(0, 10, 2)` and `linspace(0, 10, 2)`?
-
 ---
 
 # Reshaping and Transposing Arrays {.shrink}
@@ -343,10 +321,10 @@ print(np.transpose(matrix))
 \node at (1.3,1.5) {1D: 6 values};
 \foreach \i in {0,...,5}{\draw[fill=blue!12] (.1+\i*.45,.5) rectangle (.55+\i*.45,1.0);\pgfmathtruncatemacro{\v}{\i+1}\node at (.325+\i*.45,.75) {\v};}
 \draw[->,thick] (3.25,.78)--(4.2,.78) node[midway,above] {reshape};
-\node at (5.3,1.5) {2 $\times$ 3};
+\node at (5.3,1.9) {2 $\times$ 3};
 \foreach \r in {0,1}{\foreach \c in {0,1,2}{\draw[fill=orange!12] (4.4+\c*.56,.35+\r*.56) rectangle (4.96+\c*.56,.91+\r*.56);\pgfmathtruncatemacro{\v}{(1-\r)*3+\c+1}\node at (4.68+\c*.56,.63+\r*.56) {\v};}}
 \draw[->,thick] (6.5,.78)--(7.5,.78) node[midway,above] {transpose};
-\node at (8.7,1.9) {3 $\times$ 2};
+\node at (8.6,2.1) {3 $\times$ 2};
 \foreach \r in {0,1,2}{\foreach \c in {0,1}{\draw[fill=teal!10] (8.0+\c*.56,.1+\r*.56) rectangle (8.56+\c*.56,.66+\r*.56);\pgfmathtruncatemacro{\v}{\c*3+(2-\r)+1}\node at (8.28+\c*.56,.38+\r*.56) {\v};}}
 \end{tikzpicture}
 \end{center}
@@ -402,7 +380,7 @@ print(np.multiply(arr1, arr2))
 
 ---
 
-# Dot Product of Two Vectors
+# Dot Product of Two 1D Arrays
 
 For two one-dimensional arrays, `np.dot()` computes the **sum of matching products**.
 
