@@ -1,16 +1,15 @@
+
 ---
 subtitle: "- Lec 24: NumPy"
-slide-level: 1
-header-includes:
-  - \usepackage{tikz}
-  - \usetikzlibrary{arrows.meta,positioning,calc,matrix}
+
 ---
 
 # Numerical Computing with NumPy
 
 ### From Python lists to numerical arrays
 
-So far, we have used lists to organize numbers. What if we want to do the **same calculation to thousands of numbers**?
+So far, we have used lists to organize numbers.
+What if we want to do the **same calculation to thousands of numbers**?
 
 - Create and modify multi-dimensional arrays.
 - Perform element-wise arithmetic and statistical calculations.
@@ -251,6 +250,67 @@ Creating or rearranging arrays:
 
 ---
 
+# One-Dimensional vs. Two-Dimensional Arrays
+
+```python
+one_d = np.array([10, 20, 30])
+two_d = np.array([[1, 2, 3, 4],
+                  [5, 6, 7, 8],
+                  [9, 10, 11, 12]])
+```
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[every node/.style={font=\scriptsize},>=Stealth]
+\node[anchor=east] at (1.05,1.5) {\textbf{1D}};
+\foreach \c/\v in {0/10,1/20,2/30}{\draw[fill=blue!14] (1.2+\c*.7,1.18) rectangle (1.9+\c*.7,1.82);\node at (1.55+\c*.7,1.5) {\v};}
+\node[anchor=east] at (.15,0.5) {\textbf{2D}};
+\foreach \r in {0,1,2}{\foreach \c in {0,1,2,3}{\draw[fill=teal!12] (1.2+\c*.76,.2-\r*.65) rectangle (1.96+\c*.76,.85-\r*.65);\pgfmathtruncatemacro{\v}{\r*4+\c+1}\node at (1.58+\c*.76,.525-\r*.65) {\v};}}
+\foreach \r in {0,1,2}{\node[anchor=east] at (1.08,.525-\r*.65) {\texttt{row \r}};}
+\end{tikzpicture}
+\end{center}
+```
+
+- A two-dimensional array uses **two indices**: `[row, column]`.
+- Counting indices starts at **0** in both dimensions.
+- `one_d.shape` is `(3,)`; `two_d.shape` is `(3, 4)`.
+
+---
+
+# Indexing and Slicing a 2D Array {.shrink}
+
+```python
+arr = np.array([[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]])
+print(arr[1, 2])      # elem at row index 1, col index 2: 7
+print(arr[0, :])      # all cols at row index 0: [1 2 3 4]
+print(arr[:, 2])      # all rows at col index 2: [3 7 11]
+print(arr[1:3, 1:4])  # rows 1 to 2, columns 1 to 3
+```
+
+- Row index first, column index second. `:` selects all indices.
+- As with list slicing, the stop index is excluded.
+
+```{=latex}
+\begin{center}
+\begin{tikzpicture}[scale=.72,transform shape,every node/.style={font=\small}]
+\foreach \r in {0,1,2}{\foreach \c in {0,1,2,3}{
+  \pgfmathtruncatemacro{\v}{\r*4+\c+1}
+  \ifnum\r>0
+    \ifnum\c>0 \draw[fill=orange!26,thick] (1+\c*1.05,2-\r*.75) rectangle (2.05+\c*1.05,2.75-\r*.75);
+    \else \draw[fill=blue!7] (1+\c*1.05,2-\r*.75) rectangle (2.05+\c*1.05,2.75-\r*.75);\fi
+  \else \draw[fill=blue!7] (1+\c*1.05,2-\r*.75) rectangle (2.05+\c*1.05,2.75-\r*.75);\fi
+  \node at (1.525+\c*1.05,2.375-\r*.75) {\v};
+}}
+\foreach \c in {0,1,2,3}{\node at (1.525+\c*1.05,3.03) {\texttt{\c}};}
+\foreach \r in {0,1,2}{\node at (.72,2.375-\r*.75) {\texttt{\r}};}
+\node[anchor=west] at (6,1.8) {\texttt{arr[1:3, 1:4]}};
+\node[anchor=west] at (6,1.2) {$=\begin{bmatrix}6&7&8\\10&11&12\end{bmatrix}$};
+\end{tikzpicture}
+\end{center}
+```
+
+---
+
 # Creating and Initializing Arrays {.shrink}
 
 ```python
@@ -306,15 +366,6 @@ print(matrix)
 print(np.transpose(matrix))
 ```
 
-```text
-[[1 2 3]
- [4 5 6]]
-
-[[1 4]
- [2 5]
- [3 6]]
-```
-
 ```{=latex}
 \begin{center}
 \begin{tikzpicture}[>=Stealth,every node/.style={font=\scriptsize}]
@@ -331,6 +382,8 @@ print(np.transpose(matrix))
 ```
 
 - `reshape` needs the **same total number of elements**.
+- `matrix.T` is equivalent to `np.transpose(matrix)`:
+  it exchanges rows and columns. Any 2D array can be transposed.
 
 ---
 
@@ -357,7 +410,7 @@ print(np.concatenate((a, b), axis=1))
 
 ---
 
-# Element-Wise Array Arithmetic
+# Element-Wise Array Arithmetic (1D array)
 
 ```python
 arr1 = np.array([1, 2, 3])
@@ -370,8 +423,8 @@ print(np.multiply(arr1, arr2))
 
 ```text
 [5 7 9]
-[ 4 10 18]
-[ 4 10 18]
+[4 10 18]
+[4 10 18]
 ```
 
 - `+` adds corresponding values.
@@ -380,180 +433,12 @@ print(np.multiply(arr1, arr2))
 
 ---
 
-# Dot Product of Two 1D Arrays
+# Understanding `axis=0` and `axis=1` {.shrink}
 
-For two one-dimensional arrays, `np.dot()` computes the **sum of matching products**.
-
-```python
-arr1 = np.array([1, 2, 3])
-arr2 = np.array([4, 5, 6])
-
-print(np.dot(arr1, arr2))  # 32
-```
-
-$$
-  1\times4 + 2\times5 + 3\times6 = 32
-$$
-
-- The dot product returns **one number**, not an array of three numbers.
-- Compare with `arr1 * arr2`, whose result is `[4, 10, 18]`.
-
----
-
-# Transposing a Matrix {.shrink}
-
-To **transpose** a matrix, exchange its rows and columns.
+By default, `sum()` and `mean()` operate on every element. What if we want one result per row or per column?
 
 ```python
-arr = np.array([[1, 2],
-                [3, 4]])
-
-print(arr.T)
-# Equivalent to np.transpose(arr)
-```
-
-```text
-[[1 3]
- [2 4]]
-```
-
-$$
-\begin{bmatrix}1 & 2\\3 & 4\end{bmatrix}^{T}
-=
-\begin{bmatrix}1 & 3\\2 & 4\end{bmatrix}
-$$
-
-- The transposed shape is `(columns, rows)` for a two-dimensional matrix.
-- `.T` is a convenient attribute for transposition.
-
----
-
-# Element-Wise vs. Matrix Multiplication
-
-```python
-A = np.array([[1, 2], [3, 4]])
-B = np.array([[5, 6], [7, 8]])
-
-print(A * B)
-print(np.dot(A, B))   # same as np.matmul(A, B) here
-```
-
-```text
-[[ 5 12]      [[19 22]
- [21 32]]      [43 50]]
-```
-
-- `A * B` multiplies corresponding cells: e.g., `2 * 6 = 12`.
-- `np.dot(A, B)` **combines rows of A with columns of B**.
-
-$$
-(AB)_{1,1}=1\times5+2\times7=19
-$$
-
----
-
-# One-Dimensional vs. Two-Dimensional Arrays
-
-```python
-one_d = np.array([10, 20, 30])
-two_d = np.array([[1, 2, 3, 4],
-                  [5, 6, 7, 8],
-                  [9, 10, 11, 12]])
-```
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[every node/.style={font=\scriptsize},>=Stealth]
-\node[anchor=east] at (1.05,1.5) {1D};
-\foreach \c/\v in {0/10,1/20,2/30}{\draw[fill=blue!14] (1.2+\c*.7,1.18) rectangle (1.9+\c*.7,1.82);\node at (1.55+\c*.7,1.5) {\v};}
-\node[anchor=east] at (1.05,.05) {2D};
-\foreach \r in {0,1,2}{\foreach \c in {0,1,2,3}{\draw[fill=teal!12] (1.2+\c*.76,.2-\r*.65) rectangle (1.96+\c*.76,.85-\r*.65);\pgfmathtruncatemacro{\v}{\r*4+\c+1}\node at (1.58+\c*.76,.525-\r*.65) {\v};}}
-\foreach \r in {0,1,2}{\node[anchor=east] at (1.08,.525-\r*.65) {\texttt{row \r}};}
-\end{tikzpicture}
-\end{center}
-```
-
-- A two-dimensional array uses **two indices**: `[row, column]`.
-- Counting indices starts at **0** in both dimensions.
-
----
-
-# Indexing and Slicing a 2D Array
-
-```python
-arr = np.array([[1, 2, 3, 4],
-                [5, 6, 7, 8],
-                [9, 10, 11, 12]])
-
-print(arr[1, 2])       # 7
-print(arr[0, :])       # [1 2 3 4]
-print(arr[:, 2])       # [ 3  7 11]
-print(arr[1:3, 1:4])
-```
-
-```text
-[[ 6  7  8]
- [10 11 12]]
-```
-
-- `:` selects every index on that axis.
-- `1:3` selects rows `1` and `2` (**not** row `3`).
-- `1:4` selects columns `1`, `2`, and `3`.
-
----
-
-# Visualizing a Two-Dimensional Slice
-
-`arr[1:3, 1:4]` selects the **bottom two rows** and **rightmost three columns**.
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[every node/.style={font=\small}]
-\foreach \r in {0,1,2}{\foreach \c in {0,1,2,3}{
-  \pgfmathtruncatemacro{\v}{\r*4+\c+1}
-  \ifnum\r>0
-    \ifnum\c>0 \draw[fill=orange!26,thick] (1+\c*1.05,2-\r*.75) rectangle (2.05+\c*1.05,2.75-\r*.75);
-    \else \draw[fill=blue!7] (1+\c*1.05,2-\r*.75) rectangle (2.05+\c*1.05,2.75-\r*.75);\fi
-  \else \draw[fill=blue!7] (1+\c*1.05,2-\r*.75) rectangle (2.05+\c*1.05,2.75-\r*.75);\fi
-  \node at (1.525+\c*1.05,2.375-\r*.75) {\v};
-}}
-\foreach \c in {0,1,2,3}{\node at (1.525+\c*1.05,3.03) {\texttt{\c}};}
-\foreach \r in {0,1,2}{\node at (.72,2.375-\r*.75) {\texttt{\r}};}
-\node[anchor=west] at (6,1.8) {\texttt{arr[1:3, 1:4]}};
-\node[anchor=west] at (6,1.2) {$=\begin{bmatrix}6&7&8\\10&11&12\end{bmatrix}$};
-\end{tikzpicture}
-\end{center}
-```
-
-**Remember:** row index first; column index second.
-
----
-
-# Summarizing a Matrix
-
-```python
-arr = np.array([[1, 2, 3],
-                [4, 5, 6],
-                [7, 8, 9]])
-
-print(np.min(arr))     # 1
-print(np.max(arr))     # 9
-print(np.sum(arr))     # 45
-print(np.mean(arr))    # 5.0
-```
-
-These functions inspect **every element** by default.
-
-- What if we want one sum for **each row**?
-- What if we want one mean for **each column**?
-
-Use the optional `axis` argument.
-
----
-
-# Understanding `axis=0` and `axis=1`
-
-```python
+arr = np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
 print(np.sum(arr, axis=0))   # [12 15 18]
 print(np.sum(arr, axis=1))   # [ 6 15 24]
 print(np.mean(arr, axis=0))  # [4. 5. 6.]
@@ -596,12 +481,12 @@ For `arr = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]`:
 ```
 
 - Standard deviation describes how spread out the numbers are.
-- Variance is the squared standard deviation (with NumPy's default settings).
+- Variance is the squared standard deviation.
 - `cumsum()` keeps a **running total**, following flattened array order by default.
 
 ---
 
-# Sorting Values and Finding Their Indices
+# Sorting Values and Finding Min/Max Indices
 
 ```python
 values = np.array([34, 12, 90, 25])
@@ -615,189 +500,6 @@ print(np.argmin(values))     # 1
 - `argmax()` returns the **index** of the largest value (`90` is at index `2`).
 - `argmin()` returns the **index** of the smallest value (`12` is at index `1`).
 - With multiple dimensions, `axis` can control which direction is sorted or searched.
-
----
-
-# Case Study: Korean Birth Rates (2011--2022)
-
-The original example provides the following annual birth-rate data:
-
-```python
-birth_rates = np.array([
-    1.24, 1.30, 1.19, 1.21, 1.24, 1.17,
-    1.05, 0.98, 0.92, 0.84, 0.81, 0.78
-])
-
-mean = np.mean(birth_rates)
-median = np.median(birth_rates)
-max_value = np.max(birth_rates)
-min_value = np.min(birth_rates)
-std_dev = np.std(birth_rates)
-variance = np.var(birth_rates)
-```
-
-- Each value corresponds to one year, in chronological order.
-- All six calculations operate on the same NumPy array.
-
----
-
-# Birth-Rate Statistics: Output
-
-```python
-print("Mean:", mean)
-print("Median:", median)
-print("Maximum:", max_value)
-print("Minimum:", min_value)
-print("Standard deviation:", std_dev)
-print("Variance:", variance)
-```
-
-```text
-Mean: 1.0608333333333333
-Median: 1.1099999999999999
-Maximum: 1.3
-Minimum: 0.78
-Standard deviation: 0.18011377577026755
-Variance: 0.03244097222222222
-```
-
-- NumPy's default `std()` and `var()` divide by **N** (population convention).
-- Notice that the **mean is below the median** in these data.
-
----
-
-# A Stack Using a NumPy Array {.shrink}
-
-Recall the **stack** data structure: the most recently pushed item is popped first (**LIFO**).
-
-```python
-import numpy as np
-
-class Stack:
-    def __init__(self, size):
-        self.size = size
-        self.stack = np.empty(size, dtype=object)
-        self.top = -1
-
-    def is_empty(self):
-        return self.top == -1
-
-    def is_full(self):
-        return self.top == self.size - 1
-```
-
-- `np.empty(size, dtype=object)` reserves slots without initializing their values.
-- `top` tracks the index of the current top element; `-1` means empty.
-
----
-
-# Stack: Adding an Element (`push`) {.shrink}
-
-Continue the `Stack` class from the previous slide:
-
-```python
-    def push(self, element):
-        if self.is_full():
-            print("Stack is full. Cannot push element.")
-        else:
-            self.top += 1
-            self.stack[self.top] = element
-```
-
-```{=latex}
-\begin{center}
-\begin{tikzpicture}[>=Stealth,every node/.style={font=\scriptsize}]
-\foreach \i/\v in {0/10,1/20,2/30,3/40,4/empty}{\draw[thick,fill=blue!10] (1+\i*1.17,.25) rectangle (2.17+\i*1.17,.85);\node at (1.585+\i*1.17,.55) {\v};\node at (1.585+\i*1.17,.06) {\i};}
-\draw[->,very thick,orange!85!black] (5.10,1.65)--(5.10,.93);
-\node[orange!85!black] at (5.10,1.95) {\texttt{top = 3}};
-\end{tikzpicture}
-\end{center}
-```
-
-- A push increments `top` **before** storing the new value.
-- Full condition: the final valid index is `size - 1`.
-
----
-
-# Stack: Removing or Reading the Top {.shrink}
-
-Continue the same class:
-
-```python
-    def pop(self):
-        if self.is_empty():
-            print("Stack is empty. Cannot pop element.")
-        else:
-            element = self.stack[self.top]
-            self.stack[self.top] = None
-            self.top -= 1
-            return element
-
-    def peek(self):
-        if self.is_empty():
-            print("Stack is empty.")
-        else:
-            return self.stack[self.top]
-```
-
-- `pop()` removes **and returns** the top value.
-- `peek()` returns the top value **without removing it**.
-- `None` marks an unused slot after a pop.
-
----
-
-# Stack: Putting the Methods Together {.shrink}
-
-```python
-stack = Stack(5)
-
-stack.push(10)
-stack.push(20)
-stack.push(30)
-stack.push(40)
-
-popped_element = stack.pop()
-print("Popped element:", popped_element)
-
-top_element = stack.peek()
-print("Top element:", top_element)
-```
-
-```text
-Popped element: 40
-Top element: 30
-```
-
-- Four pushes make `top == 3`; one pop changes it to `2`.
-- This example revisits **classes**, **instance attributes**, and **methods** using a NumPy array.
-
----
-
-# Bubble Sort on a NumPy Array {.shrink}
-
-We can use the bubble-sort algorithm from our sorting lecture on a NumPy array, too.
-
-```python
-import numpy as np
-
-def bubble_sort(arr):
-    n = len(arr)
-    for i in range(n - 1):
-        for j in range(n - i - 1):
-            if arr[j] > arr[j + 1]:
-                arr[j], arr[j + 1] = arr[j + 1], arr[j]
-
-arr = np.array([64, 34, 25, 12, 22, 11, 90])
-bubble_sort(arr)
-print("Sorted array:", arr)
-```
-
-```text
-Sorted array: [11 12 22 25 34 64 90]
-```
-
-- Array element access and assignment work much like list indexing.
-- For everyday use, NumPy also provides `np.sort(arr)`.
 
 ---
 
@@ -825,28 +527,23 @@ print(np.array([[1, 2], [3, 4]]) +
 
 ---
 
-# Matrix Addition: A 3-by-3 Example
+# Dot Product of Two 1D Arrays
+
+For two one-dimensional arrays, `np.dot()` computes the **sum of matching products**.
 
 ```python
-array1 = np.array([[1, 2, 3],
-                   [4, 5, 6],
-                   [7, 8, 9]])
-array2 = np.array([[10, 11, 12],
-                   [13, 14, 15],
-                   [16, 17, 18]])
+arr1 = np.array([1, 2, 3])
+arr2 = np.array([4, 5, 6])
 
-array_sum = array1 + array2
-print(array_sum)
+print(np.dot(arr1, arr2))  # 32
 ```
 
-```text
-[[11 13 15]
- [17 19 21]
- [23 25 27]]
-```
+$$
+  1\times4 + 2\times5 + 3\times6 = 32
+$$
 
-- Each element in `array_sum` is the sum of the elements in the same position.
-- For example, `array_sum[2, 1] == 8 + 17 == 25`.
+- The dot product returns **one number**, not an array of three numbers.
+- Compare with `arr1 * arr2`, whose result is `[4, 10, 18]`.
 
 ---
 
@@ -932,94 +629,282 @@ print(result)
 
 ---
 
-# Case Study: Weighted Student Scores
+# Element-Wise vs. Matrix Multiplication
 
-A school has two special programs: an **Honors Program** and a **Math Program**.
+```python
+A = np.array([[1, 2], [3, 4]])
+B = np.array([[5, 6], [7, 8]])
 
-Every student has scores in Korean, Math, and English. Each program weights the subjects differently.
+print(A * B)         # Element-wise mul.
+print(np.matmul(A, B))  # Matrix multiplication
+```
 
-| Student | Korean | Math | English |
-|:--|--:|--:|--:|
-| Kim | 80 | 90 | 60 |
-| Lee | 75 | 80 | 90 |
-| Park | 90 | 95 | 65 |
-| Choi | 99 | 70 | 70 |
+```text
+[[ 5 12]      [[19 22]
+ [21 32]]      [43 50]]
+```
 
-| Subject | Honors | Math Program |
-|:--|--:|--:|
-| Korean | 3 | 1 |
-| Math | 3 | 8 |
-| English | 4 | 1 |
-
-Each weighted total is the **sum of (score $\times$ weight)** for the three subjects.
-
----
-
-# Weighted Scores as Matrix Multiplication
+- `A * B` multiplies corresponding cells: e.g., `2 * 6 = 12`.
+- `np.matmul(A, B)` **combines rows of A with columns of B**.
 
 $$
-\underbrace{\begin{bmatrix}
-80&90&60\\75&80&90\\90&95&65\\99&70&70
-\end{bmatrix}}_{\text{Student scores }(4\times3)}
-\quad
-\underbrace{\begin{bmatrix}3&1\\3&8\\4&1\end{bmatrix}}_{\text{Program weights }(3\times2)}
-$$
-
-- **Kim's Honors total:** `80*3 + 90*3 + 60*4 = 750`.
-- **Kim's Math Program total:** `80*1 + 90*8 + 60*1 = 860`.
-- We repeat the same kind of calculation for **four students** and **two programs**.
-
-$$
-\text{Result}=\begin{bmatrix}750&860\\825&805\\815&915\\787&729\end{bmatrix}
+(AB)_{1,1}=1\times5+2\times7=19
 $$
 
 ---
 
-# Weighted Scores with `np.matmul()`
+# Example: Comparing Shopping Costs
+
+Four customers want to buy different quantities of three products.
+Two stores sell the same products at different prices.
+
+```{=latex}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.58\textwidth}
+\textbf{Shopping lists (quantities)}
+
+\vspace{0.3em}
+
+\begin{tabular}{lrrr}
+\hline
+Customer & Apples & Bananas & Oranges \\
+\hline
+Alice   & 2 & 3 & 1 \\
+Bob     & 1 & 2 & 4 \\
+Charlie & 3 & 1 & 2 \\
+David   & 2 & 4 & 3 \\
+\hline
+\end{tabular}
+\end{column}
+
+\begin{column}{0.38\textwidth}
+\textbf{Unit prices (\$)}
+
+\vspace{0.3em}
+
+\begin{tabular}{lrr}
+\hline
+Product & Store A & Store B \\
+\hline
+Apples  & 3 & 2 \\
+Bananas & 2 & 3 \\
+Oranges & 4 & 3 \\
+\hline
+\end{tabular}
+\end{column}
+\end{columns}
+```
+
+\vspace{0.8em}
+
+**Question:** How much would each customer pay at each store?
+
+---
+
+# Shopping Costs as Matrix Multiplication
+
+We can represent the quantities and unit prices as two matrices.
+
+$$
+\underbrace{
+\begin{bmatrix}
+2 & 3 & 1\\
+1 & 2 & 4\\
+3 & 1 & 2\\
+2 & 4 & 3
+\end{bmatrix}
+}_{\text{Quantities }(4\times3)}
+\quad\times\quad
+\underbrace{
+\begin{bmatrix}
+3 & 2\\
+2 & 3\\
+4 & 3
+\end{bmatrix}
+}_{\text{Unit prices }(3\times2)}
+\quad=\quad
+\underbrace{
+\begin{bmatrix}
+16 & 16\\
+23 & 20\\
+19 & 15\\
+26 & 25
+\end{bmatrix}
+}_{\text{Total costs }(4\times2)}
+$$
+
+For example, Alice's total shopping costs are:
+
+- Store A: $2\times3 + 3\times2 + 1\times4 = 16$
+- Store B: $2\times2 + 3\times3 + 1\times3 = 16$
+
+We need to repeat this calculation for every customer at every store.
+
+**Matrix multiplication performs all of these calculations at once.**
+
+---
+
+# Calculating Shopping Costs with NumPy {.shrink}
 
 ```python
 import numpy as np
 
-scores = np.array([[80, 90, 60],
-                   [75, 80, 90],
-                   [90, 95, 65],
-                   [99, 70, 70]])
+quantities = np.array([[2, 3, 1],
+                       [1, 2, 4],
+                       [3, 1, 2],
+                       [2, 4, 3]])
 
-weightings = np.array([[3, 1],
-                       [3, 8],
-                       [4, 1]])
+prices = np.array([[3, 2],
+                   [2, 3],
+                   [4, 3]])
 
-result = np.matmul(scores, weightings)
-
-for i, student_result in enumerate(result):
-    print(f"Student {i + 1}: {student_result}")
+costs = np.matmul(quantities, prices)
+print(costs)
 ```
+
+- Each row represents a customer.
+- Each column represents a store.
+- `costs[i, j]` is the total cost for customer `i` at store `j`.
 
 ---
 
-# Weighted Scores: Interpreting the Result
+## Examples
 
-```text
-Student 1: [750 860]
-Student 2: [825 805]
-Student 3: [815 915]
-Student 4: [787 729]
+---
+
+# A Stack Using a NumPy Array {.shrink}
+
+Recall the **stack** data structure: the most recently pushed item is popped first.
+
+```python
+import numpy as np
+
+class Stack:
+    def __init__(self, size):
+        self.size = size
+        self.stack = np.empty(size, dtype=object)
+        self.top = -1
+
+    def is_empty(self):
+        return self.top == -1
+
+    def is_full(self):
+        return self.top == self.size - 1
+```
+
+- `np.empty(size, dtype=object)` creates a fixed-size array of object references, initially `None`.
+- This demonstrates fixed-capacity storage; a Python list is usually simpler for a stack.
+- `top` tracks the index of the current top element; `-1` means empty.
+
+---
+
+# Stack: Adding an Element (`push`) {.shrink}
+
+Continue the `Stack` class from the previous slide:
+
+```python
+    def push(self, element):
+        if self.is_full():
+            print("Stack is full. Cannot push element.")
+        else:
+            self.top += 1
+            self.stack[self.top] = element
 ```
 
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[every node/.style={font=\scriptsize},x=1cm,y=1cm]
-\node[font=\bfseries] at (3.0,1.75) {Result: 4 rows $\times$ 2 columns};
-\foreach \r in {0,1,2,3}{\foreach \c in {0,1}{\draw[fill=teal!12] (2.0+\c*1.55,1.1-\r*.52) rectangle (3.55+\c*1.55,1.62-\r*.52);}}
-\foreach \r/\lab in {0/Kim,1/Lee,2/Park,3/Choi}{\node[anchor=east] at (1.85,1.36-\r*.52) {\lab};}
-\foreach \r/\a/\b in {0/750/860,1/825/805,2/815/915,3/787/729}{\node at (2.775,1.36-\r*.52) {\a};\node at (4.325,1.36-\r*.52) {\b};}
-\node at (2.775,2.12) {Honors};\node at (4.325,2.12) {Math Program};
+\begin{tikzpicture}[>=Stealth,every node/.style={font=\scriptsize}]
+\foreach \i/\v in {0/10,1/20,2/30,3/40,4/empty}{\draw[thick,fill=blue!10] (1+\i*1.17,.25) rectangle (2.17+\i*1.17,.85);\node at (1.585+\i*1.17,.55) {\v};\node at (1.585+\i*1.17,.06) {\i};}
+\draw[->,very thick,orange!85!black] (5.10,1.65)--(5.10,.93);
+\node[orange!85!black] at (5.10,1.95) {\texttt{top = 3}};
 \end{tikzpicture}
 \end{center}
 ```
 
-- `scores.shape` is `(4, 3)` and `weightings.shape` is `(3, 2)`.
-- `enumerate(result)` provides both the row index and that student's two weighted totals.
+- A push increments `top` **before** storing the new value.
+- Full condition: the final valid index is `size - 1`.
+
+---
+
+# Stack: Removing (`pop`) and Reading the Top (`peek`) {.shrink}
+
+Continue the same class:
+
+```python
+    def pop(self):
+        if self.is_empty():
+            print("Stack is empty. Cannot pop element.")
+        else:
+            element = self.stack[self.top]
+            self.stack[self.top] = None
+            self.top -= 1
+            return element
+
+    def peek(self):
+        if self.is_empty():
+            print("Stack is empty.")
+        else:
+            return self.stack[self.top]
+```
+
+- `pop()` removes **and returns** the top value.
+- `peek()` returns the top value **without removing it**.
+- `None` marks an unused slot after a pop.
+
+---
+
+# Stack: Putting the Methods Together {.shrink}
+
+```python
+stack = Stack(5)
+
+stack.push(10)
+stack.push(20)
+stack.push(30)
+stack.push(40)
+
+popped_element = stack.pop()
+print("Popped element:", popped_element)
+
+top_element = stack.peek()
+print("Top element:", top_element)
+```
+
+```text
+Popped element: 40
+Top element: 30
+```
+
+- Four pushes make `top == 3`; one pop changes it to `2`.
+- This example revisits **classes**, **instance attributes**, and **methods** using a NumPy array.
+
+---
+
+# Bubble Sort on a NumPy Array {.shrink}
+
+We can use the bubble-sort algorithm from our sorting lecture on a NumPy array, too.
+
+```python
+import numpy as np
+
+def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n - 1):
+        for j in range(n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+
+arr = np.array([64, 34, 25, 12, 22, 11, 90])
+bubble_sort(arr)
+print("Sorted array:", arr)
+```
+
+```text
+Sorted array: [11 12 22 25 34 64 90]
+```
+
+- Array element access and assignment work much like list indexing.
+- For everyday use, NumPy also provides `np.sort(arr)`.
 
 ---
 
