@@ -58,6 +58,10 @@ Now imagine a spreadsheet with **student names, ages, and scores**:
 
 ---
 
+## Series
+
+---
+
 # Creating Your First Series
 
 ```python
@@ -90,8 +94,8 @@ scores = pd.Series([85, 92, 78],
                    index=["John", "Emma", "Liam"])
 
 print(scores)
-print(scores.loc["Emma"])
-print(scores.iloc[1])
+print(scores.loc["Emma"]) # 92
+print(scores.iloc[1])     # 92
 ```
 
 ```text
@@ -105,7 +109,7 @@ dtype: int64
 
 - `.loc[label]` selects by **index label**.
 - `.iloc[position]` selects by **integer position**.
-- These are **indexers** and use square brackets: `.iloc[1]`, not `.iloc(1)`.
+- Note: Use square brackets: `.iloc[1]`, not `.iloc(1)`.
 
 ---
 
@@ -123,8 +127,6 @@ dtype: int64
 | `s.describe()` | Summary statistics |
 | `s.mean()` | Mean of numerical values |
 | `s.sum()` | Sum of numerical values |
-
-**Notice:** attributes such as `.index` and `.shape` do not have `()`; methods such as `.mean()` do.
 
 ---
 
@@ -170,8 +172,7 @@ First score: 85
 Third score: 78
 ```
 
-- With the default index, the labels happen to match integer positions.
-- Use `.iloc[...]` when you specifically mean a **position**.
+- With the default index, both `[]` and `.iloc[]` can be used to access individual series elements.
 
 ---
 
@@ -393,6 +394,10 @@ Is stack empty? True
 
 ---
 
+## DataFrame
+
+---
+
 # What Is a DataFrame?
 
 A **DataFrame** is a two-dimensional table of labeled data.
@@ -480,7 +485,7 @@ The row indices `0, 1, 2, 3, 4` are separate from the named data columns.
 
 ---
 
-# Inspecting the First Rows
+# Inspecting the First or Last Rows
 
 ```python
 print(df.head(3))
@@ -647,7 +652,7 @@ print(records.fillna(0))
 
 ---
 
-# Example: Building a Grade Report
+# Example: Building a Grade Report {.shrink}
 
 We want a table with one row for **each student and subject**.
 
