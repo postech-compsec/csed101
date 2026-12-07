@@ -1,16 +1,12 @@
 ---
 subtitle: "- Lec 25: pandas"
-slide-level: 1
-header-includes:
-  - \usepackage{tikz}
-  - \usetikzlibrary{arrows.meta,positioning,calc,matrix}
 ---
 
 # Working with Tables Using pandas
 
 ### From numerical arrays to labeled data
 
-Last lecture, NumPy let us compute with arrays of numbers.
+NumPy let us compute with **arrays** of numbers.
 
 Now imagine a spreadsheet with **student names, ages, and scores**:
 
@@ -32,15 +28,6 @@ Now imagine a spreadsheet with **student names, ages, and scores**:
 - Provides convenient descriptive statistics and missing-data operations.
 - Its two primary data structures are **`Series`** and **`DataFrame`**.
 
-Website: <https://pandas.pydata.org/>
-
-```python
-import pandas as pd
-```
-
-- `pd` is the conventional short name.
-- If needed, install it using `python -m pip install pandas`.
-
 ---
 
 # Series and DataFrame
@@ -53,7 +40,7 @@ import pandas as pd
 \begin{center}
 \begin{tikzpicture}[every node/.style={font=\scriptsize}]
 \node[font=\small\bfseries] at (1.7,2.7) {Series};
-\node at (.75,2.25) {index};\node at (1.9,2.25) {value};
+\node at (.75,2.4) {index};\node at (1.9,2.4) {value};
 \foreach \r/\idx/\v in {0/0/85,1/1/92,2/2/78}{
   \draw[fill=gray!10] (.4,1.55-\r*.6) rectangle (1.15,2.15-\r*.6);
   \draw[fill=blue!14] (1.15,1.55-\r*.6) rectangle (2.55,2.15-\r*.6);
