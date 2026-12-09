@@ -712,122 +712,151 @@ After the deletion, the DataFrame contains:
 
 ---
 
-# Revisit: Weighted Student Scores {.shrink}
+# Revisit: Comparing Shopping Costs {.shrink}
 
-In the NumPy lecture, we represented four students and two program-weighting rules as matrices.
+In the NumPy lecture, we calculated the total shopping cost for each customer at each store using matrix multiplication.
 
-| Student | Korean | Math | English |
-|:--|--:|--:|--:|
-| Kim | 80 | 90 | 60 |
-| Lee | 75 | 80 | 90 |
-| Park | 90 | 95 | 65 |
-| Choi | 99 | 70 | 70 |
+```{=latex}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.58\textwidth}
+\textbf{Shopping lists (quantities)}
 
-| Subject | Honors | Math Program |
-|:--|--:|--:|
-| Korean | 3 | 1 |
-| Math | 3 | 8 |
-| English | 4 | 1 |
+\vspace{0.3em}
 
-**Reminder:** a `(4, 3)` table multiplied by a `(3, 2)` table produces `(4, 2)` results.
+\begin{tabular}{lrrr}
+\hline
+Customer & Apples & Bananas & Oranges \\
+\hline
+Alice   & 2 & 3 & 1 \\
+Bob     & 1 & 2 & 4 \\
+Charlie & 3 & 1 & 2 \\
+David   & 2 & 4 & 3 \\
+\hline
+\end{tabular}
+\end{column}
 
-**Question:** How can we keep the **student names** and **subject labels** in the result?
+\begin{column}{0.38\textwidth}
+\textbf{Unit prices (\$)}
 
----
+\vspace{0.3em}
 
-# Matrix Multiplication with Labeled DataFrames
-
-pandas can use row and column labels while performing a dot product.
-
-```python
-students_scores = pd.DataFrame({
-    "Korean": [80, 75, 90, 99],
-    "Math": [90, 80, 95, 70],
-    "English": [60, 85, 65, 70]
-}, index=["Kim", "Lee", "Park", "Choi"])
-
-weights = pd.DataFrame({
-    "Honors": [3, 3, 4],
-    "Math Program": [1, 4, 1]
-}, index=["Korean", "Math", "English"])
+\begin{tabular}{lrr}
+\hline
+Product & Store A & Store B \\
+\hline
+Apples  & 3 & 2 \\
+Bananas & 2 & 3 \\
+Oranges & 4 & 3 \\
+\hline
+\end{tabular}
+\end{column}
+\end{columns}
 ```
 
-- Rows of `students_scores` are **named students**.
-- Columns of `students_scores` match row labels of `weights`.
+\vspace{0.8em}
+
+**Question:** Can we calculate the same costs while keeping the customer, product, and store labels?
 
 ---
 
-# Calculating Weighted Scores with `.dot()` {.shrink}
+# Matrix Multiplication with Labeled DataFrames {.shrink}
 
-Continue the previous example:
+Instead of NumPy arrays, represent the same data using DataFrames.
 
 ```python
-result = students_scores.dot(weights)
-print("Weighted scores:")
-print(result)
+quantities = pd.DataFrame({
+    "Apples": [2, 1, 3, 2],
+    "Bananas": [3, 2, 1, 4],
+    "Oranges": [1, 4, 2, 3]
+}, index=["Alice", "Bob", "Charlie", "David"])
+
+prices = pd.DataFrame({
+    "Store A": [3, 2, 4],
+    "Store B": [2, 3, 3]
+}, index=["Apples", "Bananas", "Oranges"])
+```
+
+- Rows of `quantities` represent customers.
+- Columns of `quantities` match row labels of `prices`.
+
+---
+
+# Calculating Shopping Costs with `.dot()` {.shrink}
+
+```python
+costs = quantities.dot(prices)
+print(costs)
 ```
 
 ```text
-      Honors  Math Program
-Kim      750           500
-Lee      805           480
-Park     815           535
-Choi     787           449
+         Store A  Store B
+Alice         16       16
+Bob           23       20
+Charlie       19       15
+David         26       25
 ```
 
-For Kim:
+For Alice:
 
-- **Honors:** `80*3 + 90*3 + 60*4 = 750`.
-- **Math Program:** `80*1 + 90*4 + 60*1 = 500`.
+- Store A: $2\times3 + 3\times2 + 1\times4 = 16$
+- Store B: $2\times2 + 3\times3 + 1\times3 = 16$
 
-- `.dot()` aligns the subjects by their **labels**, then calculates weighted totals.
-- The resulting table retains the **student labels** and **program names**.
-
----
-
-# The Two Weighted-Score Examples Are Different
-
-The original NumPy and pandas presentations use **different inputs** in their final examples.
-
-| Input | NumPy example | pandas code example |
-|:--|:--|:--|
-| Lee's English score | **90** | **85** |
-| Math Program's Math weight | **8** | **4** |
-| Kim's Math Program total | **860** | **500** |
-| Lee's Honors total | **825** | **805** |
-
-- The earlier slide in the pandas source reproduces the **NumPy version** of the table.
-- The later pandas **code and output** use the second version above.
-- Both sets of results are correct **for their own input data**; they should not be mixed.
+- The numerical results are identical to those from `np.matmul()` in Lecture 24.
+- The resulting DataFrame retains the customer names and store names.
+- `costs.loc["Bob", "Store B"]` returns `20`.
 
 ---
 
-# Why Use pandas for This Calculation?
+# Matrix Multiplication: Automatic Label Alignment {.shrink}
 
-NumPy and pandas can both calculate the same kind of weighted total.
+What if the products in the price table appear in a different order?
 
 ```python
-# NumPy: numerical matrices
-result = np.matmul(scores, weightings)
+reordered_prices = prices.loc[["Oranges", "Apples", "Bananas"]]
+print(reordered_prices)
+print(quantities.dot(reordered_prices))
+```
 
-# pandas: tables with meaningful labels
-result = students_scores.dot(weights)
+```text
+         Store A  Store B
+Oranges        4        3
+Apples         3        2
+Bananas        2        3
+```
+
+- `.dot()` matches the column labels of `quantities` with the row labels of `reordered_prices`.
+- Apples are still paired with apples, bananas with bananas, and oranges with oranges.
+- The resulting costs are unchanged, even though the row order of the price table has changed.
+- NumPy matrix multiplication, in contrast, pairs values by position.
+
+---
+
+# Why Use pandas for This Calculation? {.shrink}
+
+Both NumPy and pandas can calculate the same shopping costs.
+
+```python
+# NumPy: numerical arrays (from Lecture 24)
+costs = np.matmul(quantities, prices)
+
+# pandas: labeled DataFrames (from this lecture)
+costs = quantities.dot(prices)
 ```
 
 ```{=latex}
 \begin{center}
-\begin{tikzpicture}[>=Stealth,every node/.style={font=\scriptsize}]
-\node[draw,rounded corners,fill=blue!12,align=center,minimum width=2.8cm,minimum height=1.1cm] (a) at (1.6,0) {Student score table\\\textbf{student names} as rows};
-\node[draw,rounded corners,fill=orange!14,align=center,minimum width=2.8cm,minimum height=1.1cm] (b) at (5.0,0) {Weight table\\\textbf{subjects} as rows};
-\node[draw,rounded corners,fill=teal!15,align=center,minimum width=3.0cm,minimum height=1.1cm] (c) at (8.8,0) {Result table\\students $\times$ programs};
-\draw[->,thick] (a)--(b) node[midway,above] {\texttt{.dot()}};
-\draw[->,thick] (b)--(c);
+\begin{tikzpicture}[every node/.style={font=\scriptsize}]
+\node[draw,rounded corners,fill=blue!12,align=center,minimum width=2.6cm,minimum height=1.2cm] (a) at (0,0) {Quantities\\Customers $\times$ Products\\$(4\times3)$};
+\node[font=\large] at (1.65,0) {$\times$};
+\node[draw,rounded corners,fill=orange!14,align=center,minimum width=2.6cm,minimum height=1.2cm] (b) at (3.3,0) {Unit prices\\Products $\times$ Stores\\$(3\times2)$};
+\node[font=\large] at (4.95,0) {$=$};
+\node[draw,rounded corners,fill=teal!15,align=center,minimum width=2.6cm,minimum height=1.2cm] (c) at (6.6,0) {Total costs\\Customers $\times$ Stores\\$(4\times2)$};
 \end{tikzpicture}
 \end{center}
 ```
 
-- pandas adds meaningful **row and column labels** to familiar numerical operations.
-- The ordering and names of columns can be used to identify which values are paired.
+- NumPy matches values by their positions.
+- pandas matches the shared product labels and preserves customer and store labels in the result.
 
 ---
 
