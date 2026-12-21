@@ -1,6 +1,5 @@
 ---
 subtitle: "- Lec 22: GUI Programming I"
-slide-level: 1
 ---
 
 # GUI Programming with `tkinter`

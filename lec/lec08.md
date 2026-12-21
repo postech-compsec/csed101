@@ -1,5 +1,5 @@
 ---
-subtitle: "- Lec 09: Repetition Structures (1)"
+subtitle: "- Lec 08: Repetition Structures (1)"
 ---
 
 # `while` Statement
@@ -16,7 +16,7 @@ while condition:
 -   After each iteration, the condition is checked again.
 -   The loop stops when the condition becomes `False`.
 
-------------------------------------------------------------------------
+---
 
 # Sum from 1 to 10 Using `while`
 
@@ -35,7 +35,7 @@ print("Sum from 1 to 10: %d" % sum_)
 Sum from 1 to 10: 55
 ```
 
-------------------------------------------------------------------------
+---
 
 # Basic `while` Example
 
@@ -61,7 +61,7 @@ while i <= 5:
 3.  Execute `print(i)`, then increment `i` by 1.
 4.  The loop ends when the condition becomes `False`.
 
-------------------------------------------------------------------------
+---
 
 # Repeat Until User Input is "exit"
 
@@ -83,7 +83,7 @@ You entered: exit
 
 -   The loop terminates when the user enters `exit`.
 
-------------------------------------------------------------------------
+---
 
 # Infinite Loop (`while True`) {.shrink}
 
@@ -110,7 +110,7 @@ Count: 4
 -   `while True` is always true.
 -   When `count == 5`, `break` terminates the loop.
 
-------------------------------------------------------------------------
+---
 
 # Using `break`
 
@@ -136,7 +136,7 @@ while i < 10:
 
 -   When `i == 5`, `break` terminates the loop.
 
-------------------------------------------------------------------------
+---
 
 # Practice: `break`
 
@@ -159,7 +159,7 @@ print("First position where the sum from 1 exceeds 1000: %d" % i)
 First position where the sum from 1 exceeds 1000: 45
 ```
 
-------------------------------------------------------------------------
+---
 
 # Using `continue`
 
@@ -184,7 +184,7 @@ while i < 5:
 
 -   When `i == 3`, `continue` skips to the next iteration.
 
-------------------------------------------------------------------------
+---
 
 # Practice `continue`
 
@@ -206,7 +206,7 @@ print("Sum from 1 to 100 excluding multiples of 3: %d" % sum_)
 Sum from 1 to 100 excluding multiples of 3: 3367
 ```
 
-------------------------------------------------------------------------
+---
 
 # Using `else` with `while`
 
@@ -231,11 +231,11 @@ Loop finished!
 
 -   If the loop finishes without `break`, the `else` block is executed.
 
-------------------------------------------------------------------------
+---
 
 ## Example: Rock-Paper-Scissors
 
-------------------------------------------------------------------------
+---
 
 # Rock-Paper-Scissors Game
 
@@ -257,7 +257,7 @@ computer.
 At the start of each round, prompt the user to choose rock, paper, or
 scissors.
 
-------------------------------------------------------------------------
+---
 
 # Rock-Paper-Scissors Game
 
@@ -281,7 +281,7 @@ game until the user chooses to stop.
 When the game ends, display the total numbers of wins, losses, and
 draws.
 
-------------------------------------------------------------------------
+---
 
 # Structure Chart for RPS Game
 
@@ -321,7 +321,7 @@ draws.
   choice.
 - `determine_winner()` decides and returns the winner.
 
-------------------------------------------------------------------------
+---
 
 # Data Flow Diagram for RPS Game {.shrink}
 
@@ -473,7 +473,7 @@ draws.
 A data flow diagram (DFD) shows how data moves through a system, including
 where the data comes from, how it is processed, and where it goes.
 
-------------------------------------------------------------------------
+---
 
 # Program Structure of RPS Game {.shrink}
 
@@ -493,7 +493,7 @@ main(): manage the main game logic
 
 ```
 
-------------------------------------------------------------------------
+---
 
 # Algorithm of RPS Game
 
@@ -522,7 +522,7 @@ main(): manage the main game logic
 - If the user has a winning combination, return `1` (user wins).
 - Otherwise, return `-1` (computer wins).
 
-------------------------------------------------------------------------
+---
 
 # Rock-Paper-Scissors Game: Algorithm
 
@@ -541,7 +541,7 @@ main(): manage the main game logic
     losses, and draws.
 -   Execute the main function.
 
-------------------------------------------------------------------------
+---
 
 ## Implementation Example
 
@@ -590,7 +590,7 @@ def print_choice(choice):
 
 ```
 
-------------------------------------------------------------------------
+---
 
 # RPS ASCII art {.shrink}
 
@@ -618,7 +618,7 @@ print("--.__(___)       ")
 ```
 
 
-------------------------------------------------------------------------
+---
 
 # `main()` {.shrink}
 
@@ -655,7 +655,7 @@ if __name__ == "__main__":
     main()
 ```
 
-------------------------------------------------------------------------
+---
 
 # Note: `if __name__ == "__main__":`
 
@@ -675,7 +675,7 @@ if __name__ == "__main__":
 This allows `main()` to run when the file is executed, but **not when the
 file is imported**.
 
-------------------------------------------------------------------------
+---
 
 # `if __name__ == "__main__":` Example
 
@@ -693,7 +693,7 @@ if __name__ == "__main__":
     function_b()
 ```
 
-------------------------------------------------------------------------
+---
 
 ### Running `example.py` Directly
 
