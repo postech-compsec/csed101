@@ -1,6 +1,6 @@
 # CSED101: Programming & Problem Solving
 
-Course materials for **CSED101: Programming & Problem Solving**.
+Course materials for POSTECH's **CSED101: Programming & Problem Solving**.
 
 ## Course Structure
 
@@ -36,7 +36,7 @@ The course broadly follows:
 | 12 | `lec20`, `lec21` | Sorting and Searching; Recursion |
 | 13 | `lec22`, `lec23` | GUI Programming I and II (`tkinter`) |
 | 14 | `lec24`, `lec25` | NumPy; pandas |
-| 15 | `lec26`, `lec27` | Quiz (`quiz/`) and review |
+| 15 | `lec26`, `lec27` | Quiz (`quiz/`) and Final Exam Preparation |
 | 16 | - | **Final Exam** |
 
 ## Repo Structure
