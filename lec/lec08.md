@@ -1,5 +1,5 @@
 ---
-subtitle: "- Lec 09: Repetition Structures (1)"
+subtitle: "- Lec 08: Repetition Structures (1)"
 ---
 
 # `while` Statement
@@ -146,11 +146,13 @@ which the cumulative sum (`sum_`) reaches or exceeds 1000.
 ``` python
 sum_ = 0
 
-for i in range(1, 101):
+while True:
     sum_ += i
 
     if sum_ >= 1000:
         break
+
+    i += 1
 
 print("First position where the sum from 1 exceeds 1000: %d" % i)
 ```
@@ -192,12 +194,15 @@ Compute the sum from 1 to 100 while skipping multiples of 3: `1 + 2 + 4 + 5 + 7 
 
 ``` python
 sum_ = 0
+i = 0
 
-for i in range(1, 101):
+while i < 100:
+    i += 1
     if i % 3 == 0:
         continue
-
+    print(f"adding {i} to {sum_}", end=" ")
     sum_ += i
+    print(f"new sum: {sum_}")
 
 print("Sum from 1 to 100 excluding multiples of 3: %d" % sum_)
 ```
