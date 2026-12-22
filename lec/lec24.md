@@ -1,4 +1,3 @@
-
 ---
 subtitle: "- Lec 24: NumPy"
 

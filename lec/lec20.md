@@ -1,8 +1,6 @@
 ---
 subtitle: "- Lec 20: Sorting and Searching"
 header-includes:
-  - \usepackage{tikz}
-  - \usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc}
 ---
 
 # Sorting and Searching

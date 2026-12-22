@@ -14,11 +14,11 @@ Today we will cover:
 -   `if`, `if`--`else`, and `if`--`elif`--`else`
 -   Building decisions from conditions
 
-------------------------------------------------------------------------
+---
 
 ## Operators and Expressions
 
-------------------------------------------------------------------------
+---
 
 # What Is an Operator?
 
@@ -36,7 +36,7 @@ values.
 An **expression** is a combination of values, variables, and operators
 that Python evaluates to produce a value.
 
-------------------------------------------------------------------------
+---
 
 # Operator Categories
 
@@ -53,7 +53,7 @@ Python provides several kinds of operators:
 
 Many operators will become the building blocks for **decisions**.
 
-------------------------------------------------------------------------
+---
 
 # Arithmetic Operators
 
@@ -67,7 +67,7 @@ Many operators will become the building blocks for **decisions**.
   `%`        remainder           `10 % 3`          `1`
   `**`       exponentiation      `2 ** 3`          `8`
 
-------------------------------------------------------------------------
+---
 
 # Arithmetic - Quotient and Remainder Operators
 
@@ -90,7 +90,7 @@ So:
 $$1770 = 500 \times 3 + 270$$
 
 
-------------------------------------------------------------------------
+---
 
 # Comparison Operators
 
@@ -107,7 +107,7 @@ Comparison operators produce a Boolean value: `True` or `False`.
 
 Be careful: `=` is **assignment**, while `==` is **comparison**.
 
-------------------------------------------------------------------------
+---
 
 # Comparison Operators: Example {#comparison-operators-example .shrink}
 
@@ -134,7 +134,7 @@ less_equal_result = a <= b
 print("a <= b:", less_equal_result) # False
 ```
 
-------------------------------------------------------------------------
+---
 
 # Logical Operators
 
@@ -155,7 +155,7 @@ age >= 18 and has_id # This expression evaluates to True
 
 Both conditions must be true for the entire expression to be true.
 
-------------------------------------------------------------------------
+---
 
 # Truth Tables
 
@@ -173,7 +173,7 @@ For `not`:
   `False`   `True`
   `True`    `False`
 
-------------------------------------------------------------------------
+---
 
 # Logical Operators: Example
 
@@ -192,7 +192,7 @@ print(not_result_a) # False
 print(not_result_b) # True
 ```
 
-------------------------------------------------------------------------
+---
 
 # Precedence of Logical Operators
 
@@ -216,7 +216,7 @@ result = x or (y and z)
 
 Use parentheses when they make your intention clearer.
 
-------------------------------------------------------------------------
+---
 
 # Parentheses Make Intent Explicit
 
@@ -238,7 +238,7 @@ A good rule:
 
 Use parentheses when the grouping matters.
 
-------------------------------------------------------------------------
+---
 
 # Assignment Operators
 
@@ -260,7 +260,7 @@ A function call can also appear on the right:
 total = add(a, b)
 ```
 
-------------------------------------------------------------------------
+---
 
 # Augmented Assignment
 
@@ -281,7 +281,7 @@ print(a)     # 6
 
 Other examples include `-=`, `/=`, `%=`, and `**=`.
 
-------------------------------------------------------------------------
+---
 
 # Membership Operators
 
@@ -303,7 +303,7 @@ print("powerful" in sentence)   # True
 print("Java" in sentence)       # False
 ```
 
-------------------------------------------------------------------------
+---
 
 # Membership Operators (cont'd) {.shrink}
 
@@ -329,7 +329,7 @@ print(3 in set_) # True
 print(4 in set_) # False
 ```
 
-------------------------------------------------------------------------
+---
 
 # `not in`
 
@@ -342,7 +342,7 @@ print("orange" not in fruits)   # True
 print("apple" not in fruits)    # False
 ```
 
-------------------------------------------------------------------------
+---
 
 # Identity Operators
 
@@ -366,7 +366,7 @@ Python may reuse some immutable objects as an implementation
 optimization. Do **not** use `is` to compare numeric or string values;
 use `==` for value equality.
 
-------------------------------------------------------------------------
+---
 
 # `==` vs. `is`
 
@@ -395,7 +395,7 @@ Use `==` when you mean **same value**.
 value is None
 ```
 
-------------------------------------------------------------------------
+---
 
 # A Note on Integer Interning
 
@@ -420,7 +420,7 @@ a == b
 
 when you care about value equality.
 
-------------------------------------------------------------------------
+---
 
 # Example: Coin Exchange
 
@@ -445,7 +445,7 @@ Assume there are four kinds of coins:
 
 Q) What two arithmetic operators do we need?
 
-------------------------------------------------------------------------
+---
 
 # Coin Exchange: Core Idea (Algorithm)
 
@@ -466,7 +466,7 @@ amount %= 100
 
 The same computation repeats for each denomination.
 
-------------------------------------------------------------------------
+---
 
 # Coin Exchange: Example Implementation
 
@@ -489,7 +489,7 @@ for coin, count in result:
     print(f"{coin}-won coins: {count}")
 ```
 
-------------------------------------------------------------------------
+---
 
 # Example: Leap Year
 
@@ -512,7 +512,7 @@ Examples:
 
 How can we turn these rules into one Boolean expression?
 
-------------------------------------------------------------------------
+---
 
 # Building the Leap-Year Condition
 
@@ -536,7 +536,7 @@ Add the exception for years divisible by 400:
 
 This is a direct translation of the calendar rule into logic.
 
-------------------------------------------------------------------------
+---
 
 # Leap Year as a Function
 
@@ -558,7 +558,7 @@ print(is_leap_year(2000))   # True
 A Boolean expression can be returned directly; there is no need to write
 `if ...: return True`.
 
-------------------------------------------------------------------------
+---
 
 # From Boolean Expressions to Decisions
 
@@ -580,11 +580,11 @@ if condition:
 
 This is where operators become **control flow**.
 
-------------------------------------------------------------------------
+---
 
 ## Decision Structures
 
-------------------------------------------------------------------------
+---
 
 # Control Statements
 
@@ -598,7 +598,7 @@ Important categories include:
 
 This lecture focuses on decisions.
 
-------------------------------------------------------------------------
+---
 
 # The `if` Statement
 
@@ -622,7 +622,7 @@ if a < 100:
 print("Done")
 ```
 
-------------------------------------------------------------------------
+---
 
 # How `if` Changes Control Flow
 
@@ -645,7 +645,7 @@ print("Done")
 ```
 Only the indented block belongs to the `if` body.
 
-------------------------------------------------------------------------
+---
 
 # `if`--`else`
 
@@ -671,7 +671,7 @@ else:
 
 Exactly one branch executes.
 
-------------------------------------------------------------------------
+---
 
 # Even or Odd?
 
@@ -692,7 +692,7 @@ Why does this work?
 -   even integers have remainder `0` when divided by `2`
 -   all other integers have non-zero remainder
 
-------------------------------------------------------------------------
+---
 
 # More Than Two Choices: `elif`
 
@@ -713,7 +713,7 @@ Python checks the conditions **from top to bottom**.
 
 The first true branch runs, and the rest of the chain is skipped.
 
-------------------------------------------------------------------------
+---
 
 # Example: Simple Calculator
 
@@ -733,7 +733,7 @@ Second number: 3
 Result: 15.0
 ```
 
-------------------------------------------------------------------------
+---
 
 # Simple Calculator with `elif` {#simple-calculator-with-elif .shrink}
 
@@ -760,7 +760,7 @@ if result is not None:
 
 Each operator selects a different branch.
 
-------------------------------------------------------------------------
+---
 
 # Nested `if` Statements
 
@@ -781,7 +781,7 @@ The inner condition is checked **only if** the outer condition is true.
 Nested decisions are useful, but deep nesting can make code harder to
 read.
 
-------------------------------------------------------------------------
+---
 
 # Leap Year with `if`
 
@@ -799,7 +799,7 @@ else:
 
 This is usually clearer than deeply nesting the three calendar rules.
 
-------------------------------------------------------------------------
+---
 
 # Leap Year and Days in a Month {#leap-year-and-days-in-a-month .shrink}
 
@@ -825,7 +825,7 @@ def get_days_in_month(year, month):
 The important decision is: **February gets one extra day in a leap
 year.**
 
-------------------------------------------------------------------------
+---
 
 # Operator Precedence
 
@@ -845,7 +845,7 @@ A useful simplified order is:
 
 When in doubt, use parentheses.
 
-------------------------------------------------------------------------
+---
 
 # Chained Comparisons in Python
 
@@ -875,7 +875,7 @@ means:
 
 so the result is `False`.
 
-------------------------------------------------------------------------
+---
 
 # Code It Yourself: Admission Rule
 
@@ -896,7 +896,7 @@ Entry allowed
 
 Use a logical operator in the condition.
 
-------------------------------------------------------------------------
+---
 
 # Code It Yourself: Classify a Number
 
@@ -913,7 +913,7 @@ Use an `if`--`elif`--`else` chain.
 Then extend the program to report whether a nonzero number is even or
 odd.
 
-------------------------------------------------------------------------
+---
 
 # Today
 
